@@ -199,14 +199,14 @@ function parseAnyCard(txt) { const d = parseCard(txt); const race = d.runnersLis
 function parseStats(txt) {
   const L = txt.split(/\r?\n/).map(s => s.replace(/ /g, ' ').trim()); const st = { trainer: {}, jockey: {}, horse: {}, past: [] };
   const idx = (re) => L.findIndex(s => re.test(s));
-  const sec = (start, end) => { const a = idx(start); if (a < 0) return []; let b = L.length; for (let k = a + 1; k < L.length; k++) if (end.test(L[k])) { b = k; break; } return L.slice(a + 1, b); };
+  const sec = (start, end) => { const a = idx(start); if (a < 0) return []; let b = L.length; for (let k = a + 1; k < L.length; k++) if (end.test(L[k])) { b = k; break; } return L.slice(a + 1, b).filter(s => s !== ''); };   // mobile Racing Post puts a blank line between the name and its figures
   const isNum6 = s => /^(\d+-\d+|-)$/.test(s);
   const isVal = s => /^(\d+-\d+|-|\d+%|[+-]?\d+\.\d+|0\.00)$/.test(s);
   const grab = (lines, into) => { for (let k = 0; k < lines.length; k++) { const s = lines[k]; if (!s || /^(LAST 14 DAYS|LAST 5 YEARS|WINS-TOTAL|STRIKE RATE|RETURN)$/.test(s)) continue;
       if (!isNum6(s) && lines[k + 1] && isNum6(lines[k + 1])) { const v = []; let q = k + 1; while (q < lines.length && isVal(lines[q]) && v.length < 6) v.push(lines[q++]);
         into[s] = v.length >= 6 ? { d14: v[0], d14pc: v[1], d14ret: v[2], c5: v[3], c5pc: v[4], c5ret: v[5] } : { d14: v[0], d14pc: v[1], d14ret: v[2] }; k = q - 1; } } };
   grab(sec(/^BY TRAINER$/, /^BY JOCKEY$/), st.trainer); grab(sec(/^BY JOCKEY$/, /^BY HORSE$/), st.jockey);
-  { const lines = sec(/^BY HORSE$/, /^Statistical breakdown/); for (let k = 0; k < lines.length; k++) { const s = lines[k]; if (!s || /^(GOING|DISTANCE|COURSE|WINS-TOTAL|STRIKE RATE)$/.test(s)) continue;
+  { const lines = sec(/^BY HORSE$/, /^(Statistical breakdown|NOTE: Statistics|.*PAST WINNERS$|OFFICIAL RATINGS$)/); for (let k = 0; k < lines.length; k++) { const s = lines[k]; if (!s || /^(GOING|DISTANCE|COURSE|WINS-TOTAL|STRIKE RATE)$/.test(s)) continue;
       if (!isNum6(s) && lines[k + 1] && isNum6(lines[k + 1])) { const v = []; let q = k + 1; while (q < lines.length && isVal(lines[q]) && v.length < 6) v.push(lines[q++]);
         st.horse[s] = { going: v[0], dist: v.length >= 4 ? v[2] : undefined, course: v.length >= 6 ? v[4] : undefined }; k = q - 1; } } }
   { const lines = sec(/PAST WINNERS$/, /^OFFICIAL RATINGS$/).filter(s => s && !/^(Racing Post\+|YEAR|WINNER \[DRAW\]|AGE|WGT|S\/P|JOCKEY|TRAINER|RPR)$/.test(s));
