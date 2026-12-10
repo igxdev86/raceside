@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--sky)}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:14px;font-weight:900;letter-spacing:.03em;white-space:nowrap}.top .chip{white-space:nowrap}
+.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:14px;font-weight:900;letter-spacing:.03em;white-space:nowrap}.top .chip{white-space:nowrap}@media(max-width:400px){.top .brand{display:none}.top{gap:6px;padding:10px 10px}}
 .chip{display:inline-block;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--soft);color:var(--mut);border:1px solid var(--line);text-decoration:none;cursor:pointer}
 section{padding:8px 14px}
 h3{margin:16px 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:900;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -60,11 +60,15 @@ td.pos{color:var(--mint);font-weight:800}td.neg{color:var(--rose)}td.top{color:v
 #sheet .pane h3{margin-top:4px}
 #bar{display:flex;align-items:center;gap:8px}
 /* totals table */
-.tw{overflow-x:auto}.ta{display:grid;grid-template-columns:20px 128px repeat(8,50px);min-width:560px;gap:6px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}.ta:first-child{border-top:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800}.ta .n{color:var(--mut);font-weight:800;font-size:11px}.ta .h b{display:block;font-weight:900}.ta .h span{font-size:11px;color:var(--mut)}.ta .v{text-align:right;font-weight:800}.ta .v.big{font-size:17px;font-weight:900}.ta .th{cursor:pointer;user-select:none}.ta .th.on{color:var(--gold)}.ta .v.hi{color:var(--mint)}.ta .v.mk{color:var(--gold)}
+.tw{display:block}.tsort{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;border-bottom:1px solid var(--line)}.tsort::-webkit-scrollbar{display:none}.tsort span{flex:0 0 auto;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:.05em;background:var(--soft);color:var(--mut);border:1px solid var(--line);cursor:pointer;user-select:none}.tsort span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ta{padding:10px 12px;border-top:1px solid var(--line)}.ta .hd{display:flex;align-items:baseline;gap:8px}.ta .n{color:var(--mut);font-weight:800;font-size:11px;width:18px}.ta .h{flex:1;min-width:0}.ta .h b{display:block;font-weight:900;font-size:15px}.ta .h span{font-size:11px;color:var(--mut)}.ta .big{font-size:22px;font-weight:900;line-height:1}.ta .big small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:right;font-weight:800}
+.ta .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.ta .cells span{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 6px;font-size:12px;font-weight:800;text-align:center;min-width:0}.ta .cells span small{display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ta .cells span i{font-style:normal;font-weight:600;color:var(--mut);font-size:10px}.ta .cells span.hi{background:linear-gradient(180deg,#dcfce7,#bbf7d0);border-color:#86efac}.ta .cells span.mk{box-shadow:inset 0 0 0 2px #f59e0b}.ta .cells span.on{border-color:var(--ink)}
+@media(max-width:380px){.ta .cells{grid-template-columns:repeat(3,1fr)}}
+body{overflow-x:hidden}
 .plotbox{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 14px;margin-bottom:12px}.plotbox b{display:block;color:#c2410c;font-size:11px;letter-spacing:.18em;margin-bottom:6px}.plotbox div{margin:4px 0;font-size:14px}.plotbox span{display:block;color:#9a3412;font-size:11px;margin-top:6px}
 </style></head>
 <body>
-<div class="top"><span class="brand">RACESIDE</span><h1>SPOTLIGHT</h1><a class="chip" href="https://betfair.mediaondemand.net/?sport=horses&theme=dark&playerbg=ffb80c&highlights=0&queuebuttoncolor=fff&showmenu" target="_blank" rel="noopener" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">RADIO</a><button class="btn" id="newrace" style="padding:8px 14px;font-size:12px">+ NEW RACE</button><a class="chip" href="/rpstudy.html">STUDY</a></div>
+<div class="top"><span class="brand">RACESIDE</span><h1>SPOTLIGHT</h1><a class="chip" href="https://betfair.mediaondemand.net/?sport=horses&theme=dark&playerbg=ffb80c&highlights=0&queuebuttoncolor=fff&showmenu" target="_blank" rel="noopener" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">RADIO</a><button class="btn" id="newrace" style="padding:8px 12px;font-size:11px;white-space:nowrap">+ NEW</button><a class="chip" href="/rpstudy.html">STUDY</a></div>
 
 <section id="todaywrap" style="padding-bottom:0">
 <h3 style="margin-top:10px">Today's races <small id="todayst">loading…</small><button class="btn g" id="settle" style="margin-left:auto;padding:5px 10px;font-size:10px">SETTLE FROM RESULTS</button></h3>
@@ -100,7 +104,7 @@ td.pos{color:var(--mint);font-weight:800}td.neg{color:var(--rose)}td.top{color:v
 <div class="rh" id="rh"></div>
 <div class="kv" id="kv"></div>
 <h3>Totals &amp; averages <small>tap a column to sort · X1 = avg + odds · JK/TR = strike rate at this course · Comb = X1 + JK% + TR% · fc = Racing Post forecast price (card copied before the market)</small></h3>
-<div class="card" id="totals"></div><div class="note" style="margin-top:-4px">Swipe the table sideways for X1, JK%, TR%, Comb. Tap any heading to sort high → low; tap again to flip.</div>
+<div class="card" id="totals"></div><div class="note" style="margin-top:-4px">Tap a chip to sort high → low; tap again to flip. Green = best in the field. Orange ring = last run at the mark. TR/JK 14d = wins-runs last 14 days; crs = at this course (desktop paste only).</div>
 <div class="verdict" id="verdict"></div>
 <h3>Best run v the mark <small>each horse's top RPR, highest first</small></h3>
 <div class="card" id="bestlist"></div>
@@ -290,12 +294,19 @@ function readLine(x, A) { const n = x.seq.length; if (!n) return 'No ratings on 
   if (x.nearMark) return `Holding at the mark (${where}); consistent rather than improving - trust for the win if nothing else is climbing.`;
   if (x.trend > 3) return `Up ${x.trend} on its recent average but ${where || 'still short'}; a step forward, not yet a case.`;
   return `Flat line around ${Math.round(x.seq.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n))}; ${where || 'nothing to suggest a step up'}.`; }
-function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; const val0 = (t, k) => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k]; const rows = T.slice().sort((a, b) => ((val0(b, S.k) ?? -1e9) - (val0(a, S.k) ?? -1e9)) * (S.dir < 0 ? 1 : -1));
-  const mx = k => Math.max(...T.map(t => t[k] ?? -1e9)); const H = [['avg', 'Avg'], ['sum', 'Total'], ['x1', 'X1'], ['jk', 'JK%'], ['tr', 'TR%'], ['comb', 'Comb'], ['head', 'Head'], ['best', 'Best'], ['last', 'Last']];
-  const fmt = (k, v) => v == null ? '—' : k === 'head' ? (v > 0 ? '+' + v : String(v)) : k === 'avg' || k === 'x1' || k === 'comb' ? v.toFixed(1) : k === 'jk' || k === 'tr' ? Math.round(v) + '%' : v;
-  document.getElementById('totals').innerHTML = `<div class="tw"><div class="ta"><span></span><span>Horse</span>${H.map(([k, l]) => `<span class="v th ${S.k === k ? 'on' : ''}" data-k="${k}">${l}${S.k === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</span>`).join('')}</div>` + rows.map((t, i) => { const val = k => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k];
-    return `<div class="ta"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span>${esc(t.x.r.odds || '')}${t.x.r.oddsNote ? ' <i>fc</i>' : ''} · ${t.x.seq.length} run${t.x.seq.length === 1 ? '' : 's'} · ${t.x.seq.join(' ')}</span></span>${H.map(([k]) => `<span class="v ${S.k === k ? 'big' : ''} ${val(k) != null && val(k) === (k === 'best' ? Math.max(...T.map(q => q.x.best ?? -1e9)) : k === 'last' ? Math.max(...T.map(q => q.x.last ?? -1e9)) : mx(k)) ? 'hi' : ''} ${k === 'last' && window.__MARK != null && t.x.last >= window.__MARK - 2 ? 'mk' : ''}">${fmt(k, val(k))}</span>`).join('')}</div>`; }).join('') + `</div>`;
-  document.querySelectorAll('#totals .th').forEach(h => h.onclick = () => { const k = h.dataset.k; if (window.__SORT.k === k) window.__SORT.dir = -window.__SORT.dir; else window.__SORT = { k, dir: -1 }; drawTotals(); }); }
+function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; const val = (t, k) => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k];
+  const rows = T.slice().sort((a, b) => ((val(b, S.k) ?? -1e9) - (val(a, S.k) ?? -1e9)) * (S.dir < 0 ? 1 : -1));
+  const H = [['avg', 'Avg'], ['x1', 'X1'], ['comb', 'Comb'], ['head', 'Head'], ['best', 'Best'], ['last', 'Last'], ['sum', 'Total'], ['tr14', 'TR 14d'], ['jk14', 'JK 14d'], ['tr', 'TR crs'], ['jk', 'JK crs'], ['hc', 'Horse crs'], ['hg', 'Horse going']];
+  const show = H.filter(([k]) => T.some(t => val(t, k) != null));
+  const mx = {}; show.forEach(([k]) => { mx[k] = Math.max(...T.map(t => val(t, k) ?? -1e9)); });
+  const fmt = (t, k) => { const v = val(t, k); if (v == null) return '—'; if (k === 'head') return v > 0 ? '+' + v : String(v); if (k === 'avg' || k === 'x1' || k === 'comb') return v.toFixed(1);
+    if (k === 'tr14') return `${esc(t.x.tr.d14)} <i>${Math.round(v)}%</i>`; if (k === 'jk14') return `${esc(t.x.jk.d14)} <i>${Math.round(v)}%</i>`; if (k === 'tr') return `${esc(t.x.tr.c5)} <i>${Math.round(v)}%</i>`; if (k === 'jk') return `${esc(t.x.jk.c5)} <i>${Math.round(v)}%</i>`;
+    if (k === 'hc') return `${t.x.fitC.join('-')} <i>${Math.round(v)}%</i>`; if (k === 'hg') return `${t.x.fitG.join('-')} <i>${Math.round(v)}%</i>`; return v; };
+  const lbl = Object.fromEntries(H);
+  document.getElementById('totals').innerHTML = `<div class="tsort">${show.map(([k, l]) => `<span class="${S.k === k ? 'on' : ''}" data-k="${k}">${l}${S.k === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</span>`).join('')}</div>` +
+    rows.map((t, i) => `<div class="ta"><div class="hd"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span>${esc(t.x.r.odds || '')}${t.x.r.oddsNote ? ' <i>fc</i>' : ''} · ${esc(t.x.r.jockey || '')} · ${esc(t.x.r.trainer || '')} · ${t.x.seq.join(' ')}</span></span><span class="big">${fmt(t, S.k)}<small>${esc(lbl[S.k])}</small></span></div>
+      <div class="cells">${show.filter(([k]) => k !== S.k).map(([k, l]) => `<span class="${val(t, k) != null && val(t, k) === mx[k] && mx[k] > 0 ? 'hi' : ''} ${k === 'last' && window.__MARK != null && t.x.last >= window.__MARK - 2 ? 'mk' : ''}"><small>${l}</small>${fmt(t, k)}</span>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('#totals .tsort span').forEach(h => h.onclick = () => { const k = h.dataset.k; if (window.__SORT.k === k) window.__SORT.dir = -window.__SORT.dir; else window.__SORT = { k, dir: -1 }; drawTotals(); }); }
 function render(race, st, A) {
   document.getElementById('out').style.display = 'block'; $('sheet').classList.remove('open');
   const nr = race.nonRunners && race.nonRunners.length ? 'NR ' + race.nonRunners.join(', ') : '';
@@ -321,7 +332,7 @@ function render(race, st, A) {
   // TOTALS & AVERAGES - sortable; X1 = average + decimal odds; JK/TR = strike rate at this course (5 seasons); COMBINED = X1 + JK% + TR%
   const pcOf = s => { const [w, n] = wr(s); return n ? w / n * 100 : null; };
   window.__TOT = A.out.map(x => { const sum = x.seq.reduce((a, b) => a + b, 0); const avg = x.seq.length ? sum / x.seq.length : null; const o = oddsNum(x.r.odds); const jk = pcOf(x.jk.c5), tr = pcOf(x.tr.c5);
-    return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, jk, tr, comb: avg != null && o != null ? avg + o + (jk || 0) + (tr || 0) : null }; });
+    const hcp = a => a[1] ? a[0] / a[1] * 100 : null; return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, jk, tr, tr14: pcOf(x.tr.d14), jk14: pcOf(x.jk.d14), hc: hcp(x.fitC), hg: hcp(x.fitG), comb: avg != null && o != null ? avg + o + (jk || 0) + (tr || 0) : null }; });
   window.__MARK = A.mark; window.__SORT = window.__SORT || { k: 'avg', dir: -1 }; drawTotals();
   const topS = A.out[0] ? A.out[0].score : 1;
   const cell = (a, lab) => { const [w, n] = a; const p = n ? w / n : null; return `<span class="fc"><small>${lab}</small><b class="${p >= .4 && n >= 2 ? 'pos' : p === 0 && n >= 3 ? 'neg' : ''}">${n ? w + '-' + n : '—'}</b><em>${n ? Math.round(p * 100) + '% · ' + w + ' win' + (w === 1 ? '' : 's') + ' from ' + n : 'no runs'}</em></span>`; };
