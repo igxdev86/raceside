@@ -71,6 +71,10 @@ body{overflow-x:hidden}
 .ld{display:grid;grid-template-columns:20px 1fr 58px;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.ld:first-of-type{border-top:0}.ld .n{color:var(--mut);font-weight:800;font-size:11px}.ld .h{min-width:0}.ld .h b{font-weight:900;font-size:15px}.ld .h em{font-style:normal;font-weight:900;font-size:13px;margin-left:4px}.ld .fs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.ld .fs i{font-style:normal;font-size:10px;font-weight:800;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 7px}.ld .fs.none{font-size:11px;color:var(--mut)}
 .ld .sc{text-align:right}.ld .sc b{display:block;font-size:22px;font-weight:900;line-height:1}.ld .sc small{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:800;white-space:nowrap}.ld .bar{grid-column:1/-1;height:4px;background:var(--soft);border-radius:4px;overflow:hidden}.ld .bar u{display:block;height:100%;background:#22c55e;border-radius:4px}.ld.top{background:#f0fdf4}
 .ldt{display:flex;gap:6px;margin:8px 0 6px}.ldt span{flex:1;text-align:center;border-radius:999px;padding:7px 8px;font-size:11px;font-weight:900;letter-spacing:.05em;background:var(--soft);color:var(--mut);border:1px solid var(--line);cursor:pointer}.ldt span.on{background:var(--ink);color:#fff;border-color:var(--ink)}.ld .fs i.s2{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.ws{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;align-items:center}.ws.hd{border-top:0;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800}.ws span.g{color:#166534;background:#dcfce7;border-radius:8px;padding:2px 8px;justify-self:start}
+.wl{padding:12px;border-top:1px solid var(--line)}.wl:first-child{border-top:0}.wl .wh .t{display:block;font-size:11px;color:var(--mut);font-weight:800;margin-bottom:2px}.wl .wh b{font-weight:900;font-size:15px}.wl .wh em{font-style:normal;font-weight:900;font-size:13px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:1px 6px;margin-left:4px}.wl .wh .pk{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.wl .fs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.wl .fs i{font-style:normal;font-size:10px;font-weight:800;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 7px}.wl .fs i.s2{background:#fef3c7;color:#92400e;border-color:#fcd34d}.wl .fs i.s3{background:var(--soft);color:var(--mut);border-color:var(--line)}.wl .tg{font-size:11px;color:var(--mut);margin-top:6px}
+#winsum{margin-bottom:10px}
 </style></head>
 <body>
 <div class="top"><span class="brand">RACESIDE</span><h1>SPOTLIGHT</h1><a class="chip" href="https://betfair.mediaondemand.net/?sport=horses&theme=dark&playerbg=ffb80c&highlights=0&queuebuttoncolor=fff&showmenu" target="_blank" rel="noopener" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">RADIO</a><button class="btn" id="newrace" style="padding:8px 12px;font-size:11px;white-space:nowrap">+ NEW</button><a class="chip" href="/rpstudy.html">STUDY</a></div>
@@ -83,6 +87,12 @@ body{overflow-x:hidden}
 <h3 style="margin-top:4px">From your phone <small id="rpqst"></small></h3>
 <div class="note" style="margin:-4px 0 8px">Cards you sent from Racing Post with the <b>Send to Spotlight</b> button. Tap one to analyse it.</div>
 <div id="rpq" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none"></div>
+</section>
+<section id="winwrap" style="padding-top:0;display:none">
+<h3 style="margin-top:4px">Today's winners · what they had <small id="winst"></small></h3>
+<div class="note" style="margin:-4px 0 8px">For every race you have a card for that has now been run: where the winner ranked on each filter before the off. The top block counts how often each filter pointed at the winner.</div>
+<div class="card" id="winsum"></div>
+<div class="card" id="winlist"></div>
 </section>
 <section id="recwrap" style="padding-top:0">
 <details><summary style="cursor:pointer;color:var(--mut);font-size:12px;font-weight:700">Signal record · how often each tag sat on a logged winner</summary><div class="card" id="record" style="margin-top:8px"></div></details>
@@ -376,6 +386,13 @@ function readLine(x, A) { const n = x.seq.length; if (!n) return 'No ratings on 
   if (x.nearMark) return `Holding at the mark (${where}); consistent rather than improving - trust for the win if nothing else is climbing.`;
   if (x.trend > 3) return `Up ${x.trend} on its recent average but ${where || 'still short'}; a step forward, not yet a case.`;
   return `Flat line around ${Math.round(x.seq.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n))}; ${where || 'nothing to suggest a step up'}.`; }
+// one row of figures per horse - shared by the totals table, the leaders board and the winners summary
+const FILTERS = [['avg', 'Avg'], ['x1', 'X1'], ['comb', 'Comb'], ['head', 'Head'], ['rpr', 'RPR'], ['ts', 'TS'], ['or', 'OR'], ['best', 'Best'], ['last', 'Last'], ['sum', 'Total'], ['tr14', 'TR 14d'], ['jk14', 'JK 14d'], ['tr', 'TR crs'], ['jk', 'JK crs'], ['hc', 'Horse crs'], ['hg', 'Horse going']];
+const LOWBEST = { x1: true, comb: true };
+const totVal = (t, k) => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k];
+function totRows(A) { const pcOf = s => { const [w, n] = wr(s); return n ? w / n * 100 : null; }; const hcp = a => a[1] ? a[0] / a[1] * 100 : null;
+  return A.out.map(x => { const sum = x.seq.reduce((a, b) => a + b, 0); const avg = x.seq.length ? sum / x.seq.length : null; const o = oddsNum(x.r.odds); const jk = pcOf(x.jk.c5), tr = pcOf(x.tr.c5);
+    return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, rpr: x.r.rprAdj, ts: x.r.tsAdj, or: x.r.or, jk, tr, tr14: pcOf(x.tr.d14), jk14: pcOf(x.jk.d14), hc: hcp(x.fitC), hg: hcp(x.fitG), comb: avg != null && o != null ? avg + o - (((jk ?? pcOf(x.jk.d14)) || 0) + ((tr ?? pcOf(x.tr.d14)) || 0)) / 2 : null }; }); }
 function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; const val = (t, k) => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k];
   const rows = T.slice().sort((a, b) => ((val(b, S.k) ?? -1e9) - (val(a, S.k) ?? -1e9)) * (S.dir < 0 ? 1 : -1));
   const H = [['avg', 'Avg'], ['x1', 'X1'], ['comb', 'Comb'], ['head', 'Head'], ['rpr', 'RPR'], ['ts', 'TS'], ['or', 'OR'], ['best', 'Best'], ['last', 'Last'], ['sum', 'Total'], ['tr14', 'TR 14d'], ['jk14', 'JK 14d'], ['tr', 'TR crs'], ['jk', 'JK crs'], ['hc', 'Horse crs'], ['hg', 'Horse going']];
@@ -425,9 +442,7 @@ function render(race, st, A) {
       <div class="bk">${k('LAST', x.last, A.mark != null && x.last >= A.mark - 2 ? 'hi' : '')}${k('AVG', x.seq.length ? (x.seq.reduce((a, b) => a + b, 0) / x.seq.length).toFixed(1) : null)}${k('TREND', x.trend == null ? null : (x.trend > 0 ? '+' : '') + x.trend, x.trend > 0 ? 'pos' : x.trend < 0 ? 'neg' : '')}${k('WGT', x.r.wgt ? x.r.wgt.replace('st ', '-').replace('lb', '') : null, MX.wgt != null && wlb(x.r.wgt) === MX.wgt ? 'hi' : '')}${k('OR', x.r.or, x.r.or != null && x.r.or === MX.or ? 'hi' : '')}${k('RPR', x.r.rprAdj, x.r.rprAdj != null && x.r.rprAdj === MX.rpr ? 'hi' : '')}${k('TS', x.r.tsAdj, x.r.tsAdj != null && x.r.tsAdj === MX.ts ? 'hi' : '')}${k('RTF', x.r.rtf != null ? x.r.rtf + '%' : null, x.r.rtf != null && +x.r.rtf === MX.rtf ? 'hi' : '')}${k('SCORE', x.score)}</div>
       <div class="tags" style="margin-top:4px">${x.tags.slice(0, 5).map(t => `<span class="tag ${t[1]}">${esc(t[0])}</span>`).join('')}</div></div>`; }).join('') : '<div class="note" style="padding:10px 12px">No ratings in the paste.</div>';
   // TOTALS & AVERAGES - sortable; X1 = average + decimal odds; JK/TR = strike rate at this course (5 seasons); COMBINED = X1 + JK% + TR%
-  const pcOf = s => { const [w, n] = wr(s); return n ? w / n * 100 : null; };
-  window.__TOT = A.out.map(x => { const sum = x.seq.reduce((a, b) => a + b, 0); const avg = x.seq.length ? sum / x.seq.length : null; const o = oddsNum(x.r.odds); const jk = pcOf(x.jk.c5), tr = pcOf(x.tr.c5);
-    const hcp = a => a[1] ? a[0] / a[1] * 100 : null; return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, rpr: x.r.rprAdj, ts: x.r.tsAdj, or: x.r.or, jk, tr, tr14: pcOf(x.tr.d14), jk14: pcOf(x.jk.d14), hc: hcp(x.fitC), hg: hcp(x.fitG), comb: avg != null && o != null ? avg + o - (((jk ?? pcOf(x.jk.d14)) || 0) + ((tr ?? pcOf(x.tr.d14)) || 0)) / 2 : null }; });   // Comb: X1 less half the jockey+trainer strike rates - low is good
+  window.__TOT = totRows(A);
   window.__MARK = A.mark; window.__SORT = window.__SORT || { k: 'avg', dir: -1 }; drawTotals();
   const topS = A.out[0] ? A.out[0].score : 1;
   const cell = (a, lab) => { const [w, n] = a; const p = n ? w / n : null; return `<span class="fc"><small>${lab}</small><b class="${p >= .4 && n >= 2 ? 'pos' : p === 0 && n >= 3 ? 'neg' : ''}">${n ? w + '-' + n : '—'}</b><em>${n ? Math.round(p * 100) + '% · ' + w + ' win' + (w === 1 ? '' : 's') + ' from ' + n : 'no runs'}</em></span>`; };
@@ -542,7 +557,29 @@ async function loadQueue() {
   $('rpq').innerHTML = ids.map(k => { const r = RPQ[k]; const an = done(k); return `<div class="tr${an ? ' on' : ''}" data-k="${esc(k)}"><b style="display:block;font-weight:900;font-size:15px">${esc(r.time || '—')} ${esc(r.course || '')}</b><span style="font-size:11px;color:var(--mut)">${!hasCard(r) ? '<b style="color:var(--rose)">stats only — open Pro Card tab on Racing Post and send again</b>' : an ? '✓ analysed · tap to redo' : (r.b ? 'card + stats' : 'card only') + ' · tap to analyse'}</span></div>`; }).join('');
   $('rpq').querySelectorAll('.tr').forEach(el => el.onclick = () => { const r = RPQ[el.dataset.k]; if (!r) return; if (!hasCard(r)) { alert('Only the Stats page arrived for this race. On Racing Post open the Pro Card tab and press Send to Spotlight again.'); return; } $('t1').value = r.a || ''; $('t2').value = r.b || ''; window.scrollTo(0, 0); run(); });
 }
-loadQueue(); setInterval(loadQueue, 20000);
+// ---- winners summary: which filters pointed at today's winners ----
+const WINC = {};
+async function drawWinners() {
+  if (DAYD !== ukd()) { $('winwrap').style.display = 'none'; return; }
+  let winners = []; try { const j = await (await fetch('/api/todaywinners?t=' + Math.floor(Date.now() / 120000))).json(); winners = (j && j.winners) || []; } catch {}
+  const src = {}; const add = (time, course, a, b) => { if (!time || !a) return; const k = t2k(time) + '|' + normC(course).slice(0, 6); if (!src[k] || (a + b).length > (src[k].a + src[k].b).length) src[k] = { time, course, a, b: b || '' }; };
+  Object.values(DAY.races || {}).forEach(r => add(r.sum && r.sum.time, r.sum && r.sum.course, r.a, r.b)); Object.values(RPQ || {}).forEach(r => { if (/(^|\n)\s*J:\s*(\n|$)/.test(r.a || '')) add(r.time, r.course, r.a, r.b); });
+  const out = [];
+  for (const [k, r] of Object.entries(src)) { const w = winners.find(x => t2k(x.t) === t2k(r.time) && normC(x.course).slice(0, 6) === normC(r.course).slice(0, 6)); if (!w) continue;
+    const ck = k + '|' + (r.a + r.b).length + '|' + w.h; if (!WINC[ck]) { try { const txt = r.a + '\n' + r.b; const race = parseAnyCard(txt); const A = analyse(race, parseStats(txt)); const T = totRows(A); const me = T.find(t => normN(t.x.r.name) === normN(w.h)); if (!me) { WINC[ck] = { skip: true }; } else {
+          const ranks = []; FILTERS.forEach(([f, l]) => { const uniq = [...new Set(T.map(t => totVal(t, f)).filter(v => v != null))].sort((a, b) => LOWBEST[f] ? a - b : b - a); const v = totVal(me, f); if (uniq.length < 2 || v == null) return; ranks.push({ f, l, pos: uniq.indexOf(v) + 1, of: uniq.length }); });
+          WINC[ck] = { time: r.time, course: r.course, name: me.x.r.name, odds: me.x.r.odds || (w.sp || ''), sp: w.sp || '', n: T.length, pick: A.out.findIndex(x => x === me.x) + 1, ranks, tags: me.x.tags.map(t => t[0].replace(/ ·.*$/, '')) }; } } catch { WINC[ck] = { skip: true }; } }
+    if (!WINC[ck].skip) out.push(WINC[ck]); }
+  out.sort((a, b) => t2m(b.time) - t2m(a.time));
+  $('winwrap').style.display = out.length ? 'block' : 'none'; if (!out.length) return; $('winst').textContent = out.length + ' race' + (out.length > 1 ? 's' : '') + ' run';
+  const agg = FILTERS.map(([f, l]) => { const rs = out.map(o => o.ranks.find(x => x.f === f)).filter(Boolean); return { l, n: rs.length, first: rs.filter(x => x.pos === 1).length, top3: rs.filter(x => x.pos <= 3).length }; }).filter(x => x.n).sort((a, b) => b.first / b.n - a.first / a.n || b.top3 / b.n - a.top3 / a.n);
+  const ord = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+  $('winsum').innerHTML = `<div class="ws hd"><span>Filter</span><span>Winner was 1st</span><span>In top 3</span></div>` + agg.map(x => `<div class="ws"><span><b>${esc(x.l)}</b></span><span class="${x.first / x.n >= .4 ? 'g' : ''}"><b>${x.first}</b> of ${x.n}</span><span class="${x.top3 / x.n >= .6 ? 'g' : ''}"><b>${x.top3}</b> of ${x.n}</span></div>`).join('');
+  $('winlist').innerHTML = out.map(o => { const firsts = o.ranks.filter(x => x.pos === 1), sec = o.ranks.filter(x => x.pos === 2 || x.pos === 3), rest = o.ranks.filter(x => x.pos > 3);
+    return `<div class="wl"><div class="wh"><span class="t">${esc(o.time)} ${esc(o.course)}</span><b>${esc(o.name)}</b> <em>${esc(o.sp ? o.sp : o.odds)}</em><span class="pk">our pick rank ${o.pick}/${o.n}</span></div>
+      <div class="fs">${firsts.map(x => `<i>1st ${esc(x.l)}</i>`).join('')}${sec.map(x => `<i class="s2">${ord(x.pos)} ${esc(x.l)}</i>`).join('')}${rest.map(x => `<i class="s3">${ord(x.pos)} ${esc(x.l)}</i>`).join('')}</div>${o.tags.length ? `<div class="tg">${o.tags.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('');
+}
+loadQueue().then(drawWinners); setInterval(() => loadQueue().then(drawWinners), 20000);
 
 { const Q = new URLSearchParams(location.search); const qd = Q.get('day'), qk = Q.get('k');
   if (qd && qk) loadDay(qd).then(() => { const r = DAY.races[qk]; if (r) { $('t1').value = r.a || ''; $('t2').value = r.b || ''; CUR = qk; run(); } drawRecord(); });
