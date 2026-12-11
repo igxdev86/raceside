@@ -212,7 +212,7 @@ function parseCardDesktopPro(txt) {
   if (race.name) { const m = race.name.match(/^([\d½¼¾]+[mfy]\S*(?:\s*\([^)]*\))?)\s+(.*)$/); if (m) { race.dist = m[1]; race.title = m[2]; } const sm = race.name.match(/\((Turf|Dirt|AW|Fibresand|Polytrack|Tapeta)\)/i); race.surface = sm ? sm[1] : (/hurdle|chase|nh flat|bumper/i.test(race.name) ? 'Jumps' : ''); }
   race.distF = (() => { const d = String(race.dist || ''); const par = d.match(/\((\d+)m(\d+)f(\d+)y\)/); if (par) return +par[1] * 8 + +par[2] + +par[3] / 220; let f = 0; const mm = d.match(/(\d+)m/); if (mm) f += +mm[1] * 8; const ff = d.match(/(\d+)(½|¼|¾)?f/); if (ff) f += +ff[1] + (ff[2] === '½' ? .5 : ff[2] === '¼' ? .25 : ff[2] === '¾' ? .75 : 0); return f || null; })();
 
-  const isSex = s => /^(b|br|ch|gr|bl|ro|bb|rg|dkb|dkbr|wh|gb)\s?(g|c|f|m|h|r)$/i.test(s);
+  const isSex = s => /^(b|br|ch|gr|bl|ro|bb|rg|dkb|dkbr|wh|gb)\s?(g|c|f|m|h|r)1?$/i.test(s);   // g1 = first run since gelded
   const CTY = /\s+(IRE|GB|GBR|FR|FRA|USA|JPN|SAF|CHI|CAN|GER|ARG|UAE|ARE|AUS|NZ|BRZ|ITY|SPA|TUR|KOR|POL|SWE|CZE|HUN|DEN|BEL|NTH)$/;
   const prev = k => { while (k >= 0 && L[k] === '') k--; return k; };
   const runners = [];
@@ -272,6 +272,8 @@ function parseAnyCard(txt) { let race = parseCard(txt); if (!race.runnersList.le
   // no live odds on the card (copied before the market opened): fall back to Racing Post's betting forecast
   if (race.forecast && race.runnersList.some(r => !r.odds)) { const fc = {}; let cur = null; String(race.forecast).replace(/\.$/, '').split(',').forEach(part => { const m = part.trim().match(/^(\d+\/\d+|Evs|EVS)\s+(.+)$/i); if (m) { cur = m[1]; fc[m[2].trim().toLowerCase()] = cur; } else if (cur) fc[part.trim().toLowerCase()] = cur; });
     race.runnersList.forEach(r => { if (!r.odds) { const k = r.name.toLowerCase(); if (fc[k]) { r.odds = fc[k]; r.oddsNote = 'forecast'; } } }); }
+  // still no price (Racing Post showed none): use the live price from our own feed, filled by run()
+  const LP = window.__LIVEP || {}; race.runnersList.forEach(r => { if (!r.odds) { const v = LP[String(r.name).toLowerCase().replace(/[^a-z]/g, '')]; if (v) { r.odds = v; r.oddsNote = 'live'; } } });
   return race; }
 // ---------- STATS PARSER ----------
 function parseStats(txt) {
@@ -380,7 +382,7 @@ function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; c
     if (k === 'hc') return `${t.x.fitC.join('-')} <i>${Math.round(v)}%</i>`; if (k === 'hg') return `${t.x.fitG.join('-')} <i>${Math.round(v)}%</i>`; return v; };
   const lbl = Object.fromEntries(H);
   document.getElementById('totals').innerHTML = `<div class="tsort">${show.map(([k, l]) => `<span class="${S.k === k ? 'on' : ''}" data-k="${k}">${l}${S.k === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</span>`).join('')}</div>` +
-    rows.map((t, i) => `<div class="ta"><div class="hd"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span>${esc(t.x.r.odds || '')}${t.x.r.oddsNote ? ' <i>fc</i>' : ''} · ${esc(t.x.r.jockey || '')} · ${esc(t.x.r.trainer || '')} · ${t.x.seq.join(' ')}</span></span><span class="big">${fmt(t, S.k)}<small>${esc(lbl[S.k])}</small></span></div>
+    rows.map((t, i) => `<div class="ta"><div class="hd"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span>${esc(t.x.r.odds || '')}${t.x.r.oddsNote ? ' <i>' + (t.x.r.oddsNote === 'live' ? 'live' : 'fc') + '</i>' : ''} · ${esc(t.x.r.jockey || '')} · ${esc(t.x.r.trainer || '')} · ${t.x.seq.join(' ')}</span></span><span class="big">${fmt(t, S.k)}<small>${esc(lbl[S.k])}</small></span></div>
       <div class="cells">${show.filter(([k]) => k !== S.k).map(([k, l]) => `<span class="${k === 'last' && window.__MARK != null && t.x.last >= window.__MARK - 2 ? 'mk' : ''}" ${tint(k, val(t, k))}><small>${l}</small>${fmt(t, k)}</span>`).join('')}</div></div>`).join('');
   document.querySelectorAll('#totals .tsort span').forEach(h => h.onclick = () => { const k = h.dataset.k; if (window.__SORT.k === k) window.__SORT.dir = -window.__SORT.dir; else window.__SORT = { k, dir: -1 }; drawTotals(); }); }
 function render(race, st, A) {
@@ -445,10 +447,13 @@ function render(race, st, A) {
 }
 // ---------- WIRING ----------
 const $ = id => document.getElementById(id);
-function run() { window.__PLOTSENT = false; const a = $('t1').value, b = $('t2').value; const both = a + '\n' + b; $('err').textContent = '';
+function run() { window.__PLOTSENT = false; if (window.__LPFOR !== $('t1').value.length) { window.__LPFOR = $('t1').value.length; window.__LPTRIED = false; } const a = $('t1').value, b = $('t2').value; const both = a + '\n' + b; $('err').textContent = '';
   try { const race = parseAnyCard(both); const st = parseStats(both); if (race.date) $('rh').dataset.rd = race.date;
     if (!race.runnersList.length) { $('err').textContent = 'No runners found — paste the Pro Card page (the one with the form lines under each horse).'; return; }
     if (!st.past.length && !Object.keys(st.trainer).length) $('err').textContent = 'Stats page not found (no By Trainer / Past Winners) — signals still run on the form lines; connections and the mark will be blank.';
+    if (race.runnersList.some(r => !r.odds) && !window.__LPTRIED) { window.__LPTRIED = true; fetch('/api/upcoming?t=' + Math.floor(Date.now() / 60000)).then(r => r.json()).then(j => { const FRS = [[1,5],[1,4],[2,7],[1,3],[2,5],[4,9],[1,2],[8,15],[4,7],[8,13],[4,6],[8,11],[4,5],[5,6],[10,11],[1,1],[11,10],[6,5],[5,4],[11,8],[6,4],[13,8],[7,4],[15,8],[2,1],[9,4],[5,2],[11,4],[3,1],[10,3],[7,2],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[18,1],[20,1],[22,1],[25,1],[28,1],[33,1],[40,1],[50,1],[66,1],[80,1],[100,1],[150,1],[200,1]];
+        const m = {}; (j.rides || []).forEach(x => { const d = Number(x.d); if (!(d > 1)) return; const o = d - 1; let b = FRS[0]; FRS.forEach(f => { if (Math.abs(f[0] / f[1] - o) < Math.abs(b[0] / b[1] - o)) b = f; }); m[String(x.h).toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^a-z]/g, '')] = b[0] + '/' + b[1]; });
+        window.__LIVEP = m; if (Object.keys(m).length) run(); }).catch(() => {}); }
     const A = analyse(race, st); render(race, st, A); $('status').textContent = `${race.runnersList.length} runners · ${st.past.length} past winners · ${Object.keys(st.trainer).length} trainers`; $('barst').textContent = '';
     const key = 'rpspot:' + (race.course || '') + ' ' + (race.time || '') + ' ' + (race.name || '').slice(0, 30); try { localStorage.setItem(key, JSON.stringify({ a, b, at: Date.now() })); savedList(); } catch {}
     const top = A.out[0]; const sum = { time: race.time || '', course: race.course || '', name: race.title || race.name || '', n: race.runnersList.length, pick: top ? top.r.name : '', odds: top ? top.r.odds || '' : '', tags: top ? top.tags.slice(0, 2).map(t => t[0]) : [], mark: A.mark };
