@@ -370,7 +370,7 @@ function readLine(x, A) { const n = x.seq.length; if (!n) return 'No ratings on 
   return `Flat line around ${Math.round(x.seq.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, n))}; ${where || 'nothing to suggest a step up'}.`; }
 function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; const val = (t, k) => k === 'best' ? t.x.best : k === 'last' ? t.x.last : t[k];
   const rows = T.slice().sort((a, b) => ((val(b, S.k) ?? -1e9) - (val(a, S.k) ?? -1e9)) * (S.dir < 0 ? 1 : -1));
-  const H = [['avg', 'Avg'], ['x1', 'X1'], ['comb', 'Comb'], ['head', 'Head'], ['best', 'Best'], ['last', 'Last'], ['sum', 'Total'], ['tr14', 'TR 14d'], ['jk14', 'JK 14d'], ['tr', 'TR crs'], ['jk', 'JK crs'], ['hc', 'Horse crs'], ['hg', 'Horse going']];
+  const H = [['avg', 'Avg'], ['x1', 'X1'], ['comb', 'Comb'], ['head', 'Head'], ['rpr', 'RPR'], ['ts', 'TS'], ['or', 'OR'], ['best', 'Best'], ['last', 'Last'], ['sum', 'Total'], ['tr14', 'TR 14d'], ['jk14', 'JK 14d'], ['tr', 'TR crs'], ['jk', 'JK crs'], ['hc', 'Horse crs'], ['hg', 'Horse going']];
   const show = H.filter(([k]) => T.some(t => val(t, k) != null));
   // colour by rank in the field: green = strongest, red = weakest. Lower is better for X1 (figure + odds); higher for everything else
   const LOW = { x1: true, comb: true }; const pct = {}; show.forEach(([k]) => { const vs = T.map(t => val(t, k)).filter(v => v != null); const uniq = [...new Set(vs)].sort((a, b) => LOW[k] ? a - b : b - a); pct[k] = v => uniq.length < 2 ? 0.5 : uniq.indexOf(v) / (uniq.length - 1); });
@@ -408,7 +408,7 @@ function render(race, st, A) {
   // TOTALS & AVERAGES - sortable; X1 = average + decimal odds; JK/TR = strike rate at this course (5 seasons); COMBINED = X1 + JK% + TR%
   const pcOf = s => { const [w, n] = wr(s); return n ? w / n * 100 : null; };
   window.__TOT = A.out.map(x => { const sum = x.seq.reduce((a, b) => a + b, 0); const avg = x.seq.length ? sum / x.seq.length : null; const o = oddsNum(x.r.odds); const jk = pcOf(x.jk.c5), tr = pcOf(x.tr.c5);
-    const hcp = a => a[1] ? a[0] / a[1] * 100 : null; return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, jk, tr, tr14: pcOf(x.tr.d14), jk14: pcOf(x.jk.d14), hc: hcp(x.fitC), hg: hcp(x.fitG), comb: avg != null && o != null ? avg + o - (((jk ?? pcOf(x.jk.d14)) || 0) + ((tr ?? pcOf(x.tr.d14)) || 0)) / 2 : null }; });   // Comb: X1 less half the jockey+trainer strike rates - low is good
+    const hcp = a => a[1] ? a[0] / a[1] * 100 : null; return { x, sum, avg, odds: o, x1: avg != null && o != null ? avg + o : null, head: x.headroom, rpr: x.r.rprAdj, ts: x.r.tsAdj, or: x.r.or, jk, tr, tr14: pcOf(x.tr.d14), jk14: pcOf(x.jk.d14), hc: hcp(x.fitC), hg: hcp(x.fitG), comb: avg != null && o != null ? avg + o - (((jk ?? pcOf(x.jk.d14)) || 0) + ((tr ?? pcOf(x.tr.d14)) || 0)) / 2 : null }; });   // Comb: X1 less half the jockey+trainer strike rates - low is good
   window.__MARK = A.mark; window.__SORT = window.__SORT || { k: 'avg', dir: -1 }; drawTotals();
   const topS = A.out[0] ? A.out[0].score : 1;
   const cell = (a, lab) => { const [w, n] = a; const p = n ? w / n : null; return `<span class="fc"><small>${lab}</small><b class="${p >= .4 && n >= 2 ? 'pos' : p === 0 && n >= 3 ? 'neg' : ''}">${n ? w + '-' + n : '—'}</b><em>${n ? Math.round(p * 100) + '% · ' + w + ' win' + (w === 1 ? '' : 's') + ' from ' + n : 'no runs'}</em></span>`; };
