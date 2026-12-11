@@ -10,6 +10,8 @@ on:
         default: ''
   schedule:
     - cron: '35 8 * * *'
+permissions:
+  contents: write
 concurrency:
   group: rpbot
   cancel-in-progress: false
@@ -30,9 +32,7 @@ jobs:
           RP_USER: ${{ secrets.RP_USER }}
           RP_PASS: ${{ secrets.RP_PASS }}
           BOT_KEY: ${{ secrets.BOT_KEY }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: rpbot-out
-          path: rpbot-out/
-          retention-days: 3
+      - if: always()
+        run: |
+          cd rpbot-out && git init -q && git checkout -q -b rpbot-out && git config user.name rpbot && git config user.email rpbot@users.noreply.github.com
+          git add -A && git commit -q -m "rpbot out $(date -u +%FT%TZ)" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" rpbot-out:refs/heads/rpbot-out

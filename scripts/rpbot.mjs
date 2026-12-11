@@ -40,7 +40,9 @@ async function login() {
 
 async function raceLinks() {
   await page.goto(`https://www.racingpost.com/racecards/${DAY}`, { waitUntil: 'domcontentloaded' }); await dismissCookies(); await sleep(1500);
-  const links = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => /^\/racecards\/\d+\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/\d+$/.test(h)))]);
+  let links = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => { try { return new URL(a.href).pathname; } catch { return ''; } }).filter(h => /^\/racecards\/\d+\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/\d+$/.test(h)))]);
+  if (!links.length) { log('no links in DOM - falling back to raw html'); const html = await page.content(); links = [...new Set(html.match(/\/racecards\/\d+\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/\d+/g) || [])]; }
+  if (!links.length) { await page.screenshot({ path: `${OUT}/index.png` }); fs.writeFileSync(`${OUT}/index.txt`, (await page.evaluate(() => document.body.innerText)).slice(0, 4000)); }
   return links;
 }
 
