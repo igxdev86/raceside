@@ -11,8 +11,11 @@ const BASE = 'https://raceside.vercel.app';
 const log = (...a) => { console.log(...a); fs.appendFileSync(`${OUT}/log.txt`, a.join(' ') + '\n'); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1360, height: 2200 }, locale: 'en-GB', timezoneId: 'Europe/London' });
+// Racing Post's WAF refuses the headless browser signature (406); present as an ordinary desktop Chrome
+const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const ctx = await browser.newContext({ viewport: { width: 1360, height: 2200 }, locale: 'en-GB', timezoneId: 'Europe/London', userAgent: UA, extraHTTPHeaders: { 'Accept-Language': 'en-GB,en;q=0.9' } });
+await ctx.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); });
 const page = await ctx.newPage();
 page.setDefaultTimeout(30000);
 

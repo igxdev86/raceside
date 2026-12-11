@@ -74,6 +74,11 @@ body{overflow-x:hidden}
 <h3 style="margin-top:10px">Today's races <small id="todayst">loading…</small><button class="btn g" id="settle" style="margin-left:auto;padding:5px 10px;font-size:10px">SETTLE FROM RESULTS</button></h3>
 <div id="today"></div>
 </section>
+<section id="rpqwrap" style="padding-top:0;display:none">
+<h3 style="margin-top:4px">From your phone <small id="rpqst"></small></h3>
+<div class="note" style="margin:-4px 0 8px">Cards you sent from Racing Post with the <b>Send to Spotlight</b> button. Tap one to analyse it.</div>
+<div id="rpq" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none"></div>
+</section>
 <section id="recwrap" style="padding-top:0">
 <details><summary style="cursor:pointer;color:var(--mut);font-size:12px;font-weight:700">Signal record · how often each tag sat on a logged winner</summary><div class="card" id="record" style="margin-top:8px"></div></details>
 </section>
@@ -86,15 +91,15 @@ body{overflow-x:hidden}
 <div class="pl" style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="go">ANALYSE</button><button class="btn g" id="clr">CLEAR</button><span class="note" id="status" style="margin:0"></span></div>
 <div class="saved" id="saved"></div>
 <div class="err" id="err"></div>
-<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">One-tap copy on iPhone (set up once)</summary>
-<div class="note" style="margin-top:8px">A Safari bookmark that copies the whole page in one tap, so you never select-all again.</div>
+<details style="margin-top:12px" open><summary style="cursor:pointer;color:var(--mut);font-size:13px"><b>Send to Spotlight</b> button (set up once)</summary>
+<div class="note" style="margin-top:8px">Add this once. Then on any Racing Post card, one tap sends the card <b>and</b> stats straight here — it appears above under <b>From your phone</b>. No copy-paste.</div>
 <ol class="note" style="padding-left:18px;margin:6px 0">
-<li>Tap <b>COPY BOOKMARK CODE</b> below.</li>
-<li>In Safari, on any page: Share → <b>Add Bookmark</b> → name it <b>COPY PAGE</b> → Save.</li>
-<li>Open Bookmarks → <b>Edit</b> → tap COPY PAGE → delete the address and <b>paste</b> the code → Done.</li>
-<li>From now on: on a Racing Post page tap Bookmarks → COPY PAGE. It says “copied”. Open Spotlight, tap PASTE.</li>
+<li>Tap <b>COPY BUTTON CODE</b> below.</li>
+<li>In Safari, on this page: Share → <b>Add Bookmark</b> → name it <b>Send to Spotlight</b> → Save.</li>
+<li>Open Bookmarks → <b>Edit</b> → tap Send to Spotlight → delete the web address → <b>paste</b> the code → Done.</li>
+<li>On a Racing Post race, open the <b>Pro Card</b> tab, then Bookmarks → <b>Send to Spotlight</b>. It says “Sent ✓”.</li>
 </ol>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="bmcopy">COPY BOOKMARK CODE</button><span class="note" id="bmst" style="margin:0"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="bmcopy">COPY BUTTON CODE</button><span class="note" id="bmst" style="margin:0"></span></div>
 <textarea id="bmcode" readonly style="min-height:60px;margin-top:8px;font-size:11px"></textarea>
 </details>
 </div></div>
@@ -430,9 +435,23 @@ function savedList() { let ks = []; try { ks = Object.keys(localStorage).filter(
   $('saved').querySelectorAll('a').forEach(el => el.onclick = (ev) => { ev.preventDefault(); try { const v = JSON.parse(localStorage.getItem(el.dataset.k)); $('t1').value = v.a; $('t2').value = v.b; run(); } catch {} }); }
 $('go').onclick = run; $('newrace').onclick = () => { $('t1').value = ''; $('t2').value = ''; $('err').textContent = ''; $('sheet').classList.add('open'); }; $('closesheet').onclick = () => $('sheet').classList.remove('open'); $('sheet').onclick = (e) => { if (e.target === $('sheet')) $('sheet').classList.remove('open'); };
 document.querySelectorAll('[data-paste]').forEach(b => b.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (!t) { $('err').textContent = 'Clipboard is empty.'; return; } $(b.dataset.paste).value = t; $('err').textContent = ''; if ($('t1').value && ($('t2').value || /BY TRAINER/.test(t))) run(); } catch { $('err').textContent = 'Safari would not share the clipboard - long-press the box and tap Paste instead.'; } });
-const BM = "javascript:(function(){var t=document.body.innerText;function d(){alert('Copied '+t.length+' characters. Open SPOTLIGHT and tap PASTE.')}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(d,function(){prompt('Select all and copy:',t)})}else{prompt('Select all and copy:',t)}})()";
+const BM = "javascript:(function(){try{var U='https://raceside.vercel.app/api/rpingest',K='rs-send-7q2x',card=document.body.innerText;function send(s){fetch(U,{method:'POST',body:JSON.stringify({key:K,href:location.href,title:document.title,card:card,stats:s||''})}).then(function(r){return r.json()}).then(function(j){alert(j&&j.ok?('Sent to Spotlight \\u2713  '+(j.time||'')+' '+(j.course||'')):('Not sent: '+((j&&j.error)||'error')))},function(){alert('Could not reach Spotlight - check your signal')})}var tab=[].slice.call(document.querySelectorAll('a,button,span,div,li')).filter(function(e){return e.textContent&&e.textContent.trim()==='Stats'&&e.offsetParent!==null})[0];if(tab){tab.click();setTimeout(function(){send(document.body.innerText)},2200)}else{send('')}}catch(e){alert('Error: '+e.message)}})()";
 $('bmcode').value = BM; $('bmcopy').onclick = async () => { try { await navigator.clipboard.writeText(BM); $('bmst').textContent = 'copied - now add the bookmark'; } catch { $('bmcode').select(); $('bmst').textContent = 'select the code and copy it'; } }; $('clr').onclick = () => { $('t1').value = ''; $('t2').value = ''; $('out').style.display = 'none'; $('status').textContent = ''; };
 savedList();
+
+// ---- cards sent from the phone (bookmarklet → /api/rpingest → rpcards:day) ----
+let RPQ = {};
+async function loadQueue() {
+  try { const r = await fetch('/api/yearstate?k=rpcards:day:' + ukd() + '&t=' + Date.now()); const j = await r.json(); RPQ = (j && j.state && j.state.races) || {}; } catch { RPQ = {}; }
+  const ids = Object.keys(RPQ).sort((x, y) => t2m(RPQ[x].time) - t2m(RPQ[y].time));
+  const done = k => { const r = RPQ[k]; return Object.values(DAY.races || {}).some(v => v.sum && v.sum.time === r.time && (v.sum.course || '').toLowerCase().replace(/[^a-z]/g, '').startsWith((r.course || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5))); };
+  $('rpqwrap').style.display = ids.length ? 'block' : 'none';
+  $('rpqst').textContent = ids.length ? ids.length + ' waiting' : '';
+  $('rpq').innerHTML = ids.map(k => { const r = RPQ[k]; const an = done(k); return `<div class="tr${an ? ' on' : ''}" data-k="${esc(k)}"><b style="display:block;font-weight:900;font-size:15px">${esc(r.time || '—')} ${esc(r.course || '')}</b><span style="font-size:11px;color:var(--mut)">${an ? '✓ analysed · tap to redo' : (r.b ? 'card + stats' : 'card only') + ' · tap to analyse'}</span></div>`; }).join('');
+  $('rpq').querySelectorAll('.tr').forEach(el => el.onclick = () => { const r = RPQ[el.dataset.k]; if (!r) return; $('t1').value = r.a || ''; $('t2').value = r.b || ''; window.scrollTo(0, 0); run(); });
+}
+loadQueue(); setInterval(loadQueue, 20000);
+
 { const Q = new URLSearchParams(location.search); const qd = Q.get('day'), qk = Q.get('k');
   if (qd && qk) loadDay(qd).then(() => { const r = DAY.races[qk]; if (r) { $('t1').value = r.a || ''; $('t2').value = r.b || ''; CUR = qk; run(); } drawRecord(); });
   else loadDay(ukd()).then(() => { drawRecord(); settleAll(); }); }
