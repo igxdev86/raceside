@@ -29,8 +29,12 @@ export default async function handler(req, res) {
 
   const b = await readBody(req);
   if (!b || b.key !== KEY) return res.status(200).json({ ok: false, error: 'bad key' });
-  const card = String(b.card || '').slice(0, 80000), stats = String(b.stats || '').slice(0, 80000);
-  if (!/RPR:|OR:|TS:|Pro Card|Betting Forecast/i.test(card)) return res.status(200).json({ ok: false, error: 'that page does not look like a Pro Card - open the Pro Card tab first' });
+  const rawCard = String(b.card || '').slice(0, 80000), rawStats = String(b.stats || '').slice(0, 80000);
+  // work out what each page really is: a card has J: lines, a stats page has BY TRAINER / BY JOCKEY
+  const isCard = t => /(^|\n)\s*J:\s*(\n|$)/.test(t), isStats = t => /BY TRAINER|BY JOCKEY/.test(t);
+  const card = isCard(rawCard) ? rawCard : '';
+  const stats = isStats(rawStats) ? rawStats : (isStats(rawCard) && !isCard(rawCard) ? rawCard : '');
+  if (!card && !stats) return res.status(200).json({ ok: false, error: 'that page is not a Racing Post card - open the Pro Card tab and press again' });
   // day + a stable id from the racecard URL when present, else from the title/time
   let day = String(b.day || '').match(/\d{4}-\d{2}-\d{2}/)?.[0];
   const href = String(b.href || '');
@@ -41,7 +45,9 @@ export default async function handler(req, res) {
   const id = m ? `${m[1]}-${m[3]}` : `${(tm && tm[1]) || 'race'}-${(crsM && crsM[1] || 'x').trim().toLowerCase().replace(/[^a-z]/g, '').slice(0, 10)}`;
 
   const rec = await readDay(day); rec.races = rec.races || {};
-  rec.races[id] = { title: String(b.title || '').slice(0, 300), a: card, b: stats, href, time: (tm && tm[1]) || '', course: (crsM && crsM[1] || '').trim(), ts: Date.now() };
+  // merge with what is already held for this race, so a press on the Stats tab never wipes the card (and the other way round)
+  const prev = rec.races[id] || {}; const prevA = isCard(prev.a || '') ? prev.a : '';
+  rec.races[id] = { title: String(b.title || prev.title || '').slice(0, 300), a: card || prevA, b: stats || prev.b || '', href, time: (tm && tm[1]) || prev.time || '', course: (crsM && crsM[1] || '').trim() || prev.course || '', ts: Date.now() };
   rec.ts = Date.now();
   // prune to the most recent 60 cards so the row can't grow forever
   const ids = Object.keys(rec.races); if (ids.length > 60) { ids.sort((x, y) => rec.races[x].ts - rec.races[y].ts).slice(0, ids.length - 60).forEach(k => delete rec.races[k]); }
@@ -49,5 +55,7 @@ export default async function handler(req, res) {
     const up = await fetch(`${s.url}/rest/v1/rs_kv`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ k: dayKey(day), v: rec }) });
     if (!up.ok) { const t = await up.text().catch(() => ''); return res.status(200).json({ ok: false, error: 'store ' + up.status, body: t.slice(0, 160) }); }
   } catch (e) { return res.status(200).json({ ok: false, error: String(e && e.message || e) }); }
-  return res.status(200).json({ ok: true, day, id, time: rec.races[id].time, course: rec.races[id].course, cardLen: card.length, statsLen: stats.length, total: Object.keys(rec.races).length });
+  const R = rec.races[id];
+  if (!R.a) return res.status(200).json({ ok: false, error: 'Got the STATS for ' + R.time + ' ' + R.course + ' but not the card. Tap the Pro Card tab and press the button again' });
+  return res.status(200).json({ ok: true, day, id, time: R.time, course: R.course + (R.b ? '' : ' (card only - no stats found)'), cardLen: R.a.length, statsLen: R.b.length, total: Object.keys(rec.races).length });
 }

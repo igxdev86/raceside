@@ -512,12 +512,13 @@ savedList();
 let RPQ = {};
 async function loadQueue() {
   try { const r = await fetch('/api/yearstate?k=rpcards:day:' + ukd() + '&t=' + Date.now()); const j = await r.json(); RPQ = (j && j.state && j.state.races) || {}; } catch { RPQ = {}; }
+  const hasCard = r => /(^|\n)\s*J:\s*(\n|$)/.test(r.a || '');
   const ids = Object.keys(RPQ).sort((x, y) => t2m(RPQ[x].time) - t2m(RPQ[y].time));
   const done = k => { const r = RPQ[k]; return Object.values(DAY.races || {}).some(v => v.sum && v.sum.time === r.time && (v.sum.course || '').toLowerCase().replace(/[^a-z]/g, '').startsWith((r.course || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5))); };
   $('rpqwrap').style.display = ids.length ? 'block' : 'none';
   $('rpqst').textContent = ids.length ? ids.length + ' waiting' : '';
-  $('rpq').innerHTML = ids.map(k => { const r = RPQ[k]; const an = done(k); return `<div class="tr${an ? ' on' : ''}" data-k="${esc(k)}"><b style="display:block;font-weight:900;font-size:15px">${esc(r.time || '—')} ${esc(r.course || '')}</b><span style="font-size:11px;color:var(--mut)">${an ? '✓ analysed · tap to redo' : (r.b ? 'card + stats' : 'card only') + ' · tap to analyse'}</span></div>`; }).join('');
-  $('rpq').querySelectorAll('.tr').forEach(el => el.onclick = () => { const r = RPQ[el.dataset.k]; if (!r) return; $('t1').value = r.a || ''; $('t2').value = r.b || ''; window.scrollTo(0, 0); run(); });
+  $('rpq').innerHTML = ids.map(k => { const r = RPQ[k]; const an = done(k); return `<div class="tr${an ? ' on' : ''}" data-k="${esc(k)}"><b style="display:block;font-weight:900;font-size:15px">${esc(r.time || '—')} ${esc(r.course || '')}</b><span style="font-size:11px;color:var(--mut)">${!hasCard(r) ? '<b style="color:var(--rose)">stats only — open Pro Card tab on Racing Post and send again</b>' : an ? '✓ analysed · tap to redo' : (r.b ? 'card + stats' : 'card only') + ' · tap to analyse'}</span></div>`; }).join('');
+  $('rpq').querySelectorAll('.tr').forEach(el => el.onclick = () => { const r = RPQ[el.dataset.k]; if (!r) return; if (!hasCard(r)) { alert('Only the Stats page arrived for this race. On Racing Post open the Pro Card tab and press Send to Spotlight again.'); return; } $('t1').value = r.a || ''; $('t2').value = r.b || ''; window.scrollTo(0, 0); run(); });
 }
 loadQueue(); setInterval(loadQueue, 20000);
 
