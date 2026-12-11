@@ -199,7 +199,76 @@ function parseCardMobile(txt) {
     b.form.reverse(); if (b.nr) (race.nonRunners = race.nonRunners || []).push(b.name); else runners.push(b); }
   race.runnersList = runners; return race;
 }
-function parseAnyCard(txt) { const d = parseCard(txt); const race = d.runnersList.length ? d : (parseCardMobile(txt).runnersList.length ? parseCardMobile(txt) : d);
+function parseCardDesktopPro(txt) {
+  const L = txt.split(/\r?\n/).map(s => s.replace(/ /g, ' ').trim());
+  const race = {};
+  for (let i = 0; i < L.length; i++) { const s = L[i];
+    let m = s.match(/^(\d{1,2}):(\d{2})$/); if (m && !race.time && /^[A-Z][A-Za-z' ()-]+$/.test(L[i + 1] || '') && /\(/.test(L[i + 2] || '')) { race.time = s; race.course = L[i + 1]; race.name = L[i + 2]; }
+    m = s.match(/^Going:\s*(.+)$/); if (m) race.going = m[1];
+    m = s.match(/^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/); if (m && !race.date) { const MO = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' }; if (MO[m[2]]) race.date = m[3] + '-' + MO[m[2]] + '-' + m[1].padStart(2, '0'); }
+    m = s.match(/^Runners:\s*(\d+)/); if (m) race.runners = +m[1];
+    if (/^VERDICT$/.test(s) && /^by /.test(L[i + 1] || '')) race.verdict = L[i + 2] || '';
+  }
+  if (race.name) { const m = race.name.match(/^([\d½¼¾]+[mfy]\S*(?:\s*\([^)]*\))?)\s+(.*)$/); if (m) { race.dist = m[1]; race.title = m[2]; } const sm = race.name.match(/\((Turf|Dirt|AW|Fibresand|Polytrack|Tapeta)\)/i); race.surface = sm ? sm[1] : (/hurdle|chase|nh flat|bumper/i.test(race.name) ? 'Jumps' : ''); }
+  race.distF = (() => { const d = String(race.dist || ''); const par = d.match(/\((\d+)m(\d+)f(\d+)y\)/); if (par) return +par[1] * 8 + +par[2] + +par[3] / 220; let f = 0; const mm = d.match(/(\d+)m/); if (mm) f += +mm[1] * 8; const ff = d.match(/(\d+)(½|¼|¾)?f/); if (ff) f += +ff[1] + (ff[2] === '½' ? .5 : ff[2] === '¼' ? .25 : ff[2] === '¾' ? .75 : 0); return f || null; })();
+
+  const isSex = s => /^(b|br|ch|gr|bl|ro|bb|rg|dkb|dkbr|wh|gb)\s?(g|c|f|m|h|r)$/i.test(s);
+  const CTY = /\s+(IRE|GB|GBR|FR|FRA|USA|JPN|SAF|CHI|CAN|GER|ARG|UAE|ARE|AUS|NZ|BRZ|ITY|SPA|TUR|KOR|POL|SWE|CZE|HUN|DEN|BEL|NTH)$/;
+  const prev = k => { while (k >= 0 && L[k] === '') k--; return k; };
+  const runners = [];
+  const jIdx = []; for (let i = 0; i < L.length; i++) if (L[i] === 'J:') jIdx.push(i);
+  // require the colon-labelled rating style, else this isn't a desktop pro card
+  if (!jIdx.length || !/^OR:$/m.test(txt.replace(/[ \t]+$/gm, ''))) { race.runnersList = []; return race; }
+
+  // block layout is: NO, HORSE, DRAW, then {breed, course/dist markers, headgear, AGE} in any order, then J:
+  const GEAR = /^(h|t|v|b|p|e|w|ht|tp|bt|vt|tv|hv|hp|wh|tb|vb|pb|hc)1?$/i;
+  const MARK = /^(C|D|CD|C&D|BF|BF1)$/;
+  const isName = s => /[a-z]/.test(s) && s.replace(CTY, '').replace(/[^A-Za-z]/g, '').length >= 3 && !isSex(s) && !GEAR.test(s) && !/^\d+yo$/.test(s);
+  jIdx.forEach((i, ri) => {
+    const b = {};
+    // back-walk from J: through age / breed / markers / headgear to the horse name
+    let k = prev(i - 1);
+    while (k >= 0 && L[k] !== '') {
+      const s = L[k];
+      if (/^\d+yo$/.test(s)) { b.age = parseInt(s); k = prev(k - 1); continue; }
+      if (isSex(s)) { k = prev(k - 1); continue; }
+      if (MARK.test(s)) { if (/^C?D|CD|C&D/.test(s)) b.cd = s; k = prev(k - 1); continue; }
+      if (GEAR.test(s) && !b.gear) { b.gear = s; k = prev(k - 1); continue; }
+      if (isName(s)) break;            // horse name
+      k = prev(k - 1);                 // draw int or stray code
+    }
+    const nm = L[k] || ''; b.name = nm.replace(CTY, '').trim(); b.country = (nm.match(/\s+([A-Z]{2,3})$/) || [])[1] || '';
+    if (/^\d{1,2}$/.test(L[prev(k + 1)] || '') && !/Jumps/i.test(race.surface || '')) b.draw = L[prev(k + 1)];
+    const noIdx = prev(k - 1); if (/^(\d+|NR)$/.test(L[noIdx] || '')) b.no = L[noIdx];
+    // forward
+    b.jockey = (L[i + 1] || '').replace(/^\d+/, '').replace(/\(\d+\)$/, '').trim();
+    let j = i + 2;
+    if (/^\d+st( \d+lb)?$/.test(L[j] || '')) { b.wgt = L[j]; const w = L[j].match(/(\d+)st(?: (\d+)lb)?/); if (w) b.lbs = +w[1] * 14 + (+w[2] || 0); j++; }
+    if (L[j] === 'T:') { const tl = L[j + 1] || ''; b.rtf = (tl.match(/(\d+)%$/) || [])[1] || null; b.trainer = tl.replace(/^\d+/, '').replace(/\s+\d+%$/, '').replace(/\s+\([A-Z]+\)$/, '').trim(); j += 2; }
+    const end = ri + 1 < jIdx.length ? jIdx[ri + 1] - 6 : L.length;
+    for (; j < end && j < L.length; j++) { const s = L[j];
+      if (/^(h|t|v|b|p|e|w|ht|tp|bt|vt|tv|hv|hp|wh|tb|vb|pb)1?$/.test(s) && !b.gear && !isSex(s)) b.gear = s;
+      if (!b.odds && /^(\d+\/\d+|Evs|EVS|\d+\.\d+)$/.test(s)) b.odds = s;
+      else if (!b.formFigs && /^[\dPFURCO]+-[\dPFURCO-]+$/i.test(s) && /\d/.test(s)) b.formFigs = s;
+      else if (s === 'OR:') b.or = num(L[j + 1]); else if (s === 'TS:') b.tsAdj = num(L[j + 1]); else if (s === 'RPR:') { b.rprAdj = num(L[j + 1]); }
+      else if (/^NON-RUNNER$/i.test(s)) b.nr = true;
+      if (s === 'FORM') break;
+    }
+    // form rows (tab-separated) between here and next runner
+    b.form = []; const fend = ri + 1 < jIdx.length ? jIdx[ri + 1] : L.length;
+    for (; j < fend && j < L.length; j++) { const s = L[j]; if (!/^\d{1,2}[A-Z][a-z]{2}\d{2}\t/.test(s)) continue;
+      const c = s.split('\t').map(x => x.trim()); const row = { date: c[0], cond: c[1], wgt: c[2], out: c[3], jk: c[4] };
+      const tail = c.slice(5); row.rpr = num(tail[tail.length - 1]); row.ts = num(tail[tail.length - 2]); row.or = num(tail[tail.length - 3]);
+      const cm = String(row.cond).match(/^(\S+)\s+([\d½¼¾.]+)\s+(\S+)\s*(.*)$/); if (cm) { row.crs = cm[1]; row.distF = parseFloat(cm[2].replace('½', '.5').replace('¼', '.25').replace('¾', '.75')); row.going = cm[3]; row.cls = cm[4]; }
+      const om = String(row.out).match(/^(\d+)\/(\d+)/); if (om) { row.pos = +om[1]; row.ran = +om[2]; } row.won = row.pos === 1;
+      b.form.push(row); }
+    b.form.reverse();
+    if (b.name && !/^NR$/.test(b.no || '') && !b.nr && !/^(Silk|Exclude|Form|Verdict|Tips)$/i.test(b.name)) runners.push(b); else if (b.name && b.nr) (race.nonRunners = race.nonRunners || []).push(b.name);
+  });
+  race.runnersList = runners; return race;
+}
+
+function parseAnyCard(txt) { let race = parseCard(txt); if (!race.runnersList.length) { const dp = parseCardDesktopPro(txt); if (dp.runnersList.length) race = dp; else { const mb = parseCardMobile(txt); if (mb.runnersList.length) race = mb; } }
   // no live odds on the card (copied before the market opened): fall back to Racing Post's betting forecast
   if (race.forecast && race.runnersList.some(r => !r.odds)) { const fc = {}; let cur = null; String(race.forecast).replace(/\.$/, '').split(',').forEach(part => { const m = part.trim().match(/^(\d+\/\d+|Evs|EVS)\s+(.+)$/i); if (m) { cur = m[1]; fc[m[2].trim().toLowerCase()] = cur; } else if (cur) fc[part.trim().toLowerCase()] = cur; });
     race.runnersList.forEach(r => { if (!r.odds) { const k = r.name.toLowerCase(); if (fc[k]) { r.odds = fc[k]; r.oddsNote = 'forecast'; } } }); }
