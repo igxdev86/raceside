@@ -1,0 +1,38 @@
+name: rpbot
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: explore | run
+        default: run
+      date:
+        description: YYYY-MM-DD (blank = today UK)
+        default: ''
+  schedule:
+    - cron: '35 8 * * *'
+concurrency:
+  group: rpbot
+  cancel-in-progress: false
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i -s playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/rpbot.mjs
+        env:
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+          DAY: ${{ github.event.inputs.date }}
+          RP_USER: ${{ secrets.RP_USER }}
+          RP_PASS: ${{ secrets.RP_PASS }}
+          BOT_KEY: ${{ secrets.BOT_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpbot-out
+          path: rpbot-out/
+          retention-days: 3
