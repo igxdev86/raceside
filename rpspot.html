@@ -66,6 +66,10 @@ td.pos{color:var(--mint);font-weight:800}td.neg{color:var(--rose)}td.top{color:v
 @media(max-width:380px){.ta .cells{grid-template-columns:repeat(3,1fr)}}
 body{overflow-x:hidden}
 .plotbox{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 14px;margin-bottom:12px}.plotbox b{display:block;color:#c2410c;font-size:11px;letter-spacing:.18em;margin-bottom:6px}.plotbox div{margin:4px 0;font-size:14px}.plotbox span{display:block;color:#9a3412;font-size:11px;margin-top:6px}
+.ta .h .od{font-weight:900;font-size:14px;color:var(--ink);background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:1px 6px;margin-right:2px}
+.ldh{padding:12px 12px 8px;border-bottom:1px solid var(--line)}.ldh b{display:block;font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:900}.ldh span{font-size:11px;color:var(--mut)}
+.ld{display:grid;grid-template-columns:20px 1fr 58px;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.ld:first-of-type{border-top:0}.ld .n{color:var(--mut);font-weight:800;font-size:11px}.ld .h{min-width:0}.ld .h b{font-weight:900;font-size:15px}.ld .h em{font-style:normal;font-weight:900;font-size:13px;margin-left:4px}.ld .fs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.ld .fs i{font-style:normal;font-size:10px;font-weight:800;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 7px}.ld .fs.none{font-size:11px;color:var(--mut)}
+.ld .sc{text-align:right}.ld .sc b{display:block;font-size:22px;font-weight:900;line-height:1}.ld .sc small{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:800;white-space:nowrap}.ld .bar{grid-column:1/-1;height:4px;background:var(--soft);border-radius:4px;overflow:hidden}.ld .bar u{display:block;height:100%;background:#22c55e;border-radius:4px}.ld.top{background:#f0fdf4}
 </style></head>
 <body>
 <div class="top"><span class="brand">RACESIDE</span><h1>SPOTLIGHT</h1><a class="chip" href="https://betfair.mediaondemand.net/?sport=horses&theme=dark&playerbg=ffb80c&highlights=0&queuebuttoncolor=fff&showmenu" target="_blank" rel="noopener" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">RADIO</a><button class="btn" id="newrace" style="padding:8px 12px;font-size:11px;white-space:nowrap">+ NEW</button><a class="chip" href="/rpstudy.html">STUDY</a></div>
@@ -109,6 +113,7 @@ body{overflow-x:hidden}
 <div class="rh" id="rh"></div>
 <div class="kv" id="kv"></div>
 <h3>Totals &amp; averages <small>tap a column to sort · X1 = avg + odds · JK/TR = strike rate at this course · Comb = X1 − (JK% + TR%)/2, low is good · fc = Racing Post forecast price (card copied before the market)</small></h3>
+<div class="card" id="leaders" style="margin-bottom:12px"></div>
 <div class="card" id="totals"></div><div class="note" style="margin-top:-4px">Tap a chip to sort; tap again to flip. Tiles run green (strongest in this field) through amber to red (weakest). X1 and Comb are the two where low is good (Comb = X1 minus half the jockey + trainer strike rates). Orange ring = last run at the mark. TR/JK 14d = wins-runs last 14 days; crs = at this course (desktop paste only).</div>
 <div class="verdict" id="verdict"></div>
 <h3>Best run v the mark <small>each horse's top RPR, highest first</small></h3>
@@ -381,8 +386,15 @@ function drawTotals() { const T = window.__TOT || []; const S = window.__SORT; c
     if (k === 'tr14') return `${esc(t.x.tr.d14)} <i>${Math.round(v)}%</i>`; if (k === 'jk14') return `${esc(t.x.jk.d14)} <i>${Math.round(v)}%</i>`; if (k === 'tr') return `${esc(t.x.tr.c5)} <i>${Math.round(v)}%</i>`; if (k === 'jk') return `${esc(t.x.jk.c5)} <i>${Math.round(v)}%</i>`;
     if (k === 'hc') return `${t.x.fitC.join('-')} <i>${Math.round(v)}%</i>`; if (k === 'hg') return `${t.x.fitG.join('-')} <i>${Math.round(v)}%</i>`; return v; };
   const lbl = Object.fromEntries(H);
+  // LEADERS: for every filter, 1st = 3 points, 2nd = 2, 3rd = 1 (ties share the place). Low is best for X1 and Comb.
+  const pts = new Map(T.map(t => [t, { p: 0, firsts: [] }]));
+  show.forEach(([k, l]) => { const uniq = [...new Set(T.map(t => val(t, k)).filter(v => v != null))].sort((a, b) => LOW[k] ? a - b : b - a); if (uniq.length < 2) return;
+    T.forEach(t => { const v = val(t, k); if (v == null) return; const pos = uniq.indexOf(v); if (pos > 2) return; const o = pts.get(t); o.p += 3 - pos; if (pos === 0) o.firsts.push(l); }); });
+  const lead = T.slice().sort((a, b) => pts.get(b).p - pts.get(a).p || pts.get(b).firsts.length - pts.get(a).firsts.length); const topP = lead.length ? pts.get(lead[0]).p : 0;
+  document.getElementById('leaders').innerHTML = `<div class="ldh"><b>LEADERS</b><span>3 pts for 1st on a filter · 2 for 2nd · 1 for 3rd · ${show.length} filters</span></div>` +
+    lead.map((t, i) => { const o = pts.get(t); return `<div class="ld${i === 0 && topP ? ' top' : ''}"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b> <em>${esc(t.x.r.odds || '')}</em>${o.firsts.length ? `<div class="fs">${o.firsts.map(f => `<i>${esc(f)}</i>`).join('')}</div>` : '<div class="fs none">top on nothing</div>'}</span><span class="sc"><b>${o.p}</b><small>${o.firsts.length} × 1st</small></span><span class="bar"><u style="width:${topP ? Math.round(o.p / topP * 100) : 0}%"></u></span></div>`; }).join('');
   document.getElementById('totals').innerHTML = `<div class="tsort">${show.map(([k, l]) => `<span class="${S.k === k ? 'on' : ''}" data-k="${k}">${l}${S.k === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</span>`).join('')}</div>` +
-    rows.map((t, i) => `<div class="ta"><div class="hd"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span>${esc(t.x.r.odds || '')}${t.x.r.oddsNote ? ' <i>' + (t.x.r.oddsNote === 'live' ? 'live' : 'fc') + '</i>' : ''} · ${esc(t.x.r.jockey || '')} · ${esc(t.x.r.trainer || '')} · ${t.x.seq.join(' ')}</span></span><span class="big">${fmt(t, S.k)}<small>${esc(lbl[S.k])}</small></span></div>
+    rows.map((t, i) => `<div class="ta"><div class="hd"><span class="n">${i + 1}</span><span class="h"><b>${esc(t.x.r.name)}</b><span><strong class="od">${esc(t.x.r.odds || '—')}</strong>${t.x.r.oddsNote ? ' <i>' + (t.x.r.oddsNote === 'live' ? 'live' : 'fc') + '</i>' : ''} · ${esc(t.x.r.jockey || '')} · ${esc(t.x.r.trainer || '')} · ${t.x.seq.join(' ')}</span></span><span class="big">${fmt(t, S.k)}<small>${esc(lbl[S.k])}</small></span></div>
       <div class="cells">${show.filter(([k]) => k !== S.k).map(([k, l]) => `<span class="${k === 'last' && window.__MARK != null && t.x.last >= window.__MARK - 2 ? 'mk' : ''}" ${tint(k, val(t, k))}><small>${l}</small>${fmt(t, k)}</span>`).join('')}</div></div>`).join('');
   document.querySelectorAll('#totals .tsort span').forEach(h => h.onclick = () => { const k = h.dataset.k; if (window.__SORT.k === k) window.__SORT.dir = -window.__SORT.dir; else window.__SORT = { k, dir: -1 }; drawTotals(); }); }
 function render(race, st, A) {
