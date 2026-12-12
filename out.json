@@ -1,0 +1,608 @@
+{
+ "res": {
+  "race": {
+   "time": "20:30",
+   "course": "Southwell (AW)",
+   "name": "7f (7f14y) Southwell Racecourse Handicap (Class 6) (3yo+ 0-65)",
+   "date": "2026-12-11"
+  },
+  "used": 13,
+  "rows": [
+   {
+    "name": "Newsreader",
+    "odds": "8/1",
+    "note": "forecast",
+    "seq": [
+     72,
+     72,
+     53,
+     67,
+     71,
+     67
+    ],
+    "avg": 67,
+    "x1": 75,
+    "rpr": 79,
+    "ts": 71,
+    "or": 64,
+    "score": 78,
+    "tags": [
+     "AT THE MARK",
+     "WELL-IN 8LB",
+     "BOUNCE-BACK",
+     "HEADROOM 15LB"
+    ],
+    "v1": 3,
+    "v2": 30,
+    "firsts": [
+     "Avg",
+     "TS",
+     "Total"
+    ],
+    "seconds": [
+     "RPR",
+     "OR",
+     "Last"
+    ],
+    "ranks": {
+     "Avg": "1/13",
+     "X1": "9/12",
+     "Comb": "10/12",
+     "Head": "8/11",
+     "RPR": "2/6",
+     "TS": "1/10",
+     "OR": "2/8",
+     "Best": "3/12",
+     "Last": "2/10",
+     "Total": "1/13",
+     "Horse going": "7/7"
+    }
+   },
+   {
+    "name": "Girls Allowed",
+    "odds": "7/2",
+    "note": "",
+    "seq": [
+     50,
+     25,
+     63,
+     69,
+     66
+    ],
+    "avg": 54.6,
+    "x1": 58.1,
+    "rpr": 78,
+    "ts": 61,
+    "or": 62,
+    "score": 76,
+    "tags": [
+     "AT THE MARK",
+     "CONSISTENT IMPROVER",
+     "WELL-IN 7LB",
+     "HEADROOM 16LB"
+    ],
+    "v1": 0,
+    "v2": 19,
+    "firsts": [],
+    "seconds": [
+     "X1",
+     "JK 14d"
+    ],
+    "ranks": {
+     "Avg": "7/13",
+     "X1": "2/12",
+     "Comb": "4/12",
+     "Head": "7/11",
+     "RPR": "3/6",
+     "TS": "6/10",
+     "OR": "4/8",
+     "Best": "5/12",
+     "Last": "3/10",
+     "Total": "9/13",
+     "TR 14d": "6/6",
+     "JK 14d": "2/7",
+     "Horse going": "7/7"
+    }
+   },
+   {
+    "name": "Habrdi",
+    "odds": "3/1",
+    "note": "forecast",
+    "seq": [
+     53,
+     68,
+     67,
+     64,
+     68,
+     68
+    ],
+    "avg": 64.66666666666667,
+    "x1": 67.66666666666667,
+    "rpr": 76,
+    "ts": 68,
+    "or": 63,
+    "score": 64,
+    "tags": [
+     "AT THE MARK",
+     "CONSISTENT IMPROVER",
+     "CAREER BEST LAST"
+    ],
+    "v1": 2,
+    "v2": 25,
+    "firsts": [
+     "Last",
+     "Horse going"
+    ],
+    "seconds": [
+     "Avg",
+     "Total"
+    ],
+    "ranks": {
+     "Avg": "2/13",
+     "X1": "8/12",
+     "Comb": "9/12",
+     "Head": "10/11",
+     "RPR": "5/6",
+     "TS": "3/10",
+     "OR": "3/8",
+     "Best": "6/12",
+     "Last": "1/10",
+     "Total": "2/13",
+     "Horse going": "1/7"
+    }
+   },
+   {
+    "name": "Sweet Lord",
+    "odds": "40/1",
+    "note": "",
+    "seq": [
+     58,
+     62,
+     58,
+     45,
+     68
+    ],
+    "avg": 58.2,
+    "x1": 98.2,
+    "rpr": null,
+    "ts": null,
+    "or": 62,
+    "score": 63,
+    "tags": [
+     "AT THE MARK",
+     "DISCOVERY · NEW TRIP",
+     "WELL-IN 6LB",
+     "CAREER BEST LAST",
+     "EXPOSED · BEST LAST",
+     "OFF 7 MONTHS",
+     "OVERPRICED v FIGURES"
+    ],
+    "v1": 1,
+    "v2": 7,
+    "firsts": [
+     "Last"
+    ],
+    "seconds": [],
+    "ranks": {
+     "Avg": "6/13",
+     "X1": "12/12",
+     "Comb": "12/12",
+     "Head": "11/11",
+     "OR": "4/8",
+     "Best": "6/12",
+     "Last": "1/10",
+     "Total": "8/13",
+     "JK 14d": "7/7"
+    }
+   },
+   {
+    "name": "Glorious Kitty",
+    "odds": "9/2",
+    "note": "",
+    "seq": [
+     74,
+     65,
+     71,
+     39,
+     68,
+     53
+    ],
+    "avg": 61.666666666666664,
+    "x1": 66.16666666666666,
+    "rpr": 79,
+    "ts": 42,
+    "or": 65,
+    "score": 53,
+    "tags": [
+     "AT THE MARK",
+     "WELL-IN 9LB",
+     "DECLINING"
+    ],
+    "v1": 4,
+    "v2": 34,
+    "firsts": [
+     "Comb",
+     "OR",
+     "Best",
+     "TR 14d"
+    ],
+    "seconds": [
+     "RPR"
+    ],
+    "ranks": {
+     "Avg": "4/13",
+     "X1": "5/12",
+     "Comb": "1/12",
+     "Head": "9/11",
+     "RPR": "2/6",
+     "TS": "10/10",
+     "OR": "1/8",
+     "Best": "1/12",
+     "Last": "4/10",
+     "Total": "4/13",
+     "TR 14d": "1/6",
+     "JK 14d": "3/7",
+     "Horse going": "7/7"
+    }
+   },
+   {
+    "name": "North View",
+    "odds": "11/4",
+    "note": "",
+    "seq": [
+     70,
+     65,
+     62,
+     41,
+     62,
+     68
+    ],
+    "avg": 61.333333333333336,
+    "x1": 64.08333333333334,
+    "rpr": 82,
+    "ts": 69,
+    "or": 65,
+    "score": 52,
+    "tags": [
+     "AT THE MARK",
+     "TRAINER COLD",
+     "HEADROOM 17LB"
+    ],
+    "v1": 4,
+    "v2": 37,
+    "firsts": [
+     "RPR",
+     "OR",
+     "Last",
+     "JK 14d"
+    ],
+    "seconds": [
+     "Comb",
+     "TS"
+    ],
+    "ranks": {
+     "Avg": "5/13",
+     "X1": "3/12",
+     "Comb": "2/12",
+     "Head": "6/11",
+     "RPR": "1/6",
+     "TS": "2/10",
+     "OR": "1/8",
+     "Best": "4/12",
+     "Last": "1/10",
+     "Total": "5/13",
+     "TR 14d": "5/6",
+     "JK 14d": "1/7",
+     "Horse going": "5/7"
+    }
+   },
+   {
+    "name": "Believe In Lies",
+    "odds": null,
+    "note": "",
+    "seq": [
+     42,
+     61,
+     48,
+     61,
+     59,
+     45
+    ],
+    "avg": 52.666666666666664,
+    "x1": null,
+    "rpr": 77,
+    "ts": null,
+    "or": 54,
+    "score": 29,
+    "tags": [
+     "WELL-IN 7LB",
+     "DECLINING",
+     "HEADROOM 23LB"
+    ],
+    "v1": 0,
+    "v2": 4,
+    "firsts": [],
+    "seconds": [],
+    "ranks": {
+     "Avg": "8/13",
+     "Head": "5/11",
+     "RPR": "4/6",
+     "OR": "5/8",
+     "Best": "7/12",
+     "Last": "7/10",
+     "Total": "6/13",
+     "TR 14d": "6/6",
+     "Horse going": "7/7"
+    }
+   },
+   {
+    "name": "Shaw Park",
+    "odds": "4/1",
+    "note": "",
+    "seq": [
+     68,
+     73,
+     72,
+     58,
+     53,
+     53
+    ],
+    "avg": 62.833333333333336,
+    "x1": 66.83333333333334,
+    "rpr": 79,
+    "ts": 69,
+    "or": 63,
+    "score": 25,
+    "tags": [
+     "WELL-IN 10LB",
+     "DECLINING",
+     "HEADROOM 16LB"
+    ],
+    "v1": 0,
+    "v2": 30,
+    "firsts": [],
+    "seconds": [
+     "RPR",
+     "TS",
+     "Best",
+     "TR 14d"
+    ],
+    "ranks": {
+     "Avg": "3/13",
+     "X1": "7/12",
+     "Comb": "5/12",
+     "Head": "7/11",
+     "RPR": "2/6",
+     "TS": "2/10",
+     "OR": "3/8",
+     "Best": "2/12",
+     "Last": "4/10",
+     "Total": "3/13",
+     "TR 14d": "2/6",
+     "JK 14d": "4/7",
+     "Horse going": "6/7"
+    }
+   },
+   {
+    "name": "Rovinia",
+    "odds": "16/1",
+    "note": "",
+    "seq": [
+     55,
+     50,
+     51,
+     56,
+     53,
+     39
+    ],
+    "avg": 50.666666666666664,
+    "x1": 66.66666666666666,
+    "rpr": 76,
+    "ts": 67,
+    "or": 50,
+    "score": 24,
+    "tags": [
+     "WELL-IN 6LB",
+     "DECLINING",
+     "JOCKEY COLD",
+     "HEADROOM 26LB"
+    ],
+    "v1": 0,
+    "v2": 10,
+    "firsts": [],
+    "seconds": [],
+    "ranks": {
+     "Avg": "9/13",
+     "X1": "6/12",
+     "Comb": "6/12",
+     "Head": "4/11",
+     "RPR": "5/6",
+     "TS": "4/10",
+     "OR": "7/8",
+     "Best": "8/12",
+     "Last": "10/10",
+     "Total": "7/13",
+     "TR 14d": "3/6",
+     "JK 14d": "5/7",
+     "Horse going": "5/7"
+    }
+   },
+   {
+    "name": "Brother Dave",
+    "odds": "22/1",
+    "note": "",
+    "seq": [
+     54,
+     46,
+     45,
+     40,
+     28,
+     43
+    ],
+    "avg": 42.666666666666664,
+    "x1": 64.66666666666666,
+    "rpr": 78,
+    "ts": 64,
+    "or": 46,
+    "score": 22,
+    "tags": [
+     "WELL-IN 8LB",
+     "DECLINING",
+     "TRAINER COLD",
+     "JOCKEY COLD",
+     "HEADROOM 32LB"
+    ],
+    "v1": 1,
+    "v2": 16,
+    "firsts": [
+     "Head"
+    ],
+    "seconds": [],
+    "ranks": {
+     "Avg": "12/13",
+     "X1": "4/12",
+     "Comb": "7/12",
+     "Head": "1/11",
+     "RPR": "3/6",
+     "TS": "5/10",
+     "OR": "8/8",
+     "Best": "9/12",
+     "Last": "8/10",
+     "Total": "10/13",
+     "TR 14d": "4/6",
+     "JK 14d": "5/7",
+     "Horse going": "4/7"
+    }
+   },
+   {
+    "name": "Mickey Mongoose",
+    "odds": "12/1",
+    "note": "",
+    "seq": [
+     2,
+     40,
+     49,
+     48,
+     32,
+     48
+    ],
+    "avg": 36.5,
+    "x1": 48.5,
+    "rpr": 76,
+    "ts": 60,
+    "or": 46,
+    "score": 19,
+    "tags": [
+     "TOP RTF 100%",
+     "HEADROOM 30LB"
+    ],
+    "v1": 1,
+    "v2": 15,
+    "firsts": [
+     "X1"
+    ],
+    "seconds": [],
+    "ranks": {
+     "Avg": "13/13",
+     "X1": "1/12",
+     "Comb": "3/12",
+     "Head": "3/11",
+     "RPR": "5/6",
+     "TS": "7/10",
+     "OR": "8/8",
+     "Best": "12/12",
+     "Last": "6/10",
+     "Total": "11/13",
+     "TR 14d": "6/6",
+     "JK 14d": "7/7",
+     "Horse going": "3/7"
+    }
+   },
+   {
+    "name": "Beatrice Briannie",
+    "odds": "30/1",
+    "note": "",
+    "seq": [
+     53,
+     47,
+     49
+    ],
+    "avg": 49.666666666666664,
+    "x1": 79.66666666666666,
+    "rpr": 70,
+    "ts": 57,
+    "or": 53,
+    "score": 18,
+    "tags": [
+     "JOCKEY COLD",
+     "HEADROOM 17LB"
+    ],
+    "v1": 1,
+    "v2": 6,
+    "firsts": [
+     "TR 14d"
+    ],
+    "seconds": [],
+    "ranks": {
+     "Avg": "10/13",
+     "X1": "11/12",
+     "Comb": "8/12",
+     "Head": "6/11",
+     "RPR": "6/6",
+     "TS": "8/10",
+     "OR": "6/8",
+     "Best": "10/12",
+     "Last": "5/10",
+     "Total": "13/13",
+     "TR 14d": "1/6",
+     "JK 14d": "6/7",
+     "Horse going": "7/7"
+    }
+   },
+   {
+    "name": "First Encounter",
+    "odds": "33/1",
+    "note": "",
+    "seq": [
+     50,
+     46,
+     34,
+     42
+    ],
+    "avg": 43,
+    "x1": 76,
+    "rpr": 77,
+    "ts": 56,
+    "or": 46,
+    "score": 18,
+    "tags": [
+     "TOP RTF 100%",
+     "HEADROOM 31LB"
+    ],
+    "v1": 0,
+    "v2": 10,
+    "firsts": [],
+    "seconds": [
+     "Head",
+     "Horse going"
+    ],
+    "ranks": {
+     "Avg": "11/13",
+     "X1": "10/12",
+     "Comb": "11/12",
+     "Head": "2/11",
+     "RPR": "4/6",
+     "TS": "9/10",
+     "OR": "8/8",
+     "Best": "11/12",
+     "Last": "9/10",
+     "Total": "12/13",
+     "TR 14d": "6/6",
+     "JK 14d": "7/7",
+     "Horse going": "2/7"
+    }
+   }
+  ]
+ },
+ "result": null
+}
