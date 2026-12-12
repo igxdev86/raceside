@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JOCKEY SCOPE — RACESIDE</title>
+<meta name="description" content="For every race today: how often each jockey has finished in front of each of the other jockeys in that race over the last three months.">
+<style>
+:root{--ink:#111318;--mut:#6b7280;--line:#e5e7eb;--panel:#f7f8fa;--gold:#b45309;--goldbg:#f59e0b;--rose:#e11d48;--mint:#15803d;--sky:#2563eb;--soft:#f3f4f6}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:60px;overflow-x:hidden}
+a{color:var(--sky);text-decoration:none}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:14px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
+.chip{display:inline-block;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--soft);color:var(--mut);border:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{padding:10px 14px}
+h3{margin:16px 0 10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:900}h3 small{color:var(--mut);letter-spacing:0;text-transform:none;font-weight:600;margin-left:6px}
+.note{color:var(--mut);font-size:12px;line-height:1.55;margin:6px 0 10px}
+.row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.kv b{display:block;font-size:18px;font-weight:900}.kv span{font-size:10px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.race{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.race .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);cursor:pointer}.race .hd .t{font-weight:900;font-size:17px}.race .hd .c{flex:1;min-width:0}.race .hd .c b{display:block;font-weight:900}.race .hd .c span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.race .hd .n{font-size:11px;color:var(--mut);text-align:right;white-space:nowrap}
+.race .bd{display:none}.race.open .bd{display:block}
+.call{margin:12px 14px 4px;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}.call b{display:block;font-size:10px;letter-spacing:.14em;margin-bottom:3px}.call.g{background:#f0fdf4;border:1px solid #86efac;color:#14532d}.call.r{background:#fef2f2;border:1px solid #fca5a5;color:#7f1d1d}.call.n{background:var(--panel);border:1px solid var(--line);color:var(--mut)}
+.jk{padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.jk .l1{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center}.jk .rk{font-size:11px;font-weight:800;color:var(--mut)}
+.jk .who b{display:block;font-weight:900;font-size:15px}.jk .who span{display:block;font-size:12px;color:var(--mut)}.jk .who em{font-style:normal;font-weight:900;color:var(--ink);background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:0 6px;margin-left:4px;font-size:12px}
+.jk .rec{text-align:right}.jk .rec b{display:block;font-size:20px;font-weight:900;line-height:1.1}.jk .rec small{display:block;font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
+.jk .bar{height:6px;border-radius:6px;background:#fee2e2;overflow:hidden;margin-top:8px}.jk .bar u{display:block;height:100%;background:#22c55e}.jk .bar.none{background:var(--soft)}
+.jk .tg{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.jk .tg i{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.03em;border-radius:6px;padding:3px 7px}.tg .g{background:#dcfce7;color:#166534;border:1px solid #86efac}.tg .r{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.tg .m{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.jk .vs{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.jk.open .vs{display:block}
+.vs div{display:grid;grid-template-columns:1fr 54px 46px;gap:8px;font-size:12px;padding:4px 0;align-items:center}.vs div span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vs div b{text-align:right;font-weight:900}.vs div small{text-align:right;color:var(--mut)}.vs .w b{color:var(--mint)}.vs .l b{color:var(--rose)}.vs .hdr{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:800}
+</style></head>
+<body>
+<div class="top"><span class="brand">RACESIDE</span><h1>JOCKEY SCOPE</h1><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
+
+<section>
+<div class="note"><b style="color:var(--ink)">What this shows.</b> For each race today, how often each jockey has finished <b>in front of</b> the other jockeys in that same race, counting every time two of them rode against each other in the window you pick. 6–1 means: met rivals from this race 7 times, finished ahead 6 times.</div>
+<div class="ctl"><span class="note" style="margin:0">Window</span><span class="chip" data-d="30">30 DAYS</span><span class="chip" data-d="60">60 DAYS</span><span class="chip on" data-d="92">3 MONTHS</span></div>
+<div class="kv" id="kv"></div>
+</section>
+
+<section>
+<h3>Today <small id="st">loading…</small></h3>
+<div class="row" id="meet"></div>
+<div id="races"></div>
+<div class="note" style="margin-top:14px"><b style="color:var(--ink)">Read it with care.</b> A jockey mostly finishes ahead because of the horse. This counts who finished in front, not who rode better, and top jockeys get the best rides, so they will lead these tables most days. It's most useful for spotting an unfancied rider with a strong record against this exact field, or a short-priced one with a poor record.</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id); const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ukd = off => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(Date.now() - (off || 0) * 86400000));
+const nowMin = () => { const s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); return (+s.slice(0, 2)) * 60 + (+s.slice(3, 5)); };
+const t2m = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h < 10) h += 12; return h * 60 + +m[2]; };
+const nn = s => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z]/g, '');
+const FR = [[1,5],[1,4],[1,3],[2,5],[1,2],[4,7],[4,6],[4,5],[10,11],[1,1],[11,10],[5,4],[11,8],[6,4],[7,4],[2,1],[9,4],[5,2],[11,4],[3,1],[10,3],[7,2],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[18,1],[20,1],[22,1],[25,1],[28,1],[33,1],[40,1],[50,1],[66,1],[80,1],[100,1],[150,1],[200,1]];
+const frac = dec => { const v = Number(dec); if (!(v > 1)) return ''; const o = v - 1; let b = FR[0]; FR.forEach(f => { if (Math.abs(f[0] / f[1] - o) < Math.abs(b[0] / b[1] - o)) b = f; }); return b[0] === b[1] ? 'Evs' : b[0] + '/' + b[1]; };
+
+let BANK = null, HIST = [], RIDES = [], WIN = 92, MEET = null, OPEN = {};
+async function loadBank() { try { const j = await (await fetch('/jscope.json?v=' + ukd())).json(); BANK = j && j.days ? j : { days: {}, jk: {} }; } catch { BANK = { days: {}, jk: {} }; } }
+// history as rank maps: jockey key -> finishing rank (non-finishers share a rank behind every finisher)
+function buildHist() { HIST = []; const keep = new Set(); for (let i = 1; i <= WIN; i++) keep.add(ukd(i));
+  Object.entries(BANK.days).forEach(([d, rs]) => { if (!keep.has(d)) return; rs.forEach(r => { const m = new Map(); r[2].forEach((k, i) => { if (!m.has(k)) m.set(k, i); }); r[3].forEach(k => { if (!m.has(k)) m.set(k, 9999); }); HIST.push(m); }); }); }
+const keyOf = x => x.jid ? String(x.jid) : 'n:' + nn(x.jockey);
+// head-to-head inside one field
+function h2h(keys) { const res = {}; keys.forEach(k => res[k] = { w: 0, l: 0, vs: {} });
+  for (const m of HIST) { const inr = []; for (const k of keys) { const r = m.get(k); if (r !== undefined) inr.push([k, r]); } if (inr.length < 2) continue;
+    for (let i = 0; i < inr.length; i++) for (let j = i + 1; j < inr.length; j++) { const [a, ra] = inr[i], [b, rb] = inr[j]; if (ra === rb) continue; const win = ra < rb ? a : b, lose = ra < rb ? b : a;
+      res[win].w++; res[lose].l++; (res[win].vs[lose] = res[win].vs[lose] || [0, 0])[0]++; (res[lose].vs[win] = res[lose].vs[win] || [0, 0])[1]++; } }
+  return res; }
+
+function draw() {
+  const by = {}; RIDES.forEach(x => { const k = x.t + '|' + x.course; (by[k] = by[k] || { k, t: x.t, course: x.course, rname: x.rname, rs: [] }).rs.push(x); });
+  const races = Object.values(by).sort((a, b) => t2m(a.t) - t2m(b.t)); const courses = [...new Set(races.map(r => r.course))];
+  $('meet').innerHTML = `<span class="chip ${MEET ? '' : 'on'}" data-c="">ALL</span>` + courses.map(c => `<span class="chip ${MEET === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c).toUpperCase()}</span>`).join('');
+  $('meet').querySelectorAll('.chip').forEach(c => c.onclick = () => { MEET = c.dataset.c || null; draw(); });
+  const nm = nowMin(); const show = races.filter(r => !MEET || r.course === MEET); const nxt = show.find(r => t2m(r.t) + 2 >= nm) || show[0];
+  let unb = 0;
+  $('races').innerHTML = show.map(r => { const seen = new Set(); const rs = r.rs.filter(x => x.jockey && !seen.has(keyOf(x)) && seen.add(keyOf(x))); const keys = rs.map(keyOf); const H = h2h(keys);
+    const rows = rs.map(x => { const k = keyOf(x); const o = H[k]; const n = o.w + o.l; const met = Object.keys(o.vs).length; return { x, k, o, n, met, pct: n ? o.w / n : null }; })
+      .sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1) || b.n - a.n);
+    const unbeaten = rows.filter(q => q.n >= 3 && q.o.l === 0), winless = rows.filter(q => q.n >= 3 && q.o.w === 0); unb += unbeaten.length;
+    const jn = q => esc(String(q.x.jockey).replace(/\s*\(\d+\)\s*$/, ''));
+    const call = unbeaten.length ? `<div class="call g"><b>NEVER BEATEN BY ANYONE IN THIS RACE</b>${unbeaten.map(q => `${jn(q)} on ${esc(q.x.h)} — ${q.o.w}–0 against ${q.met} of the other ${rows.length - 1} jockeys`).join('<br>')}</div>` : rows.some(q => q.n >= 3) ? '' : `<div class="call n">These jockeys have barely ridden against each other in this window — nothing to read here.</div>`;
+    const call2 = winless.length ? `<div class="call r"><b>NEVER FINISHED AHEAD OF ANYONE IN THIS RACE</b>${winless.map(q => `${jn(q)} on ${esc(q.x.h)} — 0–${q.o.l}${Number(q.x.d) > 1 && Number(q.x.d) <= 6 ? ' · and it is ' + frac(q.x.d) : ''}`).join('<br>')}</div>` : '';
+    const open = OPEN[r.k] != null ? OPEN[r.k] : (nxt && nxt.k === r.k);
+    return `<div class="race ${open ? 'open' : ''}" data-k="${esc(r.k)}"><div class="hd"><span class="t">${esc(r.t)}</span><span class="c"><b>${esc(r.course)}</b><span>${esc(r.rname || '')}</span></span><span class="n">${rows.length} jockeys${unbeaten.length ? '<br><b style="color:var(--mint)">' + unbeaten.length + ' unbeaten</b>' : ''}${t2m(r.t) + 2 < nm ? '<br>off' : ''}</span></div>
+      <div class="bd">${call}${call2}${rows.map((q, i) => { const tags = []; if (q.n >= 3 && q.o.l === 0) tags.push(['UNBEATEN v THIS FIELD', 'g']); else if (q.n >= 5 && q.pct >= .7) tags.push(['STRONG v THIS FIELD', 'g']); if (q.n >= 3 && q.o.w === 0) tags.push(['NEVER AHEAD OF ANY', 'r']); else if (q.n >= 5 && q.pct <= .3) tags.push(['POOR v THIS FIELD', 'r']); if (q.n < 3) tags.push([q.n ? 'ONLY ' + q.n + ' MEETING' + (q.n > 1 ? 'S' : '') : 'NEVER MET ANY OF THEM', 'm']);
+        const vs = Object.entries(q.o.vs).map(([rk, v]) => { const rr = rows.find(z => z.k === rk); return { nm: rr ? jn(rr) : (BANK.jk[rk] || rk), h: rr ? rr.x.h : '', w: v[0], l: v[1] }; }).sort((a, b) => (b.w - b.l) - (a.w - a.l));
+        return `<div class="jk"><div class="l1"><span class="rk">${i + 1}</span><span class="who"><b>${jn(q)}</b><span>${esc(q.x.num || '')}${q.x.num ? '. ' : ''}${esc(q.x.h)}${frac(q.x.d) ? `<em>${frac(q.x.d)}</em>` : ''}</span></span><span class="rec"><b>${q.o.w}–${q.o.l}</b><small>${q.n ? Math.round(q.pct * 100) + '% ahead' : 'no meetings'} · met ${q.met}/${rows.length - 1}</small></span></div>
+          <div class="bar ${q.n ? '' : 'none'}"><u style="width:${q.n ? Math.round(q.pct * 100) : 0}%"></u></div>${tags.length ? `<div class="tg">${tags.map(t => `<i class="${t[1]}">${t[0]}</i>`).join('')}</div>` : ''}
+          <div class="vs">${vs.length ? `<div class="hdr"><span>Against</span><b>Ahead–behind</b><small>Rides</small></div>` + vs.map(v => `<div class="${v.w > v.l ? 'w' : v.w < v.l ? 'l' : ''}"><span>${v.nm}${v.h ? ' · ' + esc(v.h) : ''}</span><b>${v.w}–${v.l}</b><small>${v.w + v.l}</small></div>`).join('') : '<div><span>No rides against anyone here.</span><b></b><small></small></div>'}</div></div>`; }).join('')}</div></div>`; }).join('') || '<div class="note">No races on the card yet.</div>';
+  $('races').querySelectorAll('.race .hd').forEach(h => h.onclick = () => { const el = h.parentNode; el.classList.toggle('open'); OPEN[el.dataset.k] = el.classList.contains('open'); });
+  $('races').querySelectorAll('.jk').forEach(el => el.onclick = () => el.classList.toggle('open'));
+  $('st').textContent = races.length ? races.length + ' races · ' + courses.length + ' meetings' : 'no card yet';
+  const days = Object.keys(BANK.days).filter(d => { for (let i = 1; i <= WIN; i++) if (ukd(i) === d) return true; return false; }).length;
+  $('kv').innerHTML = `<div><b>${HIST.length.toLocaleString()}</b><span>past races</span></div><div><b>${days}</b><span>days of results</span></div><div><b>${unb}</b><span>unbeaten v field today</span></div>`;
+}
+document.querySelectorAll('.chip[data-d]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-d]').forEach(x => x.classList.remove('on')); c.classList.add('on'); WIN = +c.dataset.d; buildHist(); draw(); });
+async function loadRides() { try { const j = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 120000))).json(); RIDES = (j && j.rides || []).filter(x => x.day === 'today'); } catch { RIDES = []; } }
+(async () => { await Promise.all([loadBank(), loadRides()]); buildHist(); draw(); setInterval(async () => { await loadRides(); draw(); }, 180000); })();
+</script>
+</body></html>

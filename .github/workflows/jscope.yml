@@ -1,0 +1,22 @@
+name: jscope data
+on:
+  schedule:
+    - cron: '20 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jscope
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node scripts/jscopebuild.mjs
+      - run: |
+          git config user.name jscope && git config user.email jscope@users.noreply.github.com
+          git add jscope.json && (git commit -q -m "jscope data $(date -u +%F)" && (git pull --rebase -q origin main; git push -q origin main)) || echo "no change"
