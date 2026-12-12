@@ -1,0 +1,6 @@
+no RP_USER/RP_PASS - running signed out
+no links in DOM - falling back to raw html
+links 0
+our courses ["cheltenham","doncaster","lingfield","newcastle","wolverhampton","fairyhouse"]
+picked 0
+[]
