@@ -82,10 +82,19 @@ body{overflow-x:hidden}
 .ld .pr .jkp .pc{font-size:14px;margin-left:6px;padding:0 6px;border-radius:5px;background:var(--soft)}.ld .pr .jkp .pc.g{background:#16a34a;color:#fff}.ld .pr .jkp .pc.r{background:#dc2626;color:#fff}
 .ld .pr .spd{font-size:13px;font-weight:900;border-radius:6px;padding:2px 7px;background:var(--soft);color:var(--ink)}.ld .pr .spd.g{background:#16a34a;color:#fff}.ld .pr .spd.r{background:#dc2626;color:#fff}.ld .pr .fl2.a{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.ld .pr .fl2.b{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}.pchk .a{background:#fffbeb;border:1px solid #fcd34d;color:#78350f}.pchk .b{background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a}
 .ld .rv{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}.ld .rv small{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-right:2px}.ld .rv i{font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap}.ld .rv i.d{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.ld .rv i.c{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.ld .rv i.x{background:var(--soft);color:#9ca3af;border:1px solid var(--line);text-decoration:line-through}
+.nx{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer}.nx .nh{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.nx .nh .t{font-weight:900;font-size:18px}.nx .nh .c{flex:1;min-width:0}.nx .nh .c b{display:block;font-weight:900}.nx .nh .c span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx .nh .m{font-size:11px;color:var(--mut);text-align:right;white-space:nowrap;font-weight:700}
+.nl{padding:10px 14px;border-top:1px solid var(--line);border-left:4px solid transparent}.nl:first-of-type{border-top:0}.nl small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--mut);margin-bottom:3px}.nl b{font-weight:900;font-size:15px}.nl i{font-style:normal;font-size:12px;color:var(--mut);margin-left:4px}
+.nl.g{border-left-color:#22c55e}.nl.a{border-left-color:#f59e0b;background:#fffbeb}.nl.b{border-left-color:#3b82f6;background:#eff6ff}.nl.p{border-left-color:#ea580c;background:#fff7ed}
+.nl .pr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:11px;color:var(--mut)}.nl .pr .mk2,.nl .pr .ou{border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff}.nl .pr .mk2{background:#fef3c7;border-color:#fcd34d}.nl .pr b{font-size:13px;margin-left:2px}.nl .pr .spd{font-size:13px;font-weight:900;border-radius:6px;padding:2px 7px;background:var(--soft);color:var(--ink)}.nl .pr .spd.g{background:#16a34a;color:#fff}.nl .pr .spd.r{background:#dc2626;color:#fff}
+.nx .no{padding:8px 14px;font-size:11px;color:var(--sky);font-weight:800;border-top:1px solid var(--line);text-align:right}
 </style></head>
 <body>
 <div class="top"><span class="brand">RACESIDE</span><h1>SPOTLIGHT</h1><a class="chip" href="https://betfair.mediaondemand.net/?sport=horses&theme=dark&playerbg=ffb80c&highlights=0&queuebuttoncolor=fff&showmenu" target="_blank" rel="noopener" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">RADIO</a><button class="btn" id="newrace" style="padding:8px 12px;font-size:11px;white-space:nowrap">+ NEW</button><a class="chip" href="/jockeyscope.html" style="white-space:nowrap">JOCKEYS</a><a class="chip" href="/rpstudy.html">STUDY</a></div>
 
+<section id="nextwrap" style="padding-bottom:0;display:none">
+<h3 style="margin-top:6px">Next up <small id="nextst"></small></h3>
+<div id="nextup"></div>
+</section>
 <section id="todaywrap" style="padding-bottom:0">
 <h3 style="margin-top:10px">Today's races <small id="todayst">loading…</small><button class="btn g" id="settle" style="margin-left:auto;padding:5px 10px;font-size:10px">SETTLE FROM RESULTS</button></h3>
 <div id="today"></div>
@@ -610,7 +619,44 @@ async function drawWinners() {
     return `<div class="wl"><div class="wh"><span class="t">${esc(o.time)} ${esc(o.course)}</span><b>${esc(o.name)}</b> <em>${esc(o.sp ? o.sp : o.odds)}</em><span class="pk">our pick rank ${o.pick}/${o.n}</span></div>
       <div class="fs">${firsts.map(x => `<i>1st ${esc(x.l)}</i>`).join('')}${sec.map(x => `<i class="s2">${ord(x.pos)} ${esc(x.l)}</i>`).join('')}${rest.map(x => `<i class="s3">${ord(x.pos)} ${esc(x.l)}</i>`).join('')}</div>${o.tags.length ? `<div class="tg">${o.tags.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('');
 }
-loadQueue().then(drawWinners); setInterval(() => loadQueue().then(drawWinners), 20000);
+// ---- NEXT UP: the next three races you hold a card for, with the standout horses from the leader boards ----
+const FRX = [[1,5],[1,4],[1,3],[2,5],[1,2],[4,7],[4,6],[4,5],[10,11],[1,1],[11,10],[5,4],[11,8],[6,4],[7,4],[2,1],[9,4],[5,2],[11,4],[3,1],[10,3],[7,2],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[18,1],[20,1],[22,1],[25,1],[28,1],[33,1],[40,1],[50,1],[66,1],[80,1],[100,1],[150,1],[200,1]];
+const frX = o => { if (!(o > 0)) return '—'; let b = FRX[0]; FRX.forEach(f => { if (Math.abs(Math.log((f[0] / f[1]) / o)) < Math.abs(Math.log((b[0] / b[1]) / o))) b = f; }); return b[0] === b[1] ? 'Evs' : b[0] + '/' + b[1]; };
+// same scoring as the LEADERS tile, as a plain function
+function boardOf(T) { const show = FILTERS.filter(([k]) => T.some(t => totVal(t, k) != null)); const B = T.map(t => ({ t, p1: 0, p2: 0, firsts: [] }));
+  show.forEach(([k, l]) => { const uniq = [...new Set(T.map(t => totVal(t, k)).filter(v => v != null))].sort((a, b) => LOWBEST[k] ? a - b : b - a); if (uniq.length < 2) return;
+    B.forEach(o => { const v = totVal(o.t, k); if (v == null) return; const pos = uniq.indexOf(v); if (pos === 0) { o.p1++; o.firsts.push(l); } o.p2 += Math.max(0, 5 - pos); }); });
+  const tot = B.reduce((a, o) => a + Math.pow(o.p2, 2.5), 0) || 1; const book = T.reduce((a, t) => a + (t.odds != null ? 1 / (t.odds + 1) : 0), 0) || 1;
+  B.forEach(o => { const t = o.t; o.ours = Math.pow(o.p2, 2.5) / tot; o.oursO = o.ours > 0 ? 1 / o.ours - 1 : null; o.mkt = t.odds != null ? (1 / (t.odds + 1)) / book : null; o.ratio = o.mkt && o.ours ? o.mkt / o.ours : null; o.spread = (t.odds > 0 && o.ours > 0) ? (o.oursO - t.odds) / t.odds * 100 : null;
+    o.short = o.mkt != null && ((t.odds <= 6 && !o.firsts.length) || (o.ratio >= 1.6 && t.odds <= 8)); o.big = o.ratio != null && o.ratio <= 0.5 && o.ours >= .10; });
+  return B; }
+let LIVEX = { at: 0, m: {} };
+async function livePrices() { if (Date.now() - LIVEX.at < 90000) return LIVEX.m; try { const j = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 60000))).json(); const m = {}; (j.rides || []).forEach(x => { const d = Number(x.d); if (d > 1) m[normN(x.h)] = frX(d - 1); }); LIVEX = { at: Date.now(), m }; } catch { LIVEX.at = Date.now(); } return LIVEX.m; }
+async function drawNext() { const t2m = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h <= 9) h += 12; return h * 60 + (+m[2]); };   // Racing Post phone pages use 12-hour times
+  if (DAYD !== ukd()) { $('nextwrap').style.display = 'none'; return; }
+  const src = {}; const add = (time, course, a, b) => { if (!time || !a) return; const k = t2k(time) + '|' + normC(course).slice(0, 6); if (!src[k] || (a + b).length > (src[k].a + src[k].b).length) src[k] = { time, course, a, b: b || '' }; };
+  Object.values(DAY.races || {}).forEach(r => add(r.sum && r.sum.time, r.sum && r.sum.course, r.a, r.b)); Object.values(RPQ || {}).forEach(r => { if (/(^|\n)\s*J:\s*(\n|$)/.test(r.a || '')) add(r.time, r.course, r.a, r.b); });
+  const nowS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); const nm = (+nowS.slice(0, 2)) * 60 + (+nowS.slice(3, 5));
+  const up = Object.values(src).filter(r => t2m(r.time) >= nm - 1).sort((a, b) => t2m(a.time) - t2m(b.time)).slice(0, 3);
+  $('nextwrap').style.display = up.length ? 'block' : 'none'; if (!up.length) return; const live = await livePrices();
+  const nm1 = x => `<b>${esc(x.t.x.r.name)}</b>`; const pr = o => `<span class="mk2">Mkt <b>${esc(o.t.x.r.odds || '—')}</b></span><span class="ou">Ours <b>${frX(o.oursO)}</b></span>${o.spread != null ? `<span class="spd ${o.spread >= 10 ? 'g' : o.spread <= -10 ? 'r' : ''}">${o.spread > 0 ? '+' : ''}${Math.round(o.spread)}%</span>` : ''}`;
+  $('nextst').textContent = 'next ' + up.length + ' of your cards · prices live where we have them';
+  $('nextup').innerHTML = up.map((r, ri) => { let B, race; try { const txt = r.a + '\n' + r.b; race = parseAnyCard(txt); race.runnersList.forEach(x => { const v = live[normN(x.name)]; if (v) { x.odds = v; x.oddsNote = 'live'; } }); B = boardOf(totRows(analyse(race, parseStats(txt)))); } catch { return ''; } if (!B.length) return '';
+    const byV2 = B.slice().sort((a, b) => b.p2 - a.p2 || b.p1 - a.p1), byV1 = B.slice().sort((a, b) => b.p1 - a.p1 || b.p2 - a.p2); const top2 = byV2[0], top1 = byV1[0];
+    const shorts = B.filter(o => o.short).sort((a, b) => (b.spread || 0) - (a.spread || 0)).slice(0, 2), bigs = B.filter(o => o.big).sort((a, b) => (a.spread || 0) - (b.spread || 0)).slice(0, 2);
+    const jun = B.filter(o => o.t.jhw + o.t.jhl >= 3 && o.t.jhl === 0), plots = B.filter(o => o.t.x.plot), mins = t2m(r.time) - nm;
+    const line = (cls, lab, html) => `<div class="nl ${cls}"><small>${lab}</small><div>${html}</div></div>`;
+    return `<div class="nx" data-i="${ri}"><div class="nh"><span class="t">${esc(r.time)}</span><span class="c"><b>${esc(r.course)}</b><span>${esc(String(race.name || '').slice(0, 60))}</span></span><span class="m">${mins <= 0 ? 'due off' : mins < 60 ? 'in ' + mins + ' min' : 'in ' + Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm'}<br>${B.length} run</span></div>
+      ${line('g', 'Top of V2 · all places', `${nm1(top2)} <i>${top2.p2} pts</i><div class="pr">${pr(top2)}</div>`)}
+      ${top1.p1 && top1 !== top2 ? line('g', 'Top of V1 · most firsts', `${nm1(top1)} <i>top on ${top1.p1}: ${esc(top1.firsts.slice(0, 4).join(', '))}</i><div class="pr">${pr(top1)}</div>`) : top1.p1 ? line('g', 'Also top of V1', `<i>top on ${top1.p1}: ${esc(top1.firsts.slice(0, 5).join(', '))}</i>`) : ''}
+      ${shorts.map(o => line('a', 'Short with the bookies, big with us', `${nm1(o)}${o.firsts.length ? '' : ' <i>top on nothing</i>'}<div class="pr">${pr(o)}</div>`)).join('')}
+      ${bigs.map(o => line('b', 'Bigger than our price', `${nm1(o)}<div class="pr">${pr(o)}</div>`)).join('')}
+      ${jun.map(o => line('g', 'Jockey unbeaten v this field', `${nm1(o)} <i>${esc(o.t.x.r.jockey || '')} ${o.t.jhw}–0</i>`)).join('')}
+      ${plots.map(o => line('p', 'Plot shape', `${nm1(o)} <i>${o.t.x.headroom}lb in hand, mark dropped</i>`)).join('')}
+      <div class="no">Tap to open the full race ›</div></div>`; }).join('');
+  $('nextup').querySelectorAll('.nx').forEach(el => el.onclick = () => { const r = up[+el.dataset.i]; if (!r) return; $('t1').value = r.a; $('t2').value = r.b; run(); const o = document.getElementById('out'); if (o) window.scrollTo(0, o.getBoundingClientRect().top + scrollY - 60); });
+}
+const tick = () => loadQueue().then(() => { drawWinners(); drawNext(); }); tick(); setInterval(tick, 20000);
 
 { const Q = new URLSearchParams(location.search); const qd = Q.get('day'), qk = Q.get('k');
   if (qd && qk) loadDay(qd).then(() => { const r = DAY.races[qk]; if (r) { $('t1').value = r.a || ''; $('t2').value = r.b || ''; CUR = qk; run(); } drawRecord(); });
