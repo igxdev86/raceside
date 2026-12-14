@@ -46,8 +46,8 @@ export default async function handler(req, res) {
 
   const rec = await readDay(day); rec.races = rec.races || {};
   // merge with what is already held for this race, so a press on the Stats tab never wipes the card (and the other way round)
-  const prev = rec.races[id] || {}; const prevA = isCard(prev.a || '') ? prev.a : '';
-  rec.races[id] = { title: String(b.title || prev.title || '').slice(0, 300), a: card || prevA, b: stats || prev.b || '', href, time: (tm && tm[1]) || prev.time || '', course: (crsM && crsM[1] || '').trim() || prev.course || '', ts: Date.now() };
+  const hasForm = t => /(^|\n)FORM\s*\n/.test(t) && !/Loading form/i.test(t); const prev = rec.races[id] || {}; const prevA = isCard(prev.a || '') ? prev.a : '';
+  rec.races[id] = { title: String(b.title || prev.title || '').slice(0, 300), a: (card && !(hasForm(prevA) && !hasForm(card))) ? card : (prevA || card), b: stats || prev.b || '', href, time: (tm && tm[1]) || prev.time || '', course: (crsM && crsM[1] || '').trim() || prev.course || '', ts: Date.now() };
   rec.ts = Date.now();
   // prune to the most recent 60 cards so the row can't grow forever
   const ids = Object.keys(rec.races); if (ids.length > 60) { ids.sort((x, y) => rec.races[x].ts - rec.races[y].ts).slice(0, ids.length - 60).forEach(k => delete rec.races[k]); }
