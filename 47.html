@@ -24,6 +24,7 @@ h3{margin:16px 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercas
 .tl{margin:10px 0 6px}.tl b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:900}.tl span{font-size:11px;color:var(--mut)}#trend summary::-webkit-details-marker{display:none}#trend[open] #trendarrow{transform:rotate(180deg)}
 .kv.tk div{padding:9px 8px;min-width:0}.kv.tk b{font-size:17px;white-space:nowrap}.kv.tk span{font-size:9px}
 .gsort{display:flex;gap:5px;overflow-x:auto;padding:9px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}.gsort::-webkit-scrollbar{display:none}.gsort span{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:4px 9px;border:1px solid var(--line);color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap}.gsort span.on{background:var(--gold,#f59e0b);color:#1a1200;border-color:transparent}
+.col-hide{display:none!important}h3.foldh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}h3.foldh small{flex:1}h3.foldh .fold{margin-left:auto;font-size:13px;color:var(--mut);transition:transform .15s}h3.foldh.shut .fold{transform:rotate(-90deg)}h3.foldh.shut{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--panel)}
 </style></head>
 <body>
 <div class="top"><span class="brand">RACESIDE</span><h1>4 &amp; 7</h1><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
@@ -41,6 +42,7 @@ h3{margin:16px 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercas
 <div id="trendbody" style="padding:4px 14px 14px"></div>
 </details>
 <div class="bar"><i id="prog" style="width:0"></i></div>
+<div class="ctl" style="margin-top:12px"><a class="chip" id="expall">EXPAND ALL</a><a class="chip" id="colall">COLLAPSE ALL</a><span class="note" style="margin:0 0 0 6px">or tap any heading to open or close that tile</span></div>
 </section>
 <section>
 <h3>Hits <small id="hitst">newest first</small></h3>
@@ -154,6 +156,14 @@ document.querySelectorAll('.chip[data-m]').forEach(c => c.onclick = () => { docu
 document.querySelectorAll('.chip[data-s]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-s]').forEach(x => x.classList.remove('on')); c.classList.add('on'); UNIT = +c.dataset.s; $('unit2').textContent = UNIT * 2; if (LAST) draw(LAST.all, LAST.days); });
 document.querySelectorAll('.chip[data-d]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-d]').forEach(x => x.classList.remove('on')); c.classList.add('on'); run(+c.dataset.d); });
 today(); run(30);
+// collapsible tiles: every heading folds the content beneath it; state is remembered
+(() => { let saved = {}; try { saved = JSON.parse(localStorage.getItem('fs47:fold') || '{}'); } catch {} const tiles = [];
+  document.querySelectorAll('section h3').forEach(h => { const body = []; let el = h.nextElementSibling; while (el && el.tagName !== 'H3') { body.push(el); el = el.nextElementSibling; } if (!body.length) return;
+    const key = (h.childNodes[0].textContent || '').trim(); const ar = document.createElement('span'); ar.className = 'fold'; ar.textContent = '▾'; h.appendChild(ar); h.classList.add('foldh');
+    const set = shut => { body.forEach(b => b.classList.toggle('col-hide', shut)); h.classList.toggle('shut', shut); saved[key] = shut ? 1 : 0; }; set(!!saved[key]);
+    h.onclick = () => { set(!h.classList.contains('shut')); try { localStorage.setItem('fs47:fold', JSON.stringify(saved)); } catch {} }; tiles.push(set); });
+  const all = shut => { tiles.forEach(f => f(shut)); $('trend').open = !shut; try { localStorage.setItem('fs47:fold', JSON.stringify(saved)); } catch {} };
+  $('expall').onclick = () => all(false); $('colall').onclick = () => all(true); })();
 try { if (localStorage.getItem('fs47:trend') === '1') $('trend').open = true; } catch {} $('trend').addEventListener('toggle', () => { try { localStorage.setItem('fs47:trend', $('trend').open ? '1' : '0'); } catch {} });
 </script>
 </body></html>
