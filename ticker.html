@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TICKER — RACESIDE</title>
+<meta name="description" content="Every horse in the races still to come whose bookmaker price is shorter than our price, ranked by the size of the gap.">
+<style>
+:root{--ink:#111318;--mut:#6b7280;--line:#e5e7eb;--panel:#f7f8fa;--soft:#f3f4f6;--rose:#dc2626;--mint:#16a34a;--sky:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:50px;overflow-x:hidden}
+a{color:var(--sky);text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .r1{display:flex;align-items:center;gap:8px;padding:10px 14px 8px}.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:16px;font-weight:900;letter-spacing:.04em}.top .live{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--mint);display:flex;align-items:center;gap:5px}.top .live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}
+.chip{display:inline-block;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;background:var(--soft);color:var(--mut);border:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctl{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;align-items:center}.ctl::-webkit-scrollbar{display:none}.ctl small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:900;flex:0 0 auto}
+section{padding:12px 14px}
+.note{color:var(--mut);font-size:12px;line-height:1.55;margin:0 0 10px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.kv b{display:block;font-size:20px;font-weight:900;white-space:nowrap}.kv span{font-size:10px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;display:block;line-height:1.3}
+.tk{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;color:inherit}
+.tk .pc{min-width:78px;text-align:center;border-radius:12px;padding:9px 6px;font-weight:900;font-size:19px;line-height:1.1;color:#fff;background:var(--mint)}.tk .pc small{display:block;font-size:9px;letter-spacing:.08em;font-weight:800;opacity:.85;margin-top:2px}.tk .pc.r{background:var(--rose)}
+.tk .b{min-width:0}.tk .b .w{font-size:11px;color:var(--mut);font-weight:800;letter-spacing:.03em}.tk .b b.h{display:block;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .pr{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;font-size:11px;color:var(--mut);align-items:center}.tk .pr span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff;white-space:nowrap}.tk .pr span b{font-size:13px;font-weight:900;color:var(--ink);margin-left:2px}.tk .pr .m{background:#fef3c7;border-color:#fcd34d}
+.tk .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tk .tg i{font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}.tk .tg i.a{background:#fef3c7;color:#92400e;border-color:#fcd34d}.tk .tg i.g{background:#dcfce7;color:#166534;border-color:#86efac}.tk .tg i.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-size:13px}
+.more{display:block;text-align:center;padding:12px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--sky);cursor:pointer}
+</style></head>
+<body>
+<div class="top"><div class="r1"><span class="brand">RACESIDE</span><h1>TICKER</h1><span class="live" id="live">LIVE</span><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
+<div class="ctl"><small>Show</small><span class="chip on" data-side="short">BOOKIES SHORTER THAN US</span><span class="chip" data-side="big">BOOKIES BIGGER THAN US</span></div>
+<div class="ctl"><small>Bookie price</small><span class="chip" data-max="0">ANY</span><span class="chip on" data-max="10">10/1 OR LESS</span><span class="chip" data-max="6">6/1 OR LESS</span><span class="chip" data-max="3">3/1 OR LESS</span></div>
+<div class="ctl"><small>When</small><span class="chip on" data-when="all">ALL UPCOMING</span><span class="chip" data-when="60">NEXT HOUR</span><span class="chip" data-when="today">TODAY</span></div></div>
+
+<section>
+<div class="kv" id="kv"></div>
+<div class="note" id="expl"></div>
+<div id="list"><div class="empty">Loading your cards…</div></div>
+<div class="note" id="foot" style="margin-top:14px"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id); const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ukd = off => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(Date.now() + (off || 0) * 86400000));
+const nowMin = () => { const s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); return (+s.slice(0, 2)) * 60 + (+s.slice(3, 5)); };
+const tmin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h <= 9) h += 12; return h * 60 + (+m[2]); };   // Racing Post phone pages use 12-hour times
+const nN = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^a-z]/g, '');
+let SIDE = 'short', MAXO = 10, WHEN = 'all', SHOWN = 40, L = null, CARDS = [], LIVE = {}, ROWS = [], META = { races: 0, noform: 0 };
+try { const o = JSON.parse(localStorage.getItem('ticker:f') || '{}'); if (o.side) SIDE = o.side; if (o.max != null) MAXO = o.max; if (o.when) WHEN = o.when; } catch {}
+
+// borrow the Spotlight engine so the numbers are identical to the LEADERS tile
+async function lib() { if (L) return L; const s = await (await fetch('/rpspot.html?t=' + Math.floor(Date.now() / 600000))).text();
+  const cut = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('engine section missing: ' + a); return s.slice(i, j); };
+  const src = cut('const esc =', '// ---------- RENDER') + '\n' + cut('const FILTERS =', 'function drawTotals() {') + '\n' + cut('const FRX =', 'let LIVEX') + '\nreturn { parseAnyCard, parseStats, analyse, totRows, boardOf, frX, jockeysReady: () => !!JSH };';
+  L = new Function('window', src)(window); return L; }
+
+async function loadCards() { const out = []; for (const off of [0, 1]) { const d = ukd(off); try { const j = await (await fetch('/api/yearstate?k=rpcards:day:' + d + '&t=' + Date.now())).json(); Object.values((j.state && j.state.races) || {}).forEach(r => { if (/(^|\n)\s*J:\s*(\n|$)/.test(r.a || '')) out.push({ ...r, day: d, off }); }); } catch {} } CARDS = out; }
+async function loadLive() { try { const j = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 60000))).json(); const m = {}; (j.rides || []).forEach(x => { const d = Number(x.d); if (d > 1) m[nN(x.h)] = d - 1; }); LIVE = m; } catch {} }
+
+function compute() { if (!L) return; const nm = nowMin(); const rows = []; let races = 0, noform = 0;
+  CARDS.forEach(r => { const mins = r.off === 0 ? tmin(r.time) - nm : tmin(r.time) + 1440 - nm; if (mins < -1) return; if (/Loading form/i.test(r.a)) { noform++; return; }
+    let B; try { const txt = r.a + '\n' + (r.b || ''); const race = L.parseAnyCard(txt); race.runnersList.forEach(x => { const o = LIVE[nN(x.name)]; if (o) { x.odds = L.frX(o); x.oddsNote = 'live'; } }); B = L.boardOf(L.totRows(L.analyse(race, L.parseStats(txt)))); } catch { return; } if (!B.length) return; races++;
+    const rank2 = B.slice().sort((a, b) => b.p2 - a.p2); B.forEach(o => { if (o.spread == null || o.t.odds == null) return; rows.push({ o, r, mins, n: B.length, pos2: rank2.indexOf(o) + 1 }); }); });
+  ROWS = rows; META = { races, noform }; draw(); }
+
+function draw() { document.querySelectorAll('[data-side]').forEach(c => c.classList.toggle('on', c.dataset.side === SIDE)); document.querySelectorAll('[data-max]').forEach(c => c.classList.toggle('on', +c.dataset.max === MAXO)); document.querySelectorAll('[data-when]').forEach(c => c.classList.toggle('on', c.dataset.when === WHEN));
+  let rows = ROWS.filter(x => SIDE === 'short' ? x.o.spread > 0 : x.o.spread < 0).filter(x => !MAXO || x.o.t.odds <= MAXO).filter(x => WHEN === 'all' ? true : WHEN === 'today' ? x.r.off === 0 : x.mins <= 60);
+  rows.sort((a, b) => SIDE === 'short' ? b.o.spread - a.o.spread : a.o.spread - b.o.spread);
+  const when = m => m <= 0 ? 'due off' : m < 60 ? 'in ' + m + ' min' : m < 1440 ? 'in ' + Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : 'tomorrow';
+  $('kv').innerHTML = `<div><b>${rows.length}</b><span>horses on the list</span></div><div><b>${META.races}</b><span>races analysed</span></div><div><b>${rows.length ? (rows[0].o.spread > 0 ? '+' : '') + Math.round(rows[0].o.spread) + '%' : '—'}</b><span>biggest gap</span></div>`;
+  $('expl').innerHTML = SIDE === 'short' ? '<b style="color:var(--ink)">Bookies shorter than us.</b> The % is how much bigger our price is than the bookmaker\'s. Ours 40/1 against a bookie 3/1 is +1233%. The market likes these more than our filters do.' : '<b style="color:var(--ink)">Bookies bigger than us.</b> Our filters rate these a better chance than the price says. The % is how far the bookmaker\'s price sits above ours.';
+  $('list').innerHTML = rows.length ? rows.slice(0, SHOWN).map((x, i) => { const o = x.o, t = o.t, jn = t.jhw + t.jhl; const pc = SIDE === 'short' ? o.spread : (t.odds - o.oursO) / o.oursO * 100;
+    const tags = []; if (!o.firsts.length) tags.push(['top on nothing', 'a']); else tags.push(['top on ' + o.firsts.length + ': ' + o.firsts.slice(0, 3).join(', '), 'g']); tags.push(['V2 rank ' + x.pos2 + ' of ' + x.n, x.pos2 <= 2 ? 'g' : '']); if (jn >= 3) tags.push(['jockey ' + t.jhw + '–' + t.jhl + ' v field', t.jhw / jn >= .6 ? 'g' : t.jhw / jn <= .4 ? 'r' : '']); if (t.x.tags.some(z => /WELL-IN|HEADROOM|PLOT/.test(z[0]))) tags.push(['dropped mark', 'a']); if (t.x.r.oddsNote !== 'live') tags.push(['price from the card, not live', '']);
+    return `<a class="tk" href="/rpspot.html"><div class="pc ${SIDE === 'short' ? '' : 'r'}">${pc > 0 ? '+' : ''}${Math.round(pc)}%<small>${SIDE === 'short' ? 'OURS BIGGER' : 'BOOKIE BIGGER'}</small></div><div class="b"><div class="w">${i + 1} · ${esc(x.r.time)} ${esc(x.r.course)} · ${when(x.mins)}</div><b class="h">${esc(t.x.r.name)}</b><div class="pr"><span class="m">Bookie <b>${esc(t.x.r.odds)}</b></span><span>Ours <b>${L.frX(o.oursO)}</b></span><span>${o.p2} pts</span></div><div class="tg">${tags.map(g => `<i class="${g[1]}">${esc(g[0])}</i>`).join('')}</div></div></a>`; }).join('') + (rows.length > SHOWN ? `<a class="more" id="more">SHOW ALL ${rows.length}</a>` : '')
+    : `<div class="empty">${CARDS.length ? (META.races ? 'No horses match these chips right now.' : 'No races left to run among the cards you have sent.') : 'No Racing Post cards have been sent for today or tomorrow yet. Use the Send to Spotlight button on the Racing Post racecards page.'}</div>`;
+  const m = $('more'); if (m) m.onclick = () => { SHOWN = 9999; draw(); };
+  $('foot').innerHTML = `${META.noform ? `<b style="color:#b45309">${META.noform} race${META.noform > 1 ? 's' : ''} left out</b> because the card arrived before the form had loaded. Send again with the new button code.<br>` : ''}Our price comes from the V2 points on the Spotlight LEADERS tile. It is a ranking in price form, not a tested price, so treat a big gap as a reason to look at the horse, not as proof of anything. Refreshes every 30 seconds.`; }
+
+document.querySelectorAll('[data-side]').forEach(c => c.onclick = () => { SIDE = c.dataset.side; save(); draw(); }); document.querySelectorAll('[data-max]').forEach(c => c.onclick = () => { MAXO = +c.dataset.max; save(); draw(); }); document.querySelectorAll('[data-when]').forEach(c => c.onclick = () => { WHEN = c.dataset.when; save(); draw(); });
+const save = () => { SHOWN = 40; try { localStorage.setItem('ticker:f', JSON.stringify({ side: SIDE, max: MAXO, when: WHEN })); } catch {} };
+async function tick() { try { await Promise.all([lib(), loadCards(), loadLive()]); compute(); $('live').textContent = 'LIVE'; } catch (e) { $('live').textContent = 'RETRYING'; $('list').innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; } }
+tick().then(() => setTimeout(compute, 2500)); setInterval(tick, 30000);
+</script>
+</body></html>
