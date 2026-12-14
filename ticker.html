@@ -23,9 +23,12 @@ section{padding:12px 14px}
 </style></head>
 <body>
 <div class="top"><div class="r1"><span class="brand">RACESIDE</span><h1>TICKER</h1><span class="live" id="live">LIVE</span><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
-<div class="ctl"><small>Show</small><span class="chip on" data-side="short">BOOKIES SHORTER THAN US</span><span class="chip" data-side="big">BOOKIES BIGGER THAN US</span></div>
+<div class="ctl"><small>Page</small><span class="chip on" data-mode="gap">OUR PRICE v BOOKIES</span><span class="chip" data-mode="move">MARKET MOVERS</span></div>
+<div id="c_gap"><div class="ctl"><small>Show</small><span class="chip on" data-side="short">BOOKIES SHORTER THAN US</span><span class="chip" data-side="big">BOOKIES BIGGER THAN US</span></div>
 <div class="ctl"><small>Bookie price</small><span class="chip" data-max="0">ANY</span><span class="chip on" data-max="10">10/1 OR LESS</span><span class="chip" data-max="6">6/1 OR LESS</span><span class="chip" data-max="3">3/1 OR LESS</span></div>
 <div class="ctl"><small>When</small><span class="chip on" data-when="all">ALL UPCOMING</span><span class="chip" data-when="60">NEXT HOUR</span><span class="chip" data-when="today">TODAY</span></div></div>
+<div id="c_move" style="display:none"><div class="ctl"><small>Races</small><span class="chip on" data-mv="run">ALREADY RUN TODAY</span><span class="chip" data-mv="up">STILL TO RUN</span></div>
+<div class="ctl"><small>Order</small><span class="chip on" data-ord="short">BIGGEST SHORTENERS</span><span class="chip" data-ord="drift">BIGGEST DRIFTERS</span><span class="chip" data-ord="won">WINNERS ONLY</span></div></div></div>
 
 <section>
 <div class="kv" id="kv"></div>
@@ -40,8 +43,8 @@ const ukd = off => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' 
 const nowMin = () => { const s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); return (+s.slice(0, 2)) * 60 + (+s.slice(3, 5)); };
 const tmin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h <= 9) h += 12; return h * 60 + (+m[2]); };   // Racing Post phone pages use 12-hour times
 const nN = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^a-z]/g, '');
-let SIDE = 'short', MAXO = 10, WHEN = 'all', SHOWN = 40, L = null, CARDS = [], LIVE = {}, ROWS = [], META = { races: 0, noform: 0 };
-try { const o = JSON.parse(localStorage.getItem('ticker:f') || '{}'); if (o.side) SIDE = o.side; if (o.max != null) MAXO = o.max; if (o.when) WHEN = o.when; } catch {}
+let SIDE = 'short', MAXO = 10, WHEN = 'all', SHOWN = 40, L = null, CARDS = [], LIVE = {}, ROWS = [], META = { races: 0, noform: 0 }; let MODE = 'gap', MV = 'run', ORD = 'short', RES = [];
+try { const o = JSON.parse(localStorage.getItem('ticker:f') || '{}'); if (o.side) SIDE = o.side; if (o.max != null) MAXO = o.max; if (o.when) WHEN = o.when; if (o.mode) MODE = o.mode; if (o.mv) MV = o.mv; if (o.ord) ORD = o.ord; } catch {}
 
 // borrow the Spotlight engine so the numbers are identical to the LEADERS tile
 async function lib() { if (L) return L; const s = await (await fetch('/rpspot.html?t=' + Math.floor(Date.now() / 600000))).text();
@@ -53,12 +56,37 @@ async function loadCards() { const out = []; for (const off of [0, 1]) { const d
 async function loadLive() { try { const j = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 60000))).json(); const m = {}; (j.rides || []).forEach(x => { const d = Number(x.d); if (d > 1) m[nN(x.h)] = d - 1; }); LIVE = m; } catch {} }
 
 function compute() { if (!L) return; const nm = nowMin(); const rows = []; let races = 0, noform = 0;
-  CARDS.forEach(r => { const mins = r.off === 0 ? tmin(r.time) - nm : tmin(r.time) + 1440 - nm; if (mins < -1) return; if (/Loading form/i.test(r.a)) { noform++; return; }
+  CARDS.forEach(r => { const mins = r.off === 0 ? tmin(r.time) - nm : tmin(r.time) + 1440 - nm; if (mins < -1) return; if (/Loading form/i.test(r.a) || !/(^|\n)FORM\s*\n/.test(r.a)) { noform++; return; }
     let B; try { const txt = r.a + '\n' + (r.b || ''); const race = L.parseAnyCard(txt); race.runnersList.forEach(x => { const o = LIVE[nN(x.name)]; if (o) { x.odds = L.frX(o); x.oddsNote = 'live'; } }); B = L.boardOf(L.totRows(L.analyse(race, L.parseStats(txt)))); } catch { return; } if (!B.length) return; races++;
     const rank2 = B.slice().sort((a, b) => b.p2 - a.p2); B.forEach(o => { if (o.spread == null || o.t.odds == null) return; rows.push({ o, r, mins, n: B.length, pos2: rank2.indexOf(o) + 1 }); }); });
   ROWS = rows; META = { races, noform }; draw(); }
 
-function draw() { document.querySelectorAll('[data-side]').forEach(c => c.classList.toggle('on', c.dataset.side === SIDE)); document.querySelectorAll('[data-max]').forEach(c => c.classList.toggle('on', +c.dataset.max === MAXO)); document.querySelectorAll('[data-when]').forEach(c => c.classList.toggle('on', c.dataset.when === WHEN));
+// ---- MARKET MOVERS: Racing Post's betting forecast on the card v the price now (or the SP once run) ----
+const oddsOf = t => { t = String(t || '').trim(); if (/^ev/i.test(t)) return 1; const m = t.match(/^(\d+)\/(\d+)$/); return m ? +m[1] / +m[2] : null; };
+function forecastOf(a) { const i = a.indexOf('Betting Forecast'); if (i < 0) return null; const line = a.slice(i + 16, a.indexOf('\n', i + 16) < 0 ? a.length : a.indexOf('\n', i + 16)).replace(/^[:\s]+/, ''); const out = {}; let cur = null;
+  line.split(/,\s*/).forEach(tok => { tok = tok.trim().replace(/\.$/, ''); const m = tok.match(/^(\d+\/\d+|Evens|Evs|EVS)\s+(.+)$/); if (m) { cur = oddsOf(m[1]); if (cur != null) out[nN(m[2])] = { o: cur, s: /^ev/i.test(m[1]) ? 'Evs' : m[1] }; } else if (cur != null && tok) out[nN(tok)] = { o: cur, s: L ? L.frX(cur) : '' }; }); return Object.keys(out).length ? out : null; }
+const tk12 = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[1]; if (h >= 13) h -= 12; return h + ':' + m[2]; }; const nC = c => String(c || '').toLowerCase().replace(/\s*\((aw|ire)\)/g, '').replace(/[^a-z]/g, '').slice(0, 6);
+async function loadRes() { try { const j = await (await fetch('/api/priceday?v=10&date=' + ukd(0) + '&t=' + Math.floor(Date.now() / 120000))).json(); RES = j.races || []; } catch {} }
+function drawMove() { const nm = nowMin(); const rows = []; let nofc = 0, races = 0; const nameOf = (a, key) => { const m = a.split('\n').map(x => x.trim()).find(x => nN(x.replace(/\s+[A-Z]{2,3}$/, '')) === key); return m ? m.replace(/\s+[A-Z]{2,3}$/, '') : key; };
+  CARDS.forEach(r => { const mins = r.off === 0 ? tmin(r.time) - nm : tmin(r.time) + 1440 - nm; const fc = forecastOf(r.a); if (!fc) { nofc++; return; }
+    if (MV === 'up') { if (mins < -1) return; let any = false; Object.entries(fc).forEach(([k, f]) => { const now = LIVE[k]; if (!(now > 0)) return; any = true; rows.push({ r, mins, name: nameOf(r.a, k), fc: f, now, nowS: L.frX(now), pos: null, n: null }); }); if (any) races++; }
+    else { if (r.off !== 0) return; const rc = RES.find(x => tk12(x.t) === tk12(r.time) && nC(x.course) === nC(r.course) && (x.runners || []).some(z => z.pos)); if (!rc) return; races++; const fin = rc.runners.filter(z => z.pos);
+      rc.runners.forEach(z => { const f = fc[nN(z.h)]; if (!f || !(Number(z.d) > 1) || !z.pos) return; rows.push({ r, mins, name: String(z.h).replace(/\s*\(.*?\)\s*$/, ''), fc: f, now: Number(z.d) - 1, nowS: L.frX(Number(z.d) - 1), pos: z.pos, n: fin.length }); }); } });
+  rows.forEach(x => { x.mv = (x.fc.o - x.now) / x.fc.o * 100; });
+  let list = rows.slice(); if (ORD === 'won') list = list.filter(x => x.pos === '1'); list.sort((a, b) => ORD === 'drift' ? a.mv - b.mv : b.mv - a.mv);
+  const grp = (lab, f) => { const g = rows.filter(f); const w = g.filter(x => x.pos === '1').length; return { lab, n: g.length, w, p: g.length ? w / g.length * 100 : null }; };
+  if (MV === 'run') { const A = grp('shortened 30%+', x => x.mv >= 30), B = grp('about the same', x => x.mv > -30 && x.mv < 30), C = grp('drifted 30%+', x => x.mv <= -30);
+    $('kv').innerHTML = [A, B, C].map(g => `<div><b>${g.w} of ${g.n}</b><span>${g.lab} · won${g.p != null ? ' · ' + g.p.toFixed(0) + '%' : ''}</span></div>`).join('');
+    $('expl').innerHTML = `<b style="color:var(--ink)">Today's finished races, ${races} of them.</b> Each horse's Racing Post forecast price against its starting price. "Shortened 60%" means the price fell by 60%, like 10/1 into 4/1. The three tiles count how many in each group won.`; }
+  else { $('kv').innerHTML = `<div><b>${list.length}</b><span>horses</span></div><div><b>${races}</b><span>races to run</span></div><div><b>${list.length ? (list[0].mv > 0 ? '+' : '') + Math.round(list[0].mv) + '%' : '—'}</b><span>biggest move</span></div>`;
+    $('expl').innerHTML = `<b style="color:var(--ink)">Races still to run.</b> Racing Post's forecast price against the live price now. A big shortener is being backed.`; }
+  const ord = p => { const n = parseInt(p); return isNaN(n) ? String(p) : n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); };
+  $('list').innerHTML = list.length ? list.slice(0, SHOWN).map((x, i) => `<div class="tk" style="cursor:default"><div class="pc ${x.mv >= 0 ? '' : 'r'}">${Math.abs(Math.round(x.mv))}%<small>${x.mv >= 0 ? 'SHORTENED' : 'DRIFTED'}</small></div><div class="b"><div class="w">${i + 1} · ${esc(x.r.time)} ${esc(x.r.course)}</div><b class="h">${esc(x.name)}</b><div class="pr"><span>Forecast <b>${esc(x.fc.s)}</b></span><span class="m">${x.pos ? 'SP' : 'Now'} <b>${esc(x.nowS)}</b></span></div><div class="tg">${x.pos ? `<i class="${x.pos === '1' ? 'g' : parseInt(x.pos) <= 3 ? 'a' : ''}">${x.pos === '1' ? 'WON' : /^\d+$/.test(x.pos) ? 'finished ' + ord(x.pos) + ' of ' + x.n : 'did not finish (' + esc(x.pos) + ')'}</i>` : `<i>${x.mins <= 0 ? 'due off' : x.mins < 60 ? 'in ' + x.mins + ' min' : x.mins < 1440 ? 'in ' + Math.floor(x.mins / 60) + 'h ' + (x.mins % 60) + 'm' : 'tomorrow'}</i>`}</div></div></div>`).join('') + (list.length > SHOWN ? `<a class="more" id="more">SHOW ALL ${list.length}</a>` : '')
+    : `<div class="empty">${CARDS.length ? (nofc >= CARDS.length ? 'None of the cards sent so far carry a betting forecast.' : MV === 'run' ? 'No finished races yet among the cards you have sent, or the results are not in.' : 'No live prices yet for the races still to run.') : 'No Racing Post cards have been sent yet.'}</div>`;
+  const m = $('more'); if (m) m.onclick = () => { SHOWN = 9999; drawMove(); };
+  $('foot').innerHTML = `Forecast prices are Racing Post's betting forecast printed on the card, written the evening before. ${MV === 'run' ? 'Starting prices and positions are from the results feed.' : 'Live prices are from our feed.'}${nofc ? ' ' + nofc + ' card' + (nofc > 1 ? 's' : '') + ' had no forecast on them.' : ''} One day is a small sample, so read the win counts as a pointer, not a rule.`; }
+function draw() { document.querySelectorAll('[data-mode]').forEach(c => c.classList.toggle('on', c.dataset.mode === MODE)); document.querySelectorAll('[data-mv]').forEach(c => c.classList.toggle('on', c.dataset.mv === MV)); document.querySelectorAll('[data-ord]').forEach(c => c.classList.toggle('on', c.dataset.ord === ORD)); $('c_gap').style.display = MODE === 'gap' ? '' : 'none'; $('c_move').style.display = MODE === 'move' ? '' : 'none'; if (MODE === 'move') return drawMove();
+  document.querySelectorAll('[data-side]').forEach(c => c.classList.toggle('on', c.dataset.side === SIDE)); document.querySelectorAll('[data-max]').forEach(c => c.classList.toggle('on', +c.dataset.max === MAXO)); document.querySelectorAll('[data-when]').forEach(c => c.classList.toggle('on', c.dataset.when === WHEN));
   let rows = ROWS.filter(x => SIDE === 'short' ? x.o.spread > 0 : x.o.spread < 0).filter(x => !MAXO || x.o.t.odds <= MAXO).filter(x => WHEN === 'all' ? true : WHEN === 'today' ? x.r.off === 0 : x.mins <= 60);
   rows.sort((a, b) => SIDE === 'short' ? b.o.spread - a.o.spread : a.o.spread - b.o.spread);
   const when = m => m <= 0 ? 'due off' : m < 60 ? 'in ' + m + ' min' : m < 1440 ? 'in ' + Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : 'tomorrow';
@@ -69,11 +97,12 @@ function draw() { document.querySelectorAll('[data-side]').forEach(c => c.classL
     return `<a class="tk" href="/rpspot.html"><div class="pc ${SIDE === 'short' ? '' : 'r'}">${pc > 0 ? '+' : ''}${Math.round(pc)}%<small>${SIDE === 'short' ? 'OURS BIGGER' : 'BOOKIE BIGGER'}</small></div><div class="b"><div class="w">${i + 1} · ${esc(x.r.time)} ${esc(x.r.course)} · ${when(x.mins)}</div><b class="h">${esc(t.x.r.name)}</b><div class="pr"><span class="m">Bookie <b>${esc(t.x.r.odds)}</b></span><span>Ours <b>${L.frX(o.oursO)}</b></span><span>${o.p2} pts</span></div><div class="tg">${tags.map(g => `<i class="${g[1]}">${esc(g[0])}</i>`).join('')}</div></div></a>`; }).join('') + (rows.length > SHOWN ? `<a class="more" id="more">SHOW ALL ${rows.length}</a>` : '')
     : `<div class="empty">${CARDS.length ? (META.races ? 'No horses match these chips right now.' : 'No races left to run among the cards you have sent.') : 'No Racing Post cards have been sent for today or tomorrow yet. Use the Send to Spotlight button on the Racing Post racecards page.'}</div>`;
   const m = $('more'); if (m) m.onclick = () => { SHOWN = 9999; draw(); };
-  $('foot').innerHTML = `${META.noform ? `<b style="color:#b45309">${META.noform} race${META.noform > 1 ? 's' : ''} left out</b> because the card arrived before the form had loaded. Send again with the new button code.<br>` : ''}Our price comes from the V2 points on the Spotlight LEADERS tile. It is a ranking in price form, not a tested price, so treat a big gap as a reason to look at the horse, not as proof of anything. Refreshes every 30 seconds.`; }
+  $('foot').innerHTML = `${META.noform ? `<b style="color:#b45309">${META.noform} race${META.noform > 1 ? 's' : ''} left out</b> because the card arrived without the horses' form. Send again with the new button code.<br>` : ''}Our price comes from the V2 points on the Spotlight LEADERS tile. It is a ranking in price form, not a tested price, so treat a big gap as a reason to look at the horse, not as proof of anything. Refreshes every 30 seconds.`; }
 
 document.querySelectorAll('[data-side]').forEach(c => c.onclick = () => { SIDE = c.dataset.side; save(); draw(); }); document.querySelectorAll('[data-max]').forEach(c => c.onclick = () => { MAXO = +c.dataset.max; save(); draw(); }); document.querySelectorAll('[data-when]').forEach(c => c.onclick = () => { WHEN = c.dataset.when; save(); draw(); });
-const save = () => { SHOWN = 40; try { localStorage.setItem('ticker:f', JSON.stringify({ side: SIDE, max: MAXO, when: WHEN })); } catch {} };
-async function tick() { try { await Promise.all([lib(), loadCards(), loadLive()]); compute(); $('live').textContent = 'LIVE'; } catch (e) { $('live').textContent = 'RETRYING'; $('list').innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; } }
+document.querySelectorAll('[data-mode]').forEach(c => c.onclick = () => { MODE = c.dataset.mode; save(); draw(); }); document.querySelectorAll('[data-mv]').forEach(c => c.onclick = () => { MV = c.dataset.mv; save(); draw(); }); document.querySelectorAll('[data-ord]').forEach(c => c.onclick = () => { ORD = c.dataset.ord; save(); draw(); });
+const save = () => { SHOWN = 40; try { localStorage.setItem('ticker:f', JSON.stringify({ side: SIDE, max: MAXO, when: WHEN, mode: MODE, mv: MV, ord: ORD })); } catch {} };
+async function tick() { try { await Promise.all([lib(), loadCards(), loadLive(), loadRes()]); compute(); $('live').textContent = 'LIVE'; } catch (e) { $('live').textContent = 'RETRYING'; $('list').innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; } }
 tick().then(() => setTimeout(compute, 2500)); setInterval(tick, 30000);
 </script>
 </body></html>
