@@ -273,7 +273,8 @@ function parseCardDesktopPro(txt) {
     }
     const nm = L[k] || ''; b.name = nm.replace(CTY, '').trim(); b.country = (nm.match(/\s+([A-Z]{2,3})$/) || [])[1] || '';
     if (/^\d{1,2}$/.test(L[prev(k + 1)] || '') && !/Jumps/i.test(race.surface || '')) b.draw = L[prev(k + 1)];
-    const noIdx = prev(k - 1); if (/^(\d+|NR)$/.test(L[noIdx] || '')) b.no = L[noIdx];
+    let noIdx = prev(k - 1); const dm = (L[noIdx] || '').match(/^\((\d{1,2})\)$/); if (dm) { b.draw = dm[1]; noIdx = prev(noIdx - 1); }   // flat cards put the stall in brackets between the number and the name
+    if (/^(\d+|NR)$/.test(L[noIdx] || '')) b.no = L[noIdx];
     // forward
     b.jockey = (L[i + 1] || '').replace(/^\d+/, '').replace(/\(\d+\)$/, '').trim();
     let j = i + 2;
