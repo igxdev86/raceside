@@ -85,6 +85,7 @@ export default async function handler(req, res) {
     rclass: String(race.race_class || race.class || '').replace(/^Class\s*/i, ''),
     going: race.going || '',
     name: race.race_name || '',
+    rtype: race.type || '',
     csf: (() => { const v = parseFloat(String(race.tote_csf || '').replace(/[\u00a3,]/g, '')); return v > 0 ? v : null; })(),
     trc: (() => { const v = parseFloat(String(race.tote_tricast || '').replace(/[\u00a3,]/g, '')); return v > 0 ? v : null; })(),
     runners: (race.runners || []).map((x) => ({
@@ -99,6 +100,10 @@ export default async function handler(req, res) {
       lbs: lbsOf(x),
       dr: (() => { const v = parseInt(x.draw, 10); return v > 0 ? v : null; })(),
       d: spDec(x),
+      rpr: (() => { const v = parseInt(x.rpr, 10); return v >= 1 && v <= 200 ? v : null; })(),
+      ts: (() => { const v = parseInt(x.tsr, 10); return v >= 1 && v <= 200 ? v : null; })(),
+      hg: x.headgear || '',
+      age: (() => { const v = parseInt(x.age, 10); return v > 0 ? v : null; })(),
       won: String(x.position) === '1' ? 1 : 0,
       pos: x.position != null && String(x.position) !== '' ? String(x.position) : null,
     })),
