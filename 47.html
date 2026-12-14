@@ -3,84 +3,121 @@
 <title>4&7 — RACESIDE</title>
 <meta name="description" content="Every GB/IRE race where saddlecloths 4 and 7 filled the first two places, either way round, with the CSF and what a £1 reverse forecast on every race would have returned.">
 <style>
-:root{--bg:#07070b;--ink:#f4f1ea;--mut:#9a9aa8;--line:#1e1e28;--panel:#0f0f16;--gold:#e9c46a;--rose:#ff5c8a;--mint:#4ade80;--sky:#60a5fa;--vio:#a78bfa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(7,7,11,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:16px;font-weight:900;letter-spacing:.04em}
-.chip{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;background:#17171f;color:var(--mut);border:1px solid var(--line);text-decoration:none;cursor:pointer}.chip.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
-section{padding:8px 14px}
-h3{margin:16px 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:900}h3 small{color:var(--mut);letter-spacing:0;text-transform:none;font-weight:600;margin-left:8px}
-.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.kv b{display:block;font-size:22px;font-weight:900}.kv span{font-size:10px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}.kv b.pos{color:var(--mint)}.kv b.neg{color:var(--rose)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
-.hit{padding:10px 12px;border-top:1px solid var(--line)}.hit:first-child{border-top:0}
-.hh{display:none}.hit .hd{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}.hit .hd .dt{color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}.hit .hd b{font-weight:900;font-size:15px}.hit .hd .rn{font-weight:800;font-size:12px;color:var(--sky);grid-column:1}.hit .hd .ty{color:var(--mut);font-size:11px;grid-column:1}.hit .hd em{font-style:normal;font-weight:900;color:var(--gold);font-size:16px;grid-column:2;grid-row:1/4;text-align:right;align-self:start}.hit .hd em small{display:block;font-size:11px;color:var(--mut);font-weight:700}
-.hit .rw{display:grid;grid-template-columns:28px 1fr 64px;gap:8px;font-size:14px;margin-top:5px;align-items:center}.hit .rw span{font-weight:700}.hit .rw i{font-style:normal;font-weight:900;border-radius:6px;background:#1b1b25;text-align:center;padding:1px 0}.hit .rw i.four{background:#1e3a5f;color:#bfdbfe}.hit .rw i.seven{background:#3b2a6b;color:#ddd6fe}.hit .rw s{text-decoration:none;text-align:right;color:var(--ink);font-weight:900;font-size:14px;background:#1b1b25;border-radius:6px;padding:2px 6px}
-.note{color:var(--mut);font-size:12px;margin:6px 0 10px}
-.bar{height:6px;border-radius:3px;background:#1b1b25;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--sky))}
-.day{display:grid;grid-template-columns:90px 1fr 60px 70px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}.day:first-child{border-top:0}.day b{font-weight:900}.day .r{text-align:right}.day .pos{color:var(--mint)}.day .neg{color:var(--rose)}
+:root{--bg:#fff;--ink:#111318;--mut:#6b7280;--line:#e5e7eb;--panel:#f7f8fa;--soft:#f3f4f6;--gold:#b45309;--rose:#dc2626;--mint:#15803d;--sky:#2563eb;--vio:#7c3aed;--four:#1d4ed8;--seven:#6d28d9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:96px;overflow-x:hidden}
+a{color:var(--sky);text-decoration:none}
+.top{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .r1{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:18px;font-weight:900;letter-spacing:.02em}.top h1 i{font-style:normal;display:inline-block;min-width:24px;text-align:center;border-radius:7px;color:#fff;padding:0 6px}.top h1 i.f{background:var(--four)}.top h1 i.s{background:var(--seven)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0 8px}.tabs a{text-align:center;padding:9px 0 10px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;user-select:none}.tabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.chip{display:inline-block;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;background:var(--soft);color:var(--mut);border:1px solid var(--line);text-decoration:none;cursor:pointer;user-select:none;white-space:nowrap}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{display:none;padding:12px 14px}.panel.on{display:block}
+h3{margin:18px 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:900}h3 small{color:var(--mut);letter-spacing:0;text-transform:none;font-weight:600;margin-left:8px}
+.fbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);cursor:pointer;margin-bottom:12px}.fbar div{flex:1;min-width:0;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fbar div b{color:var(--ink)}.fbar span{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--sky)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.kv b{display:block;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv span{font-size:10px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;display:block;line-height:1.3;margin-top:2px}.kv b.pos{color:var(--mint)}.kv b.neg{color:var(--rose)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.hit{padding:12px;border-top:1px solid var(--line)}.hit:first-child{border-top:0}
+.hh{display:none}.hit .hd{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}.hit .hd .dt{color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}.hit .hd b{font-weight:900;font-size:15px}.hit .hd .rn{font-weight:800;font-size:12px;color:var(--sky);grid-column:1}.hit .hd .ty{color:var(--mut);font-size:11px;grid-column:1}.hit .hd em{font-style:normal;font-weight:900;color:var(--mint);font-size:16px;grid-column:2;grid-row:1/4;text-align:right;align-self:start}.hit .hd em small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.hit .rw{display:grid;grid-template-columns:28px 1fr 64px;gap:8px;font-size:14px;margin-top:6px;align-items:center}.hit .rw span{font-weight:700}.hit .rw i{font-style:normal;font-weight:900;border-radius:6px;background:var(--soft);text-align:center;padding:1px 0}.hit .rw i.four{background:var(--four);color:#fff}.hit .rw i.seven{background:var(--seven);color:#fff}.hit .rw s{text-decoration:none;text-align:right;color:var(--ink);font-weight:900;font-size:14px;background:var(--soft);border-radius:6px;padding:2px 6px}
+.note{color:var(--mut);font-size:12px;margin:6px 0 10px;line-height:1.55}
+.bar{height:4px;border-radius:3px;background:var(--soft);overflow:hidden;margin:8px 0 0}.bar i{display:block;height:100%;background:var(--ink)}
+.day{display:grid;grid-template-columns:90px 1fr 60px 70px;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:13px}.day:first-child{border-top:0}.day b{font-weight:900}.day .r{text-align:right}.day .pos{color:var(--mint);font-weight:800}.day .neg{color:var(--rose);font-weight:800}
 .ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.up{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}.up:first-child{border-top:0}.up b{font-weight:900}.up span{color:var(--mut);font-size:12px}.up .nm{display:flex;gap:6px}.up .nm i{font-style:normal;font-weight:800;font-size:11px;border-radius:6px;padding:2px 6px;background:#1b1b25}.up .nm i.four{background:#1e3a5f;color:#bfdbfe}.up .nm i.seven{background:#3b2a6b;color:#ddd6fe}
+.up{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:13px}.up:first-child{border-top:0}.up b{font-weight:900}.up span{color:var(--mut);font-size:12px}.up .nm{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.up .nm i{font-style:normal;font-weight:800;font-size:11px;border-radius:6px;padding:2px 7px;color:#fff}.up .nm i.four{background:var(--four)}.up .nm i.seven{background:var(--seven)}
 .res{font-size:12px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.res b{font-weight:900;color:var(--ink)}.res.yes{color:var(--mint);font-weight:800}
-.tl{margin:10px 0 6px}.tl b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:900}.tl span{font-size:11px;color:var(--mut)}#trend summary::-webkit-details-marker{display:none}#trend[open] #trendarrow{transform:rotate(180deg)}
-.kv.tk div{padding:9px 8px;min-width:0}.kv.tk b{font-size:17px;white-space:nowrap}.kv.tk span{font-size:9px}
-.gsort{display:flex;gap:5px;overflow-x:auto;padding:9px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}.gsort::-webkit-scrollbar{display:none}.gsort span{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:4px 9px;border:1px solid var(--line);color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap}.gsort span.on{background:var(--gold,#f59e0b);color:#1a1200;border-color:transparent}
-.col-hide{display:none!important}h3.foldh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}h3.foldh small{flex:1}h3.foldh .fold{margin-left:auto;font-size:13px;color:var(--mut);transition:transform .15s}h3.foldh.shut .fold{transform:rotate(-90deg)}h3.foldh.shut{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--panel)}
+.tl{margin:10px 0 6px}.tl b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:900}.tl span{font-size:11px;color:var(--mut)}#trend summary::-webkit-details-marker{display:none}#trend[open] #trendarrow{transform:rotate(180deg)}
+.kv.tk div{padding:9px 8px}.kv.tk b{font-size:17px}.kv.tk span{font-size:9px}
+.gsort{display:flex;gap:5px;overflow-x:auto;padding:9px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}.gsort::-webkit-scrollbar{display:none}.gsort span{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:4px 9px;border:1px solid var(--line);color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap}.gsort span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.col-hide{display:none!important}h3.foldh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);margin:8px 0}h3.foldh small{flex:1}h3.foldh .fold{margin-left:auto;font-size:13px;color:var(--mut);transition:transform .15s}h3.foldh.shut .fold{transform:rotate(-90deg)}
+.more{display:block;text-align:center;padding:11px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--sky);border-top:1px solid var(--line);cursor:pointer;background:var(--panel)}.lim-hide{display:none!important}
+/* bet tab */
+.hero{border:2px solid var(--ink);border-radius:16px;padding:14px;margin-bottom:14px}.hero .k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}.hero .k div b{display:block;font-size:22px;font-weight:900;line-height:1.1}.hero .k div span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.big{display:block;width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:900;letter-spacing:.1em;font-size:14px;padding:15px;cursor:pointer}.big.ok{background:var(--mint)}
+.crs{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}.crs:first-child{border-top:0}.crs .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}.crs.on .bx{background:var(--ink);border-color:var(--ink)}.crs b{font-weight:900}.crs span{display:block;font-size:11px;color:var(--mut)}.crs .roi{text-align:right;font-weight:900;font-size:14px}.crs .roi small{display:block;font-size:10px;color:var(--mut);font-weight:700}.crs .roi.pos{color:var(--mint)}.crs .roi.neg{color:var(--rose)}.crs:not(.on){opacity:.55}
+.rc{display:grid;grid-template-columns:26px 44px 1fr;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.rc:first-child{border-top:0}.rc .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}.rc.on .bx{background:var(--ink);border-color:var(--ink)}.rc:not(.on){opacity:.5}.rc .t{font-weight:900}.rc .c b{font-weight:800}.rc .c span{font-size:11px;color:var(--mut)}.rc .nm{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}.rc .nm i{font-style:normal;font-weight:800;font-size:11px;border-radius:6px;padding:1px 7px;color:#fff}.rc .nm i.four{background:var(--four)}.rc .nm i.seven{background:var(--seven)}
+#sliptxt{width:100%;min-height:200px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;resize:vertical}
+/* sticky slip bar */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}.dock .i{flex:1;min-width:0;cursor:pointer}.dock .i b{display:block;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dock .i span{font-size:11px;color:var(--mut)}.dock button{border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:900;letter-spacing:.08em;font-size:12px;padding:12px 18px;cursor:pointer;white-space:nowrap}.dock button.ok{background:var(--mint)}
+/* filter sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9;display:none}.scrim.on{display:block}.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;transform:translateY(105%);transition:transform .2s}.sheet.on{transform:none}.sheet h2{margin:0 0 4px;font-size:15px;font-weight:900;display:flex;align-items:center}.sheet h2 a{margin-left:auto;font-size:12px;letter-spacing:.08em}.sheet .lab{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:900;margin:14px 0 2px}.sheet .ctl{margin:6px 0}
 </style></head>
 <body>
-<div class="top"><span class="brand">RACESIDE</span><h1>4 &amp; 7</h1><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
-<section>
-<div class="note" style="margin-top:8px">Every GB &amp; IRE race where saddlecloths <b style="color:#bfdbfe">4</b> and <b style="color:#ddd6fe">7</b> filled the first two, either way round. Backing a reverse forecast on every race where both numbers run (two bets, 4-7 and 7-4), settled at the computer straight forecast. Only races with enough finishers to make a forecast meaningful count - 5+ by default (two-place each-way terms), raise it to target bigger fields. Pick the stake; ROI is profit as a percentage of total stakes.</div>
-<div class="ctl"><span class="note" style="margin:0">Stake</span><a class="chip" data-s="1">£1 RF</a><a class="chip" data-s="10">£10 RF</a><a class="chip" data-s="50">£50 RF</a><a class="chip on" data-s="100">£100 RF</a><span class="note" style="margin:0 0 0 6px">= £<span id="unit2">200</span> a race</span></div>
-<div class="ctl"><span class="note" style="margin:0">Country</span><a class="chip on" data-c="all">GB + IRE</a><a class="chip" data-c="gb">GB</a><a class="chip" data-c="ire">IRE</a></div>
-<div class="ctl"><span class="note" style="margin:0">Min runners</span><a class="chip" data-m="3">Any</a><a class="chip on" data-m="5">5+</a><a class="chip" data-m="8">8+</a><a class="chip" data-m="10">10+</a><a class="chip" data-m="12">12+</a><span class="note" style="margin:0 0 0 6px">finishers · Any = 3+, the least a forecast can land in</span></div>
-<div class="ctl"><span class="note" style="margin:0">Both SPs</span><a class="chip on" data-o="1">Any</a><a class="chip" data-o="6">5/1+</a><a class="chip" data-o="9">8/1+</a><a class="chip" data-o="11">10/1+</a><a class="chip" data-o="15">14/1+</a><a class="chip" data-o="21">20/1+</a><span class="note" style="margin:0 0 0 6px">only bet when 4 and 7 both went off at this price or bigger</span></div>
-<div class="ctl"><span class="note" style="margin:0">Window</span><a class="chip" data-d="7">7 days</a><a class="chip on" data-d="30">30 days</a><a class="chip" data-d="60">60 days</a><a class="chip" data-d="120">120 days</a><a class="chip" data-d="365">365 days</a><a class="chip" data-d="1000">1000 days</a><span class="note" id="st" style="margin:0 0 0 auto"></span></div>
-<div class="kv" id="kv"></div>
-<div class="kv" id="money" style="margin-top:8px;grid-template-columns:repeat(2,1fr)"></div>
-<details id="trend" style="margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden">
-<summary style="cursor:pointer;padding:12px 14px;font-weight:900;font-size:12px;letter-spacing:.1em;list-style:none;display:flex;align-items:center;gap:8px"><span style="flex:1">TREND · PROFIT AND HITS OVER TIME</span><span id="trendsum" style="font-weight:700;letter-spacing:0;color:var(--mut);font-size:11px"></span><span id="trendarrow">▾</span></summary>
+<div class="top"><div class="r1"><span class="brand">RACESIDE</span><h1><i class="f">4</i> &amp; <i class="s">7</i></h1><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
+<div class="tabs"><a data-tab="bet" class="on">BET TODAY</a><a data-tab="results">RESULTS</a><a data-tab="target">TARGET</a><a data-tab="more">MORE</a></div></div>
+
+<div class="panel on" id="p_bet">
+<div class="hero">
+<h3 style="margin:0">Today's bet slip <small id="slipst"></small></h3>
+<div class="k" id="slipkv"></div>
+<div class="ctl" style="margin:0 0 12px"><span class="note" style="margin:0">Stake</span><a class="chip" data-b="10">£10 RF</a><a class="chip" data-b="25">£25 RF</a><a class="chip on" data-b="50">£50 RF</a><a class="chip" data-b="100">£100 RF</a></div>
+<button class="big" id="slipcopy">COPY BET SLIP</button>
+<div class="note" id="slipmsg" style="margin:8px 0 0;text-align:center;min-height:18px"></div>
+</div>
+
+<h3>1 · Pick your courses <small id="crsst"></small></h3>
+<div class="note" style="margin-top:-4px">Tick the courses you want on the slip. The figure on the right is how 4 &amp; 7 has done at that course in the window you're analysing.</div>
+<div class="fbar" data-openfilters style="margin:8px 0"><div class="fsum"></div><span>CHANGE ▸</span></div>
+<div class="ctl"><a class="chip" id="crsall">ALL</a><a class="chip" id="crsprof">PROFITABLE ONLY</a><a class="chip" id="crsnone">NONE</a></div>
+<div class="card" id="crslist"></div>
+
+<h3>2 · Races on the slip <small id="rcst"></small></h3>
+<div class="note" style="margin-top:-4px">Tap a race to take it off or put it back.</div>
+<div class="card" id="rclist"></div>
+
+<h3 data-fold="1">The slip as text</h3>
+<textarea id="sliptxt" readonly></textarea>
+
+<h3 data-fold="1">Today's results so far <small id="todayst"></small></h3>
+<div class="card" id="today"></div>
+</div>
+
+<div class="panel" id="p_results">
+<div class="fbar" data-openfilters><div id="filt"></div><span>FILTERS ▸</span></div>
+<div class="kv" id="money" style="grid-template-columns:repeat(2,1fr)"></div>
+<div class="kv" id="kv" style="margin-top:8px"></div>
+<div class="bar"><i id="prog" style="width:0"></i></div>
+<details id="trend" open style="margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden">
+<summary style="cursor:pointer;padding:12px 14px;font-weight:900;font-size:11px;letter-spacing:.12em;list-style:none;display:flex;align-items:center;gap:8px;background:var(--panel)"><span style="flex:1">TREND · PROFIT AND HITS</span><span id="trendsum" style="font-weight:700;letter-spacing:0;color:var(--mut);font-size:11px"></span><span id="trendarrow">▾</span></summary>
 <div id="trendbody" style="padding:4px 14px 14px"></div>
 </details>
-<div class="bar"><i id="prog" style="width:0"></i></div>
-<div class="ctl" style="margin-top:12px"><a class="chip" id="expall">EXPAND ALL</a><a class="chip" id="colall">COLLAPSE ALL</a><span class="note" style="margin:0 0 0 6px">or tap any heading to open or close that tile</span></div>
-</section>
-<section>
-<h3>Hits <small id="hitst">newest first</small></h3>
-<div class="note" id="filt" style="margin:-4px 0 8px"></div>
+<h3>Hits <small id="hitst"></small></h3>
 <div class="card" id="hits"></div>
-</section>
-<section>
-<h3>Bet slip <small id="slipst">today's races still to run</small></h3>
-<div class="ctl"><span class="note" style="margin:0">Slip stake</span><a class="chip" data-b="10">£10 RF</a><a class="chip" data-b="25">£25 RF</a><a class="chip on" data-b="50">£50 RF</a><a class="chip" data-b="100">£100 RF</a></div>
-<div class="kv" id="slipkv" style="grid-template-columns:repeat(3,1fr);margin:8px 0"></div>
-<div class="ctl"><a class="chip on" id="slipcopy" style="padding:9px 16px;font-size:12px">COPY BET SLIP</a><span class="note" id="slipmsg" style="margin:0 0 0 6px"></span></div>
-<textarea id="sliptxt" readonly style="width:100%;min-height:260px;margin-top:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,monospace;resize:vertical"></textarea>
-<div class="note">Follows the Country, Min runners and Both SPs chips above. Races that have already gone off are left out. A reverse forecast is two bets: 4 to beat 7, and 7 to beat 4.</div>
-</section>
-<section>
-<h3>Today · both numbers running <small>from the live card</small></h3>
-<div class="note" id="todayst" style="margin:-4px 0 8px"></div><div class="card" id="today"></div>
-</section>
-<section>
-<h3>Target <small>where it pays · races · hits v chance · ROI at the chosen stake</small></h3>
-<h3 style="margin-top:10px;color:var(--mut)">Country</h3><div class="card" id="g_country"></div>
-<h3 style="margin-top:10px;color:var(--mut)">Code · surface</h3><div class="card" id="g_surface"></div>
-<h3 style="margin-top:10px;color:var(--mut)">Race type</h3><div class="card" id="g_type"></div>
-<h3 style="margin-top:10px;color:var(--mut)">Class</h3><div class="card" id="g_class"></div>
-<h3 style="margin-top:10px;color:var(--mut)">Distance</h3><div class="card" id="g_dist"></div>
-<h3 style="margin-top:10px;color:var(--mut)">Course <small>2+ hits</small></h3><div class="card" id="g_course"></div>
-<div class="note" style="margin-top:12px">The looser versions, for comparison - this is what the eye tends to remember:</div>
-<div class="kv" id="loose"></div>
-</section>
-<section>
-<h3>By day <small>races with both numbers · hits · £1 reverse forecast P/L</small></h3>
+</div>
+
+<div class="panel" id="p_target">
+<div class="fbar" data-openfilters><div class="fsum"></div><span>FILTERS ▸</span></div>
+<div class="note" style="margin-top:0">Where it has paid. Tap a heading to open it, tap the chips inside to sort. <a id="expall" style="cursor:pointer;font-weight:800">Open all</a> · <a id="colall" style="cursor:pointer;font-weight:800">Close all</a></div>
+<h3 data-fold="0">Course <small>2+ hits</small></h3><div class="card" id="g_course"></div>
+<h3 data-fold="0">Class</h3><div class="card" id="g_class"></div>
+<h3 data-fold="1">Race type</h3><div class="card" id="g_type"></div>
+<h3 data-fold="1">Code · surface</h3><div class="card" id="g_surface"></div>
+<h3 data-fold="1">Distance</h3><div class="card" id="g_dist"></div>
+<h3 data-fold="1">Country</h3><div class="card" id="g_country"></div>
+</div>
+
+<div class="panel" id="p_more">
+<div class="fbar" data-openfilters><div class="fsum"></div><span>FILTERS ▸</span></div>
+<h3 data-fold="0">By day <small>races · hits · P/L</small></h3>
 <div class="card" id="days"></div>
-</section>
-<section>
-<h3>By field size</h3>
-<div class="card" id="fields"></div>
-<div class="note">A random pair fills the first two in a field of n with probability 2/(n(n−1)) — 1 in 15 in a 6-runner race, 1 in 45 with 10, 1 in 91 with 14. The hit rate here is measured against that.</div>
-</section>
+<h3 data-fold="1">By field size</h3>
+<div><div class="card" id="fields"></div>
+<div class="note">A random pair fills the first two in a field of n with probability 2/(n(n−1)) — 1 in 15 in a 6-runner race, 1 in 45 with 10, 1 in 91 with 14.</div></div>
+<h3 data-fold="1">Near misses <small>what the eye remembers</small></h3>
+<div class="kv" id="loose"></div>
+<h3 data-fold="1">How this works</h3>
+<div class="note">Every GB &amp; IRE race where saddlecloths 4 and 7 filled the first two, either way round. The figures assume a reverse forecast on every race where both numbers run (two bets, 4-7 and 7-4), settled at the computer straight forecast. Irish races have no declared forecast, so those are estimated. ROI is profit as a percentage of total stakes.</div>
+</div>
+
+<div class="dock"><div class="i" id="dockinfo"><b id="dockb">Bet slip</b><span id="docks">loading today's races…</span></div><button id="dockcopy">COPY SLIP</button></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><h2>Filters<a id="sheetx" style="cursor:pointer">DONE</a></h2>
+<div class="note" style="margin:0">These change the results, the targets and which races go on today's slip.</div>
+<div class="lab">Window</div><div class="ctl"><a class="chip" data-d="7">7 days</a><a class="chip on" data-d="30">30 days</a><a class="chip" data-d="60">60 days</a><a class="chip" data-d="120">120 days</a><a class="chip" data-d="365">365 days</a><a class="chip" data-d="1000">1000 days</a></div><div class="note" id="st" style="margin:0"></div>
+<div class="lab">Stake for the history <span style="text-transform:none;letter-spacing:0;font-weight:600">= £<span id="unit2">200</span> a race</span></div><div class="ctl"><a class="chip" data-s="1">£1 RF</a><a class="chip" data-s="10">£10 RF</a><a class="chip" data-s="50">£50 RF</a><a class="chip on" data-s="100">£100 RF</a></div>
+<div class="lab">Country</div><div class="ctl"><a class="chip on" data-c="all">GB + IRE</a><a class="chip" data-c="gb">GB</a><a class="chip" data-c="ire">IRE</a></div>
+<div class="lab">Min runners</div><div class="ctl"><a class="chip" data-m="3">Any</a><a class="chip on" data-m="5">5+</a><a class="chip" data-m="8">8+</a><a class="chip" data-m="10">10+</a><a class="chip" data-m="12">12+</a></div>
+<div class="lab">Both SPs at least</div><div class="ctl"><a class="chip on" data-o="1">Any</a><a class="chip" data-o="6">5/1+</a><a class="chip" data-o="9">8/1+</a><a class="chip" data-o="11">10/1+</a><a class="chip" data-o="15">14/1+</a><a class="chip" data-o="21">20/1+</a></div>
+</div>
 <script>
 const $ = id => document.getElementById(id); const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ukd = (off) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(Date.now() - (off || 0) * 86400000));
@@ -126,7 +163,7 @@ function drawTrend(all, days) { const money = v => { const a = Math.abs(v); retu
   $('trendsum').textContent = (end >= 0 ? '+' : '') + money(end) + ' · ' + th + ' hits';
   $('trendbody').innerHTML = `<div class="tl"><b>Running profit</b><span>£${UNIT} reverse forecast on every qualifying race. Orange dot = a day with a hit.</span></div>${svg1}
     <div class="kv tk" style="grid-template-columns:repeat(3,1fr);margin:8px 0 14px"><div><b class="${end > 0 ? 'pos' : end < 0 ? 'neg' : ''}">${end > 0 ? '+' : ''}${money(end)}</b><span>finished</span></div><div><b>${money(hi)}</b><span>highest point</span></div><div><b class="neg">${money(worst)}</b><span>worst drop</span></div></div>
-    <div class="tl"><b>How often it hits · by ${byWeek ? 'week' : 'month'}</b><span>Bar = hit rate that ${byWeek ? 'week' : 'month'} (number = hits). White line = what pure chance would give. Green bar = beat chance.</span></div>${svg2}
+    <div class="tl"><b>How often it hits · by ${byWeek ? 'week' : 'month'}</b><span>Bar = hit rate that ${byWeek ? 'week' : 'month'} (number = hits). Black line = what pure chance would give. Green bar = beat chance.</span></div>${svg2}
     <div class="kv tk" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div><b>${tot ? (th / tot * 100).toFixed(2) + '%' : '—'}</b><span>hit rate overall</span></div><div><b>${th ? '1 in ' + Math.round(tot / th) : '—'}</b><span>races per hit</span></div><div><b>${good} of ${bs.length}</b><span>${byWeek ? 'weeks' : 'months'} in profit</span></div></div>`; }
 function draw(all, days) { LAST = { all, days }; drawTrend(all, days); all.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)); const hits = all.filter(x => x.hit); const races = all.length; const stake = races * 2 * UNIT; const ret = hits.reduce((a, x) => a + (x.csf || 0), 0) * UNIT; const pl = ret - stake; const money = v => (v < 0 ? '-' : '') + '£' + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 0 });
   $('money').innerHTML = `<div><b>${money(stake)}</b><span>staked · ${races} races × £${2 * UNIT}</span></div><div><b>${money(ret)}</b><span>returned</span></div><div><b class="${pl > 0 ? 'pos' : pl < 0 ? 'neg' : ''}">${pl > 0 ? '+' : ''}${money(pl)}</b><span>profit / loss</span></div><div><b class="${pl > 0 ? 'pos' : pl < 0 ? 'neg' : ''}">${stake ? (pl / stake * 100).toFixed(1) + '%' : '—'}</b><span>ROI on stakes</span></div>`;
@@ -151,15 +188,31 @@ function draw(all, days) { LAST = { all, days }; drawTrend(all, days); all.sort(
   const byN = {}; all.forEach(x => { const k = x.n <= 6 ? '≤6' : x.n <= 8 ? '7-8' : x.n <= 10 ? '9-10' : x.n <= 13 ? '11-13' : '14+'; const g = byN[k] = byN[k] || { n: 0, h: 0, ret: 0, ex: 0 }; g.n++; g.ex += 2 / (x.n * (x.n - 1)); if (x.hit) { g.h++; g.ret += x.csf || 0; } });
   $('fields').innerHTML = ['≤6', '7-8', '9-10', '11-13', '14+'].filter(k => byN[k]).map(k => { const g = byN[k]; const p = (g.ret - g.n * 2) * UNIT; return `<div class="day"><b>${k} runners</b><span>${g.n} races · ${g.h} hit${g.h === 1 ? '' : 's'}</span><span class="r">${(g.h / g.n * 100).toFixed(1)}% <small style="color:var(--mut)">v ${(g.ex / g.n * 100).toFixed(1)}%</small></span><span class="r ${p > 0 ? 'pos' : p < 0 ? 'neg' : ''}">${p > 0 ? '+' : ''}£${p.toFixed(0)}</span></div>`; }).join(''); }
 let SLIPROWS = [], SLIPSTAKE = 50; try { SLIPSTAKE = +localStorage.getItem('fs47:slip') || 50; } catch {}
+const ncz = c => String(c || '').toLowerCase().replace(/\s*\(ire\)/g, '').replace(/[^a-z]/g, '');   // keeps (AW) so Lingfield turf and Lingfield all-weather stay separate
+let OFFC = new Set(), OFFR = new Set(); const offKey = 'fs47:off:' + ukd(0); try { const o = JSON.parse(localStorage.getItem(offKey) || '{}'); OFFC = new Set(o.c || []); OFFR = new Set(o.r || []); } catch {}
+const saveOff = () => { try { localStorage.setItem(offKey, JSON.stringify({ c: [...OFFC], r: [...OFFR] })); } catch {} };
 function drawSlip() { document.querySelectorAll('.chip[data-b]').forEach(c => c.classList.toggle('on', +c.dataset.b === SLIPSTAKE));
   const nowS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); const nm = (+nowS.slice(0, 2)) * 60 + (+nowS.slice(3, 5));
   const tm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h < 10) h += 12; return h * 60 + (+m[2]); };
-  const rows = SLIPROWS.filter(g => !g.p1 && tm(g.t) > nm).sort((a, b) => tm(a.t) - tm(b.t) || a.course.localeCompare(b.course)); const per = SLIPSTAKE * 2; const gbp = v => '£' + v.toLocaleString('en-GB');
+  const live = SLIPROWS.filter(g => !g.p1 && tm(g.t) > nm).sort((a, b) => tm(a.t) - tm(b.t) || a.course.localeCompare(b.course)); const per = SLIPSTAKE * 2; const gbp = v => '£' + v.toLocaleString('en-GB');
+  // how each of today's courses has done in the window being analysed
+  const hist = {}; ((LAST && LAST.all) || []).forEach(x => { const v = hist[ncz(x.course)] = hist[ncz(x.course)] || { n: 0, h: 0, ret: 0 }; v.n++; if (x.hit) { v.h++; v.ret += x.csf || 0; } });
+  const crs = {}; live.forEach(g => { const k = ncz(g.course); (crs[k] = crs[k] || { k, name: g.course, n: 0 }).n++; }); const clist = Object.values(crs).map(c => { const v = hist[c.k]; return { ...c, races: v ? v.n : 0, hits: v ? v.h : 0, roi: v && v.n ? (v.ret - v.n * 2) / (v.n * 2) * 100 : null }; }).sort((a, b) => (b.roi ?? -999) - (a.roi ?? -999));
+  window.__CLIST = clist; const win = document.querySelector('.chip.on[data-d]'); const wlab = win ? win.textContent.trim() : '';
+  $('crslist').innerHTML = clist.length ? clist.map(c => `<div class="crs ${OFFC.has(c.k) ? '' : 'on'}" data-k="${esc(c.k)}"><span class="bx">${OFFC.has(c.k) ? '' : '✓'}</span><div><b>${esc(c.name)}</b><span>${c.n} race${c.n > 1 ? 's' : ''} left today · last ${esc(wlab)}: ${c.races} races, ${c.hits} hit${c.hits === 1 ? '' : 's'}</span></div><div class="roi ${c.roi > 0 ? 'pos' : c.roi < 0 ? 'neg' : ''}">${c.roi == null ? '—' : (c.roi > 0 ? '+' : '') + c.roi.toFixed(0) + '%'}<small>ROI</small></div></div>`).join('') : '<div class="note" style="padding:12px">No qualifying races left to run today.</div>';
+  $('crslist').querySelectorAll('.crs').forEach(el => el.onclick = () => { const k = el.dataset.k; OFFC.has(k) ? OFFC.delete(k) : OFFC.add(k); saveOff(); drawSlip(); });
+  $('crsst').textContent = clist.length ? (clist.length - clist.filter(c => OFFC.has(c.k)).length) + ' of ' + clist.length + ' on' : '';
+  const inC = live.filter(g => !OFFC.has(ncz(g.course))); const rk = g => g.t + '|' + ncz(g.course); const rows = inC.filter(g => !OFFR.has(rk(g)));
+  $('rclist').innerHTML = inC.length ? inC.map(g => `<div class="rc ${OFFR.has(rk(g)) ? '' : 'on'}" data-k="${esc(rk(g))}"><span class="bx">${OFFR.has(rk(g)) ? '' : '✓'}</span><span class="t">${esc(g.t)}</span><div class="c"><b>${esc(g.course)}</b> <span>· ${g.n} runners</span><div class="nm"><i class="four">4 ${esc(g.h4.h)}${g.h4.d > 1 ? ' ' + frac(g.h4.d) : ''}</i><i class="seven">7 ${esc(g.h7.h)}${g.h7.d > 1 ? ' ' + frac(g.h7.d) : ''}</i></div></div></div>`).join('') : '<div class="note" style="padding:12px">Nothing selected. Tick a course above.</div>';
+  $('rclist').querySelectorAll('.rc').forEach(el => el.onclick = () => { const k = el.dataset.k; OFFR.has(k) ? OFFR.delete(k) : OFFR.add(k); saveOff(); drawSlip(); });
+  if (!window.__RCALL) { const box = $('rclist'); const rr = [...box.querySelectorAll('.rc')]; if (rr.length > 8) { rr.forEach((r, i) => r.classList.toggle('lim-hide', i >= 8)); const m = document.createElement('a'); m.className = 'more'; m.textContent = 'SHOW ALL ' + rr.length + ' RACES'; m.onclick = () => { window.__RCALL = true; drawSlip(); }; box.appendChild(m); } }
+  $('rcst').textContent = inC.length ? rows.length + ' of ' + inC.length + ' on' : '';
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
   $('slipkv').innerHTML = `<div><b>${rows.length}</b><span>races</span></div><div><b>${gbp(per)}</b><span>per race</span></div><div><b>${gbp(rows.length * per)}</b><span>total stake</span></div>`;
-  $('slipst').textContent = rows.length ? rows.length + ' still to run' : 'nothing left to run';
+  $('slipst').textContent = live.length ? live.length + ' qualifying races still to run' : 'nothing left to run';
+  $('dockb').textContent = rows.length ? `Bet slip · ${rows.length} race${rows.length > 1 ? 's' : ''} · ${gbp(rows.length * per)}` : 'Bet slip · nothing selected'; $('docks').textContent = rows.length ? `${gbp(SLIPSTAKE)} reverse forecast each · ${[...new Set(rows.map(g => g.course))].length} course${new Set(rows.map(g => g.course)).size > 1 ? 's' : ''} · tap to edit` : (live.length ? 'tap to pick courses' : 'no qualifying races left today');
   $('sliptxt').value = rows.length ? [`4 & 7 REVERSE FORECASTS - ${day}`, `${gbp(SLIPSTAKE)} reverse forecast on each race (2 bets x ${gbp(SLIPSTAKE)} = ${gbp(per)} per race)`, `Selections: No.4 and No.7 to finish 1st and 2nd in either order`, '',
-      ...rows.map((g, i) => `${i + 1}. ${g.t} ${g.course}\n   Reverse forecast: No.4 ${g.h4.h} / No.7 ${g.h7.h}\n   Stake: ${gbp(SLIPSTAKE)} RF = ${gbp(per)}`), '', `TOTAL: ${rows.length} reverse forecasts (${rows.length * 2} bets) - ${gbp(rows.length * per)}`].join('\n') : 'No qualifying races left to run today with these filters.'; }
+      ...rows.map((g, i) => `${i + 1}. ${g.t} ${g.course}\n   Reverse forecast: No.4 ${g.h4.h} / No.7 ${g.h7.h}\n   Stake: ${gbp(SLIPSTAKE)} RF = ${gbp(per)}`), '', `TOTAL: ${rows.length} reverse forecasts (${rows.length * 2} bets) - ${gbp(rows.length * per)}`].join('\n') : 'No races selected.'; }
 async function today() { try { const r = await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 300000)); const j = await r.json(); const by = {}; (j && j.rides || []).filter(x => x.day === 'today').forEach(x => { const k = x.t + '|' + x.course; (by[k] = by[k] || { t: x.t, course: x.course, rs: [] }).rs.push(x); });
     const res = await getDay(ukd(0)); const tk = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[1]; if (h >= 13) h -= 12; return h + ':' + m[2]; }; const nc = c => String(c || '').toLowerCase().replace(/\s*\((aw|ire)\)/g, '').replace(/[^a-z]/g, '');
     const rows = Object.values(by).filter(g => CTRY === 'all' || (CTRY === 'ire') === isIre(g.course)).map(g => { const rc = res.find(r => tk(r.t) === tk(g.t) && nc(r.course) === nc(g.course) && (r.runners || []).some(x => x.pos)); const rs = rc ? rc.runners.filter(x => x.pos) : []; const p1 = rs.find(x => x.pos === '1'), p2 = rs.find(x => x.pos === '2');
@@ -175,18 +228,30 @@ document.querySelectorAll('.chip[data-s]').forEach(c => c.onclick = () => { docu
 document.querySelectorAll('.chip[data-d]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-d]').forEach(x => x.classList.remove('on')); c.classList.add('on'); run(+c.dataset.d); });
 today(); run(30);
 document.querySelectorAll('.chip[data-b]').forEach(c => c.onclick = () => { SLIPSTAKE = +c.dataset.b; try { localStorage.setItem('fs47:slip', SLIPSTAKE); } catch {} drawSlip(); });
-$('slipcopy').onclick = async () => { const t = $('sliptxt').value; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { try { $('sliptxt').select(); ok = document.execCommand('copy'); } catch {} } $('slipmsg').textContent = ok ? 'Copied ✓' : 'Press and hold the text to copy'; setTimeout(() => $('slipmsg').textContent = '', 2500); };
+const copySlip = async btn => { const t = $('sliptxt').value; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { try { const ta = $('sliptxt'); const hid = ta.classList.contains('col-hide'); ta.classList.remove('col-hide'); ta.select(); ok = document.execCommand('copy'); if (hid) ta.classList.add('col-hide'); } catch {} }
+  const old = btn.textContent; btn.textContent = ok ? 'COPIED ✓' : 'COPY FAILED'; btn.classList.toggle('ok', ok); $('slipmsg').textContent = ok ? 'Copied. Paste it wherever you place the bets.' : 'Could not copy. Open "The slip as text" below and copy it by hand.'; setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); $('slipmsg').textContent = ''; }, 2500); };
+$('slipcopy').onclick = () => copySlip($('slipcopy')); $('dockcopy').onclick = () => copySlip($('dockcopy'));
+$('crsall').onclick = () => { OFFC.clear(); OFFR.clear(); saveOff(); drawSlip(); }; $('crsnone').onclick = () => { (window.__CLIST || []).forEach(c => OFFC.add(c.k)); saveOff(); drawSlip(); };
+$('crsprof').onclick = () => { OFFC.clear(); (window.__CLIST || []).forEach(c => { if (!(c.roi > 0)) OFFC.add(c.k); }); saveOff(); drawSlip(); };
+// tabs
+const showTab = t => { document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p_' + t)); try { localStorage.setItem('fs47:tab', t); } catch {} window.scrollTo(0, 0); };
+document.querySelectorAll('.tabs a').forEach(a => a.onclick = () => showTab(a.dataset.tab)); $('dockinfo').onclick = () => showTab('bet');
+// filter sheet
+const sheet = on => { $('sheet').classList.toggle('on', on); $('scrim').classList.toggle('on', on); }; document.querySelectorAll('[data-openfilters]').forEach(el => el.onclick = () => sheet(true)); $('sheetx').onclick = () => sheet(false); $('scrim').onclick = () => sheet(false);
+// long lists: show the first few, the rest behind a button
+const limit = (id, sel, n) => { const box = $(id); if (!box) return; const old = box.querySelector('.more'); if (old) old.remove(); const rows = [...box.querySelectorAll(sel)]; rows.forEach((r, i) => r.classList.toggle('lim-hide', i >= n)); if (rows.length > n) { const m = document.createElement('a'); m.className = 'more'; m.textContent = 'SHOW ALL ' + rows.length; m.onclick = () => { rows.forEach(r => r.classList.remove('lim-hide')); m.remove(); }; box.appendChild(m); } };
+const __draw = draw; draw = function (all, days) { __draw(all, days); limit('hits', '.hit', 6); limit('days', '.day', 10); limit('g_course', '.day', 10); document.querySelectorAll('.fsum').forEach(el => el.innerHTML = $('filt').innerHTML); drawSlip(); };
 document.querySelectorAll('.chip[data-m]').forEach(c => c.addEventListener('click', () => setTimeout(today, 0)));
 document.querySelectorAll('.chip[data-c]').forEach(c => c.addEventListener('click', () => setTimeout(today, 0)));
 setInterval(drawSlip, 60000);
 // collapsible tiles: every heading folds the content beneath it; state is remembered
-(() => { let saved = {}; try { saved = JSON.parse(localStorage.getItem('fs47:fold') || '{}'); } catch {} const tiles = [];
-  document.querySelectorAll('section h3').forEach(h => { const body = []; let el = h.nextElementSibling; while (el && el.tagName !== 'H3') { body.push(el); el = el.nextElementSibling; } if (!body.length) return;
+(() => { let saved = {}; try { saved = JSON.parse(localStorage.getItem('fs47:fold2') || '{}'); } catch {} const tiles = [];
+  document.querySelectorAll('h3[data-fold]').forEach(h => { const body = []; let el = h.nextElementSibling; while (el && el.tagName !== 'H3') { body.push(el); el = el.nextElementSibling; } if (!body.length) return;
     const key = (h.childNodes[0].textContent || '').trim(); const ar = document.createElement('span'); ar.className = 'fold'; ar.textContent = '▾'; h.appendChild(ar); h.classList.add('foldh');
-    const set = shut => { body.forEach(b => b.classList.toggle('col-hide', shut)); h.classList.toggle('shut', shut); saved[key] = shut ? 1 : 0; }; set(!!saved[key]);
-    h.onclick = () => { set(!h.classList.contains('shut')); try { localStorage.setItem('fs47:fold', JSON.stringify(saved)); } catch {} }; tiles.push(set); });
-  const all = shut => { tiles.forEach(f => f(shut)); $('trend').open = !shut; try { localStorage.setItem('fs47:fold', JSON.stringify(saved)); } catch {} };
+    const set = shut => { body.forEach(b => b.classList.toggle('col-hide', shut)); h.classList.toggle('shut', shut); saved[key] = shut ? 1 : 0; }; set(saved[key] != null ? !!saved[key] : h.dataset.fold === '1');
+    h.onclick = () => { set(!h.classList.contains('shut')); try { localStorage.setItem('fs47:fold2', JSON.stringify(saved)); } catch {} }; tiles.push(set); });
+  const all = shut => { document.querySelectorAll('#p_target h3[data-fold]').forEach(h => { if (h.classList.contains('shut') !== shut) h.click(); }); try { localStorage.setItem('fs47:fold2', JSON.stringify(saved)); } catch {} };
   $('expall').onclick = () => all(false); $('colall').onclick = () => all(true); })();
-try { if (localStorage.getItem('fs47:trend') === '1') $('trend').open = true; } catch {} $('trend').addEventListener('toggle', () => { try { localStorage.setItem('fs47:trend', $('trend').open ? '1' : '0'); } catch {} });
+try { if (localStorage.getItem('fs47:trend') === '0') $('trend').open = false; const t0 = localStorage.getItem('fs47:tab'); if (t0 && $('p_' + t0)) { document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === t0)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p_' + t0)); } } catch {} $('trend').addEventListener('toggle', () => { try { localStorage.setItem('fs47:trend', $('trend').open ? '1' : '0'); } catch {} });
 </script>
 </body></html>
