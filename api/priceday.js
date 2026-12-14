@@ -69,7 +69,6 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(502).json({ ok: false, error: String(e) });
   }
-  if (req.query.dbg === '1') { const r0 = races[0] || {}; const x0 = (r0.runners || [])[0] || {}; return res.status(200).json({ raceKeys: Object.keys(r0), runnerKeys: Object.keys(x0), sample: x0, sampleRace: { ...r0, runners: undefined } }); }
   races.sort((a, b) => offMin(a.off) - offMin(b.off));
   const out = races.map((race) => ({
     t: race.off || '',
