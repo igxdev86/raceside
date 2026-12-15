@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HIGH5 — Lucky Dip Sports Packs</title>
-<meta name="description" content="Five random picks from today's football and racing. Real results score points. Top of the board wins.">
+<meta name="description" content="Five random picks from today's football and racing. Real results score points. Hit a milestone, win the prize.">
 <meta name="theme-color" content="#060a1c">
 <style>
 :root{
@@ -91,6 +91,10 @@ h2{font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppe
 .could::before{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
 .could b{position:relative;display:block;font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;letter-spacing:.01em}
 .could span{position:relative;display:block;font-size:13px;line-height:1.4;margin-top:7px;font-weight:600}
+.ms{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.ms i{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:5px 9px;white-space:nowrap;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#dfe6ff;font-variant-numeric:tabular-nums}
+.ms i.hit{color:#122000;border-color:transparent;background:linear-gradient(180deg,#eaffb0,var(--lime) 50%,var(--lime2));box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.ms i.no{opacity:.35}
 .could.flat{background:rgba(4,8,28,.55);color:#c6d1ff;border:1px solid var(--line);box-shadow:none}
 .could.flat::before{display:none}
 .could.flat b{font-size:24px;color:#fff}
@@ -151,29 +155,27 @@ footer b{color:var(--ink)}
 
   <section class="hero">
     <h1>Five picks.<br><em>One pack.</em></h1>
-    <p>We deal you five random picks from today’s football and racing. Real results score the points. Top of the board takes the money.</p>
+    <p>We deal you five random picks from today’s football and racing. Real results score the points. Hit a points milestone and the prize is yours.</p>
     <button class="cta" id="buy">Rip a pack · £2</button>
     <div class="sub" id="sub"></div>
 
     <div class="steps">
       <div class="step"><b>£2</b><span>Buy a pack. Every pack hides an instant cash win.</span></div>
       <div class="step"><b>45</b><span>Points for a 7/2 winner. Bigger odds, bigger score.</span></div>
-      <div class="step"><b>£100</b><span>Daily board pays the top ten packs.</span></div>
+      <div class="step"><b>£250</b><span>Seven prize milestones, from 60 points up.</span></div>
     </div>
   </section>
 
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="packs" aria-selected="true">My packs</button>
-    <button role="tab" data-tab="board" aria-selected="false">Leaderboard</button>
     <button role="tab" data-tab="prizes" aria-selected="false">Prizes</button>
   </div>
 
   <section id="packs"></section>
-  <section id="board" hidden></section>
   <section id="prizes" hidden></section>
 
   <footer>
-    <b>18+ · Demo.</b> Packs are bought with a play balance — no real money is taken or paid, and the leaderboard shows sample packs alongside yours.
+    <b>18+ · Demo.</b> Packs are bought with a play balance — no real money is taken or paid.
     Picks are dealt at random; you cannot choose them. Racing picks score at SP, football picks at the price shown, 90 minutes only. Non-runners and postponed matches score 10 points.
   </footer>
 </div>
@@ -181,8 +183,9 @@ footer b{color:var(--ink)}
 <script>
 (function(){
 'use strict';
-var PRICE = 2, START_BAL = 20, BOTS = 30;
-var PRIZES = [100, 50, 25, 10, 10, 10, 10, 10, 10, 10];
+var PRICE = 2, START_BAL = 20;
+var MILES = [[60, 1], [100, 2], [150, 5], [250, 10], [400, 25], [750, 100], [1000, 250]];
+var tier = function(pts){ var w = 0; MILES.forEach(function(m){ if (pts >= m[0]) w = m[1]; }); return w; };
 var INSTANT = [[0.001, 100], [0.009, 25], [0.04, 5], [0.10, 1], [0.25, 0.5], [0.60, 0.2]];
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
@@ -192,9 +195,11 @@ var store = {
   get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
   set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
-var S = { tab: 'packs', bal: store.get('h5_bal', START_BAL), packs: store.get('h5_packs', []), paid: store.get('h5_paid', {}),
-  football: null, racing: null, day: null, fresh: null, err: false };
-var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.packs); store.set('h5_paid', S.paid); };
+var S = { tab: 'packs', bal: store.get('h5_bal', START_BAL), packs: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
+  football: null, racing: null, fresh: null, err: false };
+// packs finished under the old leaderboard rules keep what they were paid
+S.packs.forEach(function(p){ if (p.done && p.settled == null) p.settled = true; });
+var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.packs); };
 
 var fmtK = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
 var fmtT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
@@ -235,25 +240,16 @@ function deal(day){
   return picks;
 }
 function instant(){ var r = Math.random(), c = 0; for (var i = 0; i < INSTANT.length; i++) { c += INSTANT[i][0]; if (r < c) return INSTANT[i][1]; } return 0.2; }
-function seedBots(day){
-  if (S.packs.some(function(p){ return p.day === day && !p.mine; })) return;
-  for (var i = 0; i < BOTS; i++) {
-    var picks = deal(day); if (picks.length < 5) return;
-    S.packs.push({ id: 'b' + day + i, day: day, at: Date.now() - 1000 - i, name: 'Sample pack ' + (1000 + Math.floor(Math.random() * 9000)), mine: false, picks: picks, pts: 0, done: false });
-  }
-  save();
-}
 function buy(){
   var sub = $('sub'); sub.className = 'sub';
   var day = dealDay();
   if (!day) { sub.className = 'sub err'; sub.textContent = 'No packs right now — not enough events left to deal from.'; return; }
   if (S.bal < PRICE) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Reset it under Prizes.'; return; }
-  seedBots(day);
   var n = S.packs.filter(function(p){ return p.mine; }).length + 1;
   var pack = { id: 'm' + Date.now(), day: day, at: Date.now(), name: 'Your pack #' + n, mine: true, picks: deal(day), inst: instant(), shown: false, pts: 0, done: false };
   S.packs.unshift(pack);
   S.bal = Math.round((S.bal - PRICE) * 100) / 100;
-  S.fresh = pack.id; S.tab = 'packs'; S.day = day;
+  S.fresh = pack.id; S.tab = 'packs';
   save(); render();
   var el = $('packs'); if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -281,28 +277,18 @@ function scorePick(p, j, byId){
   return { res: pos === 1 ? 'won' : 'lost', pts: pos === 1 ? Math.round(run.spd * 10) : 0,
     note: (pos >= 1 ? ord(pos) : (run.pos || 'Unplaced')) + (run.sp ? ' · SP ' + run.sp : '') };
 }
-function ranked(day){
-  return S.packs.filter(function(p){ return p.day === day; }).sort(function(a, b){ return b.pts - a.pts || a.at - b.at; });
-}
-function payDay(day){
-  if (S.paid[day]) return;
-  var list = ranked(day);
-  if (!list.length || list.some(function(p){ return !p.done; })) return;
-  var won = 0;
-  list.forEach(function(p, i){ if (p.mine && PRIZES[i]) { p.prize = PRIZES[i]; won += PRIZES[i]; } });
-  S.paid[day] = true; S.bal = Math.round((S.bal + won) * 100) / 100;
-}
 function apply(j){
   var byId = {}; (j.matches || []).forEach(function(m){ byId[m.id] = m; });
-  var changed = false, days = {};
+  var changed = false;
   S.packs.forEach(function(pk){
-    days[pk.day] = 1;
-    if (pk.done) return;
+    if (pk.done && pk.settled) return;
     pk.picks.forEach(function(p){ if (p.res) return; var o = scorePick(p, j, byId); if (o) { p.res = o.res; p.pts = o.pts; p.note = o.note; changed = true; } });
     pk.pts = pk.picks.reduce(function(a, p){ return a + (p.pts || 0); }, 0);
-    if (pk.picks.every(function(p){ return p.res; })) { pk.done = true; changed = true; }
+    if (pk.picks.every(function(p){ return p.res; })) {
+      pk.done = true; pk.settled = true; pk.prize = tier(pk.pts);
+      S.bal = Math.round((S.bal + pk.prize) * 100) / 100; changed = true;
+    }
   });
-  Object.keys(days).forEach(function(d){ var was = S.paid[d]; payDay(d); if (S.paid[d] !== was) changed = true; });
   if (changed) { save(); render(); }
 }
 function refresh(){
@@ -323,7 +309,7 @@ function refresh(){
 function load(){
   var a = fetch('/api/book-football').then(function(r){ return r.json(); }).then(function(j){ if (j.ok) S.football = j.matches; }).catch(function(){});
   var b = fetch('/api/book-racing').then(function(r){ return r.json(); }).then(function(j){ if (j.ok) S.racing = j.races; }).catch(function(){});
-  Promise.all([a, b]).then(function(){ S.err = !S.football && !S.racing; var d = dealDay(); if (d) seedBots(d); render(); });
+  Promise.all([a, b]).then(function(){ S.err = !S.football && !S.racing; render(); });
 }
 
 /* ---------- estimates ---------- */
@@ -334,29 +320,24 @@ function guide(p){
   return h && h.g ? h.g : null;
 }
 function est(p){ if (p.k === 'f') return Math.round(p.price * 10); var g = guide(p); return g ? Math.round(g * 10) : null; }
-function outlook(pk){
-  var list = ranked(pk.day), pos = list.indexOf(pk) + 1;
+function couldBox(pk){
   var open = pk.picks.filter(function(p){ return !p.res; });
   var max = pk.pts + open.reduce(function(a, p){ return a + (est(p) || 0); }, 0);
-  var best = 1 + list.filter(function(o){ return o !== pk && o.pts > max; }).length;
-  return { pos: pos, n: list.length, open: open.length, max: max, best: best, bestPrize: PRIZES[best - 1] || 0,
-    nowPrize: pk.pts > 0 ? (PRIZES[pos - 1] || 0) : 0, cut: list[PRIZES.length - 1] ? list[PRIZES.length - 1].pts : 0 };
-}
-function couldBox(pk){
-  var o = outlook(pk), big, line;
+  var locked = tier(pk.pts), reach = tier(max), next = MILES.filter(function(m){ return m[0] > pk.pts; })[0];
+  var chips = '<div class="ms">' + MILES.map(function(m){
+    return '<i class="' + (pk.pts >= m[0] ? 'hit' : (!pk.done && max >= m[0] ? '' : 'no')) + '">' + m[0] + ' pts · £' + m[1] + '</i>'; }).join('') + '</div>';
+  var big, line, flat = false;
   if (pk.done) {
-    if (pk.prize) { big = 'Won £' + pk.prize; line = 'Finished ' + ord(o.pos) + ' on the board with ' + pk.pts + ' points.'; }
-    else if (S.paid[pk.day]) { big = 'No board prize'; line = 'Finished ' + ord(o.pos) + ' with ' + pk.pts + ' points. Top ten needed ' + o.cut + '.'; }
-    else { big = o.nowPrize ? 'On for £' + o.nowPrize : 'Waiting'; line = 'All five results in — ' + ord(o.pos) + ' with ' + pk.pts + ' points. Board pays when every pack is finished.'; }
-    return '<div class="could' + (pk.prize || o.nowPrize ? '' : ' flat') + '"><b>' + big + '</b><span>' + line + '</span></div>';
-  }
-  if (o.bestPrize) {
-    big = 'Could win £' + o.bestPrize;
-    line = 'If your ' + (o.open === 5 ? 'five' : o.open + ' remaining') + ' pick' + (o.open === 1 ? '' : 's') + ' all win you’d have about ' + o.max + ' points — ' + ord(o.best) + ' on today’s board as it stands.'
-      + (o.nowPrize ? ' Right now you’re ' + ord(o.pos) + ', worth £' + o.nowPrize + '.' : '');
-    return '<div class="could"><b>' + big + '</b><span>' + line + '</span></div>';
-  }
-  return '<div class="could flat"><b>Out of reach</b><span>This pack can reach about ' + o.max + ' points. Top ten currently needs ' + o.cut + '.</span></div>';
+    if (pk.prize) { big = 'Won £' + pk.prize; line = 'Finished on ' + pk.pts + ' points.'; }
+    else { big = 'No prize'; line = 'Finished on ' + pk.pts + ' points. The first milestone is ' + MILES[0][0] + '.'; flat = true; }
+  } else if (locked) {
+    big = '£' + locked + ' locked in';
+    line = 'You have ' + pk.pts + ' points.' + (reach > locked ? ' Could still reach £' + reach + ' — your remaining picks are worth about ' + (max - pk.pts) + ' more.' : next ? ' Next milestone is ' + next[0] + ' — this pack tops out around ' + max + '.' : '');
+  } else if (reach) {
+    big = 'Could win £' + reach;
+    line = 'If your ' + (open.length === 5 ? 'five' : open.length + ' remaining') + ' pick' + (open.length === 1 ? '' : 's') + ' all win you’d have about ' + max + ' points. First prize kicks in at ' + MILES[0][0] + ' points (£' + MILES[0][1] + ').';
+  } else { big = 'Out of reach'; line = 'This pack can reach about ' + max + ' points. The first milestone is ' + MILES[0][0] + '.'; flat = true; }
+  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>' + chips;
 }
 
 /* ---------- render ---------- */
@@ -373,37 +354,20 @@ function renderPacks(){
   var mine = S.packs.filter(function(p){ return p.mine; });
   if (!mine.length) { $('packs').innerHTML = '<div class="state"><b>No packs yet</b>Rip your first pack to get five picks and an instant win.</div>'; return; }
   $('packs').innerHTML = mine.map(function(pk){
-    var list = ranked(pk.day), pos = list.indexOf(pk) + 1, left = pk.picks.filter(function(p){ return !p.res; }).length;
-    return '<div class="pack' + (S.fresh === pk.id ? ' new' : '') + '"><div class="pk-h"><div><small>' + esc(dayName(pk.day)) + ' · position ' + pos + ' of ' + list.length + '</small><b>' + esc(pk.name) + '</b></div>'
+    var left = pk.picks.filter(function(p){ return !p.res; }).length;
+    return '<div class="pack' + (S.fresh === pk.id ? ' new' : '') + '"><div class="pk-h"><div><small>' + esc(dayName(pk.day)) + '</small><b>' + esc(pk.name) + '</b></div>'
       + '<div class="pts"><small>Points</small><b class="num pk-h-b">' + pk.pts + '</b></div></div>'
       + couldBox(pk)
       + pk.picks.map(pickRow).join('')
       + (pk.shown ? '<div class="inst done"><span>Instant win</span><b>' + gbp(pk.inst) + '</b></div>'
                   : '<button class="inst" data-inst="' + esc(pk.id) + '"><span>Tap to reveal instant win</span><span>★</span></button>')
-      + '<div class="foot"><span>' + (pk.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (pk.prize ? 'Board prize ' + gbp(pk.prize) : pk.done && S.paid[pk.day] ? 'Finished ' + ord(pos) : '') + '</span></div></div>';
+      + '<div class="foot"><span>' + (pk.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (pk.prize ? 'Paid ' + gbp(pk.prize) : '') + '</span></div></div>';
   }).join('');
 }
-function renderBoard(){
-  var days = []; S.packs.forEach(function(p){ if (days.indexOf(p.day) < 0) days.push(p.day); });
-  days.sort().reverse();
-  if (!days.length) { $('board').innerHTML = '<div class="state"><b>Board opens with the first pack</b>Rip a pack and you’re on it.</div>'; return; }
-  if (days.indexOf(S.day) < 0) S.day = days[0];
-  var list = ranked(S.day), h = '';
-  if (days.length > 1) h += '<div class="days">' + days.slice(0, 5).map(function(d){ return '<button data-day="' + d + '" aria-pressed="' + (d === S.day) + '">' + esc(dayName(d)) + '</button>'; }).join('') + '</div>';
-  h += '<div class="board">';
-  list.forEach(function(p, i){
-    if (i >= 12 && !p.mine) return;
-    var inn = p.picks.filter(function(x){ return x.res; }).length;
-    h += '<div class="rowb' + (p.mine ? ' me' : '') + '"><span class="rk num">' + (i + 1) + '</span><span class="nm"><b>' + esc(p.name) + '</b><span>' + (p.done ? 'Final' : inn + ' of 5 results in') + '</span></span>'
-      + '<span class="pz num">' + (PRIZES[i] ? '£' + PRIZES[i] : '') + '</span><span class="sc2 num">' + p.pts + '</span></div>';
-  });
-  h += '</div><p class="note">' + (S.paid[S.day] ? 'This board is final and prizes are paid.' : 'Prizes are paid once every pack on the board has all five results.')
-    + ' Demo board: ' + list.filter(function(p){ return !p.mine; }).length + ' sample packs dealt from the same events, plus yours.</p>';
-  $('board').innerHTML = h;
-}
 function renderPrizes(){
-  var h = '<h2>Daily board</h2><div class="board">' + [['1st', 100], ['2nd', 50], ['3rd', 25], ['4th to 10th', 10]].map(function(r, i){
-    return '<div class="rowb"><span class="rk num">' + (i < 3 ? i + 1 : '4+') + '</span><span class="nm"><b>' + r[0] + '</b></span><span class="sc2 num">£' + r[1] + '</span></div>'; }).join('') + '</div>'
+  var h = '<h2>Points milestones</h2><div class="board">' + MILES.map(function(m){
+    return '<div class="rowb"><span class="nm"><b>' + m[0].toLocaleString('en-GB') + ' points</b></span><span class="sc2 num">£' + m[1] + '</span></div>'; }).join('') + '</div>'
+    + '<p class="note">Each pack pays the highest milestone it reaches, once all five results are in.</p>'
     + '<h2>Instant win in every pack</h2><div class="board">' + INSTANT.map(function(r){
       return '<div class="rowb"><span class="nm"><b>' + short(r[1]) + '</b><span>' + (r[0] >= 0.01 ? Math.round(r[0] * 100) + ' in 100 packs' : Math.round(r[0] * 1000) + ' in 1,000 packs') + '</span></span></div>'; }).join('') + '</div>'
     + '<h2>Scoring</h2><p class="note" style="margin-top:0">A winning pick scores its odds times ten. A 7/2 winner is 4.5 in decimal, so 45 points. A football pick at 3.10 scores 31. Losers score nothing. Non-runners and postponed matches score 10.</p>'
@@ -417,9 +381,9 @@ function render(){
   if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.football && !S.racing ? 'Loading today’s events…'
     : !d ? 'No packs right now — not enough events left to deal from.' : S.bal < PRICE ? 'Demo balance used up. Reset it under Prizes.'
     : 'Dealing from ' + dayName(d).toLowerCase() + '’s events · ' + pools(d).races.length + ' races, ' + pools(d).games.length + ' matches';
-  ['packs', 'board', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
+  ['packs', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
-  if (S.tab === 'packs') renderPacks(); else if (S.tab === 'board') renderBoard(); else renderPrizes();
+  if (S.tab === 'packs') renderPacks(); else renderPrizes();
   S.fresh = null;
 }
 
@@ -428,12 +392,11 @@ document.addEventListener('click', function(e){
   var d = t.dataset;
   if (t.id === 'buy') buy();
   else if (d.tab) { S.tab = d.tab; $('sub').className = 'sub'; render(); if (d.tab !== 'prizes') refresh(); }
-  else if (d.day) { S.day = d.day; render(); }
   else if (d.inst) { var pk = S.packs.filter(function(p){ return p.id === d.inst; })[0]; if (pk && !pk.shown) { pk.shown = true; S.bal = Math.round((S.bal + pk.inst) * 100) / 100; save(); render(); } }
-  else if ('reset' in d) { S.bal = START_BAL; S.packs = S.packs.filter(function(p){ return !p.mine; }); save(); $('sub').className = 'sub'; render(); }
+  else if ('reset' in d) { S.bal = START_BAL; S.packs = []; save(); $('sub').className = 'sub'; render(); }
 });
 
-window.__h5 = { S: S, apply: apply, ranked: ranked, deal: deal, dealDay: dealDay };
+window.__h5 = { S: S, apply: apply, deal: deal, dealDay: dealDay, tier: tier };
 render(); load(); refresh();
 setInterval(function(){ load(); refresh(); }, 120000);
 })();
