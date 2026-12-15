@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FIVEFOLD — Five Picks, One Ticket</title>
-<meta name="description" content="Five random picks from today's sport on one ticket. Real results score points. Hit a milestone, win the prize. Free entry route available.">
+<meta name="description" content="Five random picks from today's sport on one ticket. Every pick shows what it pays if it wins, plus an instant prize on every entry. Free entry route available.">
 <meta name="theme-color" content="#060a1c">
 <script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search);</script>
 <style>
@@ -193,6 +193,17 @@ details.ev>summary::-webkit-details-marker{display:none}
 .btn2{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;color:#fff;margin:10px 8px 0 0;text-decoration:none}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 @media (max-width:359px){.tabs button{font-size:14px}.opt{padding:10px 7px;font-size:14px}.stat b{font-size:23px}.tpts{font-size:22px}}
+/* ---- v3: cash values ---- */
+.pick .sc{min-width:74px}
+.tpts{min-width:64px;font-size:23px}
+.freebtn{display:block;width:100%;margin-top:12px;border-radius:18px;padding:16px 18px;text-align:center;text-decoration:none;
+  font-family:var(--head);font-weight:900;font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:.02em;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.freebtn small{display:block;font-family:system-ui,sans-serif;font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px;color:#d6defa;margin-top:3px}
+.or{text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:800;margin-top:12px}
+.eg{border-radius:14px;background:rgba(4,8,28,.55);border:1px solid var(--line);padding:11px 13px;font-size:13.5px;color:#e6ecff;line-height:1.5;margin:0 0 16px}
+.eg b{color:var(--gold)}
+@media (max-width:359px){.freebtn{font-size:19px}.tpts{font-size:20px;min-width:56px}}
 </style>
 </head>
 <body>
@@ -213,22 +224,23 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   <section id="play">
     <div class="hero">
       <h1>Five picks.<br><em>One ticket.</em></h1>
-      <p>You get five random picks from today’s sport. Real results score the points. Hit a points milestone and the prize is yours.</p>
+      <p>You get five random picks from today’s sport. Each one shows exactly what it pays if it wins. Plus an instant prize on every entry.</p>
     </div>
     <div class="build">
       <div class="lab">What goes on your ticket</div>
       <div class="opts" id="modes"></div>
       <div class="lab">Ticket price</div>
       <div class="opts" id="prices"></div>
-      <p class="sumline" id="sumline"></p>
+      <p class="eg" id="sumline"></p>
       <button class="cta" id="buy">Get your ticket</button>
+      <div class="or">or</div>
+      <a class="freebtn" href="free-entry.html">Enter free by post<small>No purchase necessary. Same picks, same prizes.</small></a>
       <div class="sub" id="sub"></div>
-      <span class="free">No purchase necessary. <a href="free-entry.html">Enter free by post</a></span>
     </div>
     <div class="steps">
       <div class="step"><b>5</b><span>Random picks. You choose the sports, not the selections.</span></div>
-      <div class="step"><b>45</b><span>Points for a 7/2 winner. Bigger odds, bigger score.</span></div>
-      <div class="step"><b>7</b><span>Prize milestones, plus an instant prize on every entry.</span></div>
+      <div class="step"><b>£</b><span>Every pick shows its cash prize before a ball is kicked.</span></div>
+      <div class="step"><b>★</b><span>An instant prize on every entry, up to £100.</span></div>
     </div>
   </section>
 
@@ -239,7 +251,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   <footer>
     <nav><a href="free-entry.html">Free entry</a><a href="rules.html">Rules</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
     <b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.
-    Picks are drawn at random; you cannot choose them. Racing picks score at SP, football picks at the price shown, 90 minutes only. Non-runners and postponed matches score 10 points.
+    Picks are drawn at random; you cannot choose them. The cash prize on each pick is fixed when the ticket is issued. Football is settled on 90 minutes only.
     Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ.
   </footer>
 </div>
@@ -250,29 +262,29 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 /* ============================================================================
    FIVEFOLD
    A ticket = five random picks. One "entry" costs £2; a ticket can carry 1–25
-   entries on the same five picks, and every prize is multiplied by the entries.
+   entries on the same five picks.
 
-   Adding a sport: add one adapter to SPORTS below (feed, events, pick, want,
-   score). Nothing else in this file needs to change — filters, the events
-   browser, dealing and settlement are all driven by the registry.
+   Every pick has a cash prize, fixed when the ticket is issued:
+       prize per entry = decimal odds × RATE   (capped at PICK_CAP)
+   RATE starts at BASE_RATE and is lowered for NEW tickets only when a series
+   has paid out, or is exposed to, more than its fund. Sold tickets never change.
+
+   Adding a sport: add one adapter to SPORTS (feed, events, pick, want, score).
    ========================================================================== */
 var ENTRY = 2, START_BAL = 100, PRICES = [2, 5, 10, 20, 50];
-var PRIZE = [1, 2, 5, 10, 25, 100, 250];                 // £ per entry at each milestone
-var LADDERS = {                                           // points needed, by what is on the ticket
-  mix: [60, 100, 150, 250, 400, 750, 1000],
-  r:   [70, 120, 180, 300, 500, 900, 1200],
-  f:   [60, 90, 120, 160, 210, 300, 400]
-};
-/* Series: tickets are sold in fixed batches, like an instant-win game.
-   Every series has an exact list of instant prizes and a capped milestone prize fund,
-   so the most a series can ever pay out is known before the first entry is sold.     */
+var BASE_RATE = 0.20;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 90p per entry.
+var MIN_RATE = 0.05;           // the rate offered to new tickets never goes below this
+var PICK_CAP = 50;             // most one pick can pay, per entry
+var WIN_CHANCE = 0.85;         // assumed chance of a pick winning = WIN_CHANCE / odds (used to estimate exposure)
+/* Series: entries are sold in fixed batches, like an instant-win game. */
 var SERIES_SIZE = 5000;                                   // entries per series
 var DECK = [[100, 5], [25, 20], [5, 100], [1, 300], [0.5, 1075], [0.2, 3500]];   // [instant prize £, how many in a series]
-var FUND_PCT = 0.5, FUND_FLOOR = 500;                     // milestone fund = 50% of the series' entry value, never below £500
+var FUND_PCT = 0.5;                                       // share of a series' entry value set aside for pick prizes
 
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-var gbp = function(n){ return '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+var r2 = function(n){ return Math.round(n * 100) / 100; };
+var gbp = function(n){ return '£' + r2(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
 var cash = function(n){ return n >= 1 ? (n % 1 === 0 ? '£' + n.toLocaleString('en-GB') : gbp(n)) : Math.round(n * 100) + 'p'; };
 var ord = function(n){ var v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 var rnd = function(a){ return a[Math.floor(Math.random() * a.length)]; };
@@ -289,36 +301,33 @@ var started = function(iso){ return new Date(iso).getTime() <= Date.now(); };
 var norm = function(s){ return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); };
 
 /* ---------- sport adapters ----------
-   events(json)  → [{ id, k, day, start, title, sub, sels:[{ id, label, price, est }] }]
-   pick(ev, sel) → the pick stored on the ticket (must carry k, pick, title, start)
+   events(json)  → [{ id, k, day, start, title, sub, sels:[{ id, label, price }] }]   (price = decimal odds, required)
+   pick(ev, sel) → the pick stored on the ticket (must carry k, pick, title, start, odds)
    want(p, q)    → add what /api/book-results needs for this pick to q
-   score(p, res) → null while unsettled, else { res:'won'|'lost'|'void', pts, note }           */
+   score(p, res) → null while unsettled, else { res:'won'|'lost'|'void', note }                 */
 var SPORTS = {
   r: {
     name: 'Racing', icon: '🏇', feed: '/api/book-racing',
     events: function(j){
-      return (j.races || []).filter(function(r){ return r.runners.length > 1; }).map(function(r){
+      return (j.races || []).map(function(r){
         return { id: r.id, k: 'r', day: r.date, start: r.off, title: r.t + ' ' + r.course,
           sub: [r.name, r.runners.length + ' runners'].filter(Boolean).join(' · '), ref: { date: r.date, course: r.course, t: r.t },
-          sels: r.runners.map(function(x){ return { id: x.hid, label: (x.num ? x.num + '. ' : '') + x.h, price: x.g || null, est: true }; }) };
-      });
+          sels: r.runners.filter(function(x){ return x.g > 1; }).map(function(x){ return { id: x.hid, label: (x.num ? x.num + '. ' : '') + x.h, price: x.g }; }) };
+      }).filter(function(e){ return e.sels.length > 1; });
     },
-    pick: function(ev, s){ return { k: 'r', hid: s.id, g: s.price, pick: s.label, title: ev.title, date: ev.ref.date, course: ev.ref.course, t: ev.ref.t, start: ev.start }; },
+    pick: function(ev, s){ return { k: 'r', hid: s.id, odds: s.price, pick: s.label, title: ev.title, date: ev.ref.date, course: ev.ref.course, t: ev.ref.t, start: ev.start }; },
     want: function(p, q){ q.dates[p.date] = 1; },
-    est: function(p){ return p.g ? Math.round(p.g * 10) : null; },
     score: function(p, res){
       var day = (res.races || []).filter(function(r){ return r.date === p.date; }), run = null;
       day.forEach(function(r){ r.runners.forEach(function(x){ if (x.hid === p.hid) run = x; }); });
       if (!run) {
         var same = day.filter(function(r){ return norm(r.course) === norm(p.course) && String(r.off).replace(/^0/, '') === String(p.t).replace(/^0/, ''); })[0];
-        if (same && same.runners.length) return { res: 'void', pts: 10, note: 'Non-runner' };
-        if (Date.now() - new Date(p.start).getTime() > 48 * 36e5) return { res: 'void', pts: 10, note: 'No result' };
+        if (same && same.runners.length) return { res: 'void', note: 'Non-runner' };
+        if (Date.now() - new Date(p.start).getTime() > 48 * 36e5) return { res: 'void', note: 'No result' };
         return null;
       }
       var pos = parseInt(run.pos, 10);
-      if (pos === 1 && !(run.spd > 1)) return null;
-      return { res: pos === 1 ? 'won' : 'lost', pts: pos === 1 ? Math.round(run.spd * 10) : 0,
-        note: (pos >= 1 ? ord(pos) : (run.pos || 'Unplaced')) + (run.sp ? ' · SP ' + run.sp : '') };
+      return { res: pos === 1 ? 'won' : 'lost', note: (pos >= 1 ? ord(pos) : (run.pos || 'Unplaced')) };
     }
   },
   f: {
@@ -326,36 +335,82 @@ var SPORTS = {
     events: function(j){
       return (j.matches || []).map(function(m){
         return { id: m.id, k: 'f', day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
-          sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A }] };
-      });
+          sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A }].filter(function(s){ return s.price > 1; }) };
+      }).filter(function(e){ return e.sels.length === 3; });
     },
-    pick: function(ev, s){ return { k: 'f', ev: ev.id, sel: s.id, price: s.price, pick: s.label, title: ev.title, start: ev.start }; },
+    pick: function(ev, s){ return { k: 'f', ev: ev.id, sel: s.id, odds: s.price, pick: s.label, title: ev.title, start: ev.start }; },
     want: function(p, q){ q.matches[p.ev] = 1; },
-    est: function(p){ return Math.round(p.price * 10); },
     score: function(p, res){
       var m = (res.matches || []).filter(function(x){ return x.id === p.ev; })[0]; if (!m) return null;
-      if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void', pts: 10, note: 'Postponed' };
+      if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void', note: 'Postponed' };
       if (m.status !== 'finished' || m.h == null || m.a == null) return null;
       var w = p.sel === 'H' ? m.h > m.a : p.sel === 'A' ? m.a > m.h : m.h === m.a;
-      return { res: w ? 'won' : 'lost', pts: w ? Math.round(p.price * 10) : 0, note: 'Finished ' + m.h + '–' + m.a };
+      return { res: w ? 'won' : 'lost', note: 'Finished ' + m.h + '–' + m.a };
     }
   }
 };
 var KEYS = Object.keys(SPORTS);
 
 /* ---------- state ---------- */
-var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), view: 'mix',
+var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2),
   bal: store.get('h5_bal', START_BAL), tickets: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
   credits: store.get('ff_credits', 0), series: store.get('ff_series', {}),
   events: null, err: false, open: {}, openE: {}, fresh: null };
-S.tickets.forEach(function(t){ if (t.done && t.settled == null) t.settled = true; if (!t.price) { t.price = ENTRY; } });
 if (PRICES.indexOf(S.price) < 0) S.price = 2;
 if (S.mode !== 'all' && !SPORTS[S.mode]) S.mode = 'all';
 var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); store.set('ff_credits', S.credits); store.set('ff_series', S.series); };
-var mult = function(t){ return (t.price || ENTRY) / ENTRY; };
-var ladderKey = function(picks){ var k = picks[0] && picks[0].k; return picks.every(function(p){ return p.k === k; }) && LADDERS[k] ? k : 'mix'; };
-var ladder = function(t){ return LADDERS[ladderKey(t.picks)].map(function(pts, i){ return [pts, PRIZE[i] * mult(t)]; }); };
-var tier = function(t, pts){ var w = 0; ladder(t).forEach(function(m){ if (pts >= m[0]) w = m[1]; }); return w; };
+var entries = function(t){ return (t.price || ENTRY) / ENTRY; };
+var valueOf = function(odds, rate){ return Math.min(PICK_CAP, r2(odds * rate)); };      // £ per entry
+
+// Tickets from earlier versions (points and milestones) are moved onto cash values at the base rate.
+S.tickets.forEach(function(t){
+  if (!t.price) t.price = ENTRY;
+  if (t.rate) return;
+  if (t.done) {                                   // finished under the old rules: keep what it was due
+    if (!t.settled) { t.settled = true; t.prize = t.due || t.prize || 0; S.bal = r2(S.bal + t.prize); }
+    t.old = true; t.won = t.prize || 0; return;
+  }
+  t.rate = BASE_RATE; t.won = 0;
+  t.picks.forEach(function(p){
+    if (!p.odds) p.odds = p.price || p.g || 5;
+    p.val = valueOf(p.odds, t.rate);
+    if (p.res === 'won') { p.paid = r2(p.val * entries(t)); t.won = r2(t.won + p.paid); S.bal = r2(S.bal + p.paid); }
+    else if (p.res === 'void') { p.paid = r2(t.rate * entries(t)); t.won = r2(t.won + p.paid); S.bal = r2(S.bal + p.paid); }
+  });
+});
+
+/* ---------- series, fund and the rate for the next ticket ---------- */
+function seriesOf(day){
+  var s = S.series[day];
+  if (!s || s.sold >= SERIES_SIZE) s = S.series[day] = { n: s ? s.n + 1 : 1, sold: 0, left: DECK.map(function(d){ return d[1]; }) };
+  return s;
+}
+function peekSeries(day){ var s = S.series[day]; return s && s.sold < SERIES_SIZE ? s : { n: s ? s.n + 1 : 1, sold: 0 }; }
+// Takes one entry out of the current series and returns its instant prize (drawn without replacement).
+function takeEntry(day){
+  var s = seriesOf(day), r = Math.random() * (SERIES_SIZE - s.sold), i = 0;
+  while (i < DECK.length - 1 && r >= s.left[i]) { r -= s.left[i]; i++; }
+  s.left[i]--; s.sold++;
+  return DECK[i][0];
+}
+// What the series has paid on picks, plus what it expects to pay on picks still to run.
+function exposure(key){
+  var x = 0;
+  S.tickets.forEach(function(t){ if (t.series !== key || !t.rate) return; var n = entries(t);
+    t.picks.forEach(function(p){ x += p.res ? (p.paid || 0) : p.val * n * Math.min(1, WIN_CHANCE / p.odds); }); });
+  return x;
+}
+// The rate a ticket bought right now would get. Full rate while the series is inside its fund;
+// if results have run against us, new tickets get a lower rate until the series is back on track.
+function rateNow(day){
+  var s = peekSeries(day), key = day + '#' + s.n;
+  var over = exposure(key) - FUND_PCT * s.sold * ENTRY;                 // > 0 means ahead of the fund
+  var room = FUND_PCT * (SERIES_SIZE - s.sold) * ENTRY;                 // fund still to come from unsold entries
+  if (over <= 0 || room <= 0) return over > 0 ? MIN_RATE : BASE_RATE;
+  var expected = BASE_RATE * 5 * WIN_CHANCE * (SERIES_SIZE - s.sold);   // what unsold entries would cost at the full rate
+  var afford = FUND_PCT * (SERIES_SIZE - s.sold) * ENTRY - over;        // what we can afford them to cost
+  return Math.max(MIN_RATE, Math.min(BASE_RATE, Math.floor(BASE_RATE * afford / expected * 100) / 100));
+}
 
 /* ---------- dealing ---------- */
 function pool(day, mode){
@@ -376,20 +431,7 @@ function deal(day, mode){
     if (!list.length) { ks.splice(i % ks.length, 1); i--; continue; }
     chosen.push(list.splice(Math.floor(Math.random() * list.length), 1)[0]);
   }
-  return chosen.map(function(e){ return SPORTS[e.k].pick(e, rnd(e.sels.filter(function(s){ return e.k !== 'f' || s.price > 1; }))); })
-    .sort(function(a, b){ return a.start < b.start ? -1 : 1; });
-}
-function seriesOf(day){
-  var s = S.series[day];
-  if (!s || s.sold >= SERIES_SIZE) s = S.series[day] = { n: s ? s.n + 1 : 1, sold: 0, left: DECK.map(function(d){ return d[1]; }) };
-  return s;
-}
-// Takes one entry out of the current series and returns its instant prize (drawn without replacement).
-function takeEntry(day){
-  var s = seriesOf(day), r = Math.random() * (SERIES_SIZE - s.sold), i = 0;
-  while (i < DECK.length - 1 && r >= s.left[i]) { r -= s.left[i]; i++; }
-  s.left[i]--; s.sold++;
-  return DECK[i][0];
+  return chosen.map(function(e){ return SPORTS[e.k].pick(e, rnd(e.sels)); }).sort(function(a, b){ return a.start < b.start ? -1 : 1; });
 }
 function buy(){
   var sub = $('sub'); sub.className = 'sub';
@@ -398,49 +440,34 @@ function buy(){
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   if (S.bal < cost) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Add demo funds under Account.'; return; }
   var picks = deal(day, S.mode); if (picks.length < 5) return;
-  var n = S.tickets.length + 1, ser = seriesOf(day).n, inst = 0;
+  var rate = rateNow(day), n = S.tickets.length + 1, ser = seriesOf(day).n, inst = 0;
   for (var i = 0; i < m; i++) inst += takeEntry(day);
-  var t = { id: 'm' + Date.now() + '-' + n, day: day, at: Date.now(), name: 'Ticket #' + n, mine: true, price: S.price, cash: cost, free: free, series: day + '#' + ser, mode: S.mode, picks: picks,
-    inst: Math.round(inst * 100) / 100, shown: false, pts: 0, done: false };
+  picks.forEach(function(p){ p.val = valueOf(p.odds, rate); });
+  var t = { id: 'm' + Date.now() + '-' + n, day: day, at: Date.now(), name: 'Ticket #' + n, mine: true, price: S.price, cash: cost, free: free,
+    series: day + '#' + ser, mode: S.mode, rate: rate, picks: picks, inst: r2(inst), shown: false, won: 0, done: false };
   S.tickets.unshift(t);
   S.credits -= free;
-  S.bal = Math.round((S.bal - cost) * 100) / 100;
+  S.bal = r2(S.bal - cost);
   S.fresh = t.id; S.open = {}; S.open[t.id] = true; S.tab = 'account';
   save(); render(); window.scrollTo(0, 0);
 }
 
-/* ---------- settlement ---------- */
+/* ---------- settlement: each pick pays as soon as its result is in ---------- */
 function apply(res){
   var changed = false;
   S.tickets.forEach(function(t){
-    if (t.settled) return;
-    t.picks.forEach(function(p){ if (p.res || !SPORTS[p.k]) return; var o = SPORTS[p.k].score(p, res); if (o) { p.res = o.res; p.pts = o.pts; p.note = o.note; changed = true; } });
-    t.pts = t.picks.reduce(function(a, p){ return a + (p.pts || 0); }, 0);
-    if (!t.done && t.picks.every(function(p){ return p.res; })) { t.done = true; t.due = tier(t, t.pts); changed = true; }
-    if (t.done && !t.series) { t.settled = true; t.prize = t.due || 0; S.bal = Math.round((S.bal + t.prize) * 100) / 100; changed = true; }   // tickets from before series
-  });
-  if (closeSeries()) changed = true;
-  if (changed) { save(); render(); }
-}
-// A series closes once it can sell no more entries and every ticket in it has all five results.
-// Milestone prizes are then paid from the series fund; if they come to more than the fund, all are reduced by the same share.
-function closeSeries(){
-  var groups = {}, changed = false;
-  S.tickets.forEach(function(t){ if (t.series && !t.settled) (groups[t.series] = groups[t.series] || []).push(t); });
-  Object.keys(groups).forEach(function(key){
-    var day = key.split('#')[0], n = +key.split('#')[1], cur = S.series[day];
-    var selling = cur && cur.n === n && cur.sold < SERIES_SIZE && pool(day, 'all').length >= 5;
-    var all = S.tickets.filter(function(t){ return t.series === key; });
-    if (selling || all.some(function(t){ return !t.done; })) return;
-    var value = all.reduce(function(a, t){ return a + t.price; }, 0), due = all.reduce(function(a, t){ return a + (t.due || 0); }, 0);
-    var fund = Math.max(FUND_FLOOR, value * FUND_PCT), share = due > fund ? fund / due : 1;
-    groups[key].forEach(function(t){
-      t.prize = Math.floor((t.due || 0) * share * 100) / 100; t.scaled = share < 1; t.settled = true;
-      S.bal = Math.round((S.bal + t.prize) * 100) / 100;
+    if (t.done || !t.rate) return;
+    var n = entries(t);
+    t.picks.forEach(function(p){
+      if (p.res || !SPORTS[p.k]) return;
+      var o = SPORTS[p.k].score(p, res); if (!o) return;
+      p.res = o.res; p.note = o.note;
+      p.paid = o.res === 'won' ? r2(p.val * n) : o.res === 'void' ? r2(valueOf(1, t.rate) * n) : 0;    // a void pick pays as a winner at odds of 1.0
+      t.won = r2((t.won || 0) + p.paid); S.bal = r2(S.bal + p.paid); changed = true;
     });
-    changed = true;
+    if (t.picks.every(function(p){ return p.res; })) { t.done = true; changed = true; }
   });
-  return changed;
+  if (changed) { save(); render(); }
 }
 function refresh(){
   var q = { dates: {}, matches: {} }, any = false;
@@ -467,49 +494,34 @@ function load(){
 }
 
 /* ---------- ticket rendering ---------- */
-function est(p){ if (!SPORTS[p.k]) return null; if (p.k === 'r' && !p.g) { var e = (S.events || []).filter(function(x){ return x.k === 'r' && x.ref.date === p.date && x.ref.course === p.course && x.ref.t === p.t; })[0];
-  var s = e && e.sels.filter(function(x){ return x.id === p.hid; })[0]; if (s && s.price) return Math.round(s.price * 10); } return SPORTS[p.k].est(p); }
-function pickRow(p){
-  var sp = SPORTS[p.k] || { icon: '★' }, e = est(p);
-  var sc = p.res === 'won' ? '+' + p.pts : p.res === 'lost' ? '0' : p.res === 'void' ? '+10' : (e == null ? 'SP' : (p.k === 'r' ? '≈' : '') + e);
-  var lab = p.res === 'won' ? 'points' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : (e == null ? 'odds × 10' : 'pts if it wins');
+function pickRow(p, t){
+  var sp = SPORTS[p.k] || { icon: '★' }, n = entries(t), v = (p.val || 0) * n;
+  var sc = p.res === 'won' ? '+' + gbp(p.paid) : p.res === 'lost' ? '£0' : p.res === 'void' ? '+' + gbp(p.paid || 0) : gbp(v);
+  var lab = p.res === 'won' ? 'won' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : 'if it wins';
   var when = (p.note ? p.note + ' · ' : (dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow · ') + (p.k === 'r' ? '' : fmtT.format(new Date(p.start)) + ' · ')) + p.title;
   return '<div class="pick ' + p.k + ' ' + (p.res || '') + '"><span class="ic gloss">' + sp.icon + '</span>'
     + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
 function couldBox(t){
-  var open = t.picks.filter(function(p){ return !p.res; }), L = ladder(t);
-  var max = t.pts + open.reduce(function(a, p){ return a + (est(p) || 0); }, 0);
-  var locked = tier(t, t.pts), reach = tier(t, max), next = L.filter(function(m){ return m[0] > t.pts; })[0];
-  var chips = '<div class="ms">' + L.map(function(m){
-    return '<i class="' + (t.pts >= m[0] ? 'hit' : (!t.done && max >= m[0] ? '' : 'no')) + '">' + m[0] + ' pts · ' + cash(m[1]) + '</i>'; }).join('') + '</div>';
-  var big, line, flat = false;
-  if (t.done && !t.settled) {
-    if (t.due) { big = cash(t.due) + ' due'; line = 'Finished on ' + t.pts + ' points. Milestone prizes are paid when the series closes.'; }
-    else { big = 'No prize'; line = 'Finished on ' + t.pts + ' points. The first milestone is ' + L[0][0] + '.'; flat = true; }
-  } else if (t.done) {
-    if (t.prize) { big = 'Won ' + cash(t.prize); line = 'Finished on ' + t.pts + ' points.' + (t.scaled ? ' This series used its whole prize fund, so milestone prizes were reduced in proportion.' : ''); }
-    else { big = 'No prize'; line = 'Finished on ' + t.pts + ' points. The first milestone is ' + L[0][0] + '.'; flat = true; }
-  } else if (locked) {
-    big = cash(locked) + ' locked in';
-    line = 'You have ' + t.pts + ' points.' + (reach > locked ? ' Could still reach ' + cash(reach) + ' — your remaining picks are worth about ' + (max - t.pts) + ' more.' : next ? ' Next milestone is ' + next[0] + ' — this ticket tops out around ' + max + '.' : '');
-  } else if (reach) {
-    big = 'Could win ' + cash(reach);
-    line = 'If your ' + (open.length === 5 ? 'five' : open.length + ' remaining') + ' pick' + (open.length === 1 ? '' : 's') + ' all win you’d have about ' + max + ' points. First prize kicks in at ' + L[0][0] + ' points (' + cash(L[0][1]) + ').';
-  } else { big = 'Out of reach'; line = 'This ticket can reach about ' + max + ' points. The first milestone is ' + L[0][0] + '.'; flat = true; }
-  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>' + chips;
+  if (t.old) return '<div class="could' + (t.won ? '' : ' flat') + '"><b>' + (t.won ? 'Won ' + gbp(t.won) : 'No win') + '</b><span>Settled under the earlier points rules.</span></div>';
+  var n = entries(t), open = t.picks.filter(function(p){ return !p.res; });
+  var left = open.reduce(function(a, p){ return a + p.val * n; }, 0), won = t.won || 0, big, line, flat = false;
+  if (t.done) { if (won) { big = 'Won ' + gbp(won); line = 'All five results are in. Paid to your balance.'; } else { big = 'No win'; line = 'All five results are in. None of the picks won.'; flat = true; } }
+  else if (won) { big = gbp(won) + ' won so far'; line = open.length + ' pick' + (open.length === 1 ? '' : 's') + ' still to run, worth up to ' + gbp(left) + ' more.'; }
+  else { big = 'Could win ' + gbp(left); line = (open.length === 5 ? 'That is all five picks winning.' : 'That is your ' + open.length + ' remaining pick' + (open.length === 1 ? '' : 's') + ' winning.') + ' Each pick pays on its own as soon as its result is in.'; }
+  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>';
 }
 function ticketCard(t){
-  var left = t.picks.filter(function(p){ return !p.res; }).length, m = mult(t);
-  var tag = t.done ? (!t.settled && t.due ? '<span class="tag live">' + cash(t.due) + ' due</span>' : t.prize ? '<span class="tag won">Won ' + cash(t.prize) + '</span>' : '<span class="tag">No prize</span>') : '<span class="tag live">' + left + ' to run</span>';
+  var left = t.picks.filter(function(p){ return !p.res; }).length, m = entries(t), won = t.won || 0;
+  var tag = t.done ? (won ? '<span class="tag won">Won</span>' : '<span class="tag">No win</span>') : '<span class="tag live">' + left + ' to run</span>';
   return '<details class="pack' + (S.fresh === t.id ? ' new' : '') + '" data-t="' + esc(t.id) + '"' + (S.open[t.id] ? ' open' : '') + '><summary>'
-    + '<span class="tsum"><small>' + esc(dayName(t.day)) + (t.series ? ' · series ' + t.series.split('#')[1] : '') + ' · ' + cash(t.price || ENTRY) + (m > 1 ? ' · ×' + m : '') + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
-    + tag + '<span class="tpts num">' + t.pts + '</span><span class="chev">›</span></summary><div class="tbody">'
-    + couldBox(t) + t.picks.map(pickRow).join('')
-    + (t.shown ? '<div class="inst done"><span>Instant prize' + (m > 1 ? 's (' + m + ' entries)' : '') + '</span><b>' + gbp(t.inst) + '</b></div>'
+    + '<span class="tsum"><small>' + esc(dayName(t.day)) + (t.series ? ' · series ' + t.series.split('#')[1] : '') + ' · ' + cash(t.price) + (m > 1 ? ' · ' + m + ' entries' : '') + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
+    + tag + '<span class="tpts num">' + gbp(won) + '</span><span class="chev">›</span></summary><div class="tbody">'
+    + couldBox(t) + (t.old ? '' : t.picks.map(function(p){ return pickRow(p, t); }).join(''))
+    + (t.inst == null ? '' : t.shown ? '<div class="inst done"><span>Instant prize' + (m > 1 ? 's (' + m + ' entries)' : '') + '</span><b>' + gbp(t.inst) + '</b></div>'
                : '<button class="inst" data-inst="' + esc(t.id) + '"><span>Reveal instant prize' + (m > 1 ? 's' : '') + '</span><span>★</span></button>')
-    + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.settled && t.prize ? 'Paid ' + gbp(t.prize) : '') + (t.free ? ' ' + t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') + ' used' : '') + '</span></div></div></details>';
+    + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.free ? t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') + ' used' : '') + '</span></div></div></details>';
 }
 
 /* ---------- tabs ---------- */
@@ -519,63 +531,62 @@ function modeChips(attr){
     return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : SPORTS[o[0]].icon + ' ') + esc(o[1])
       + '<small>' + (S.events ? (n ? n + ' events' : 'none left') : '…') + '</small></button>'; }).join('');
 }
+function priceChips(){ return PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join(''); }
 function renderPlay(){
   $('modes').innerHTML = modeChips('data-mode');
-  $('prices').innerHTML = PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('');
-  var m = S.price / ENTRY, key = S.mode === 'all' ? 'mix' : (LADDERS[S.mode] ? S.mode : 'mix');
-  var free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
-  var d = dealDay(S.mode), sub = $('sub'), ser = d ? (S.series[d] && S.series[d].sold < SERIES_SIZE ? S.series[d] : { n: S.series[d] ? S.series[d].n + 1 : 1, sold: 0 }) : null;
-  $('sumline').innerHTML = (m > 1 ? '£' + S.price + ' buys ' + m + ' entries on the same five picks, so every milestone prize is ×' + m + '. ' : 'One entry on five picks. ')
-    + 'Milestones from <b>' + cash(PRIZE[0] * m) + '</b> at ' + LADDERS[key][0] + ' points up to <b>' + cash(PRIZE[6] * m) + '</b>, plus an instant prize on every entry, up to <b>£100</b> each.'
+  $('prices').innerHTML = priceChips();
+  var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
+  var d = dealDay(S.mode), sub = $('sub'), ser = d ? peekSeries(d) : null, rate = d ? rateNow(d) : BASE_RATE;
+  $('sumline').innerHTML = 'On a £' + S.price + ' ticket right now: a <b>2/1</b> winner pays <b>' + gbp(valueOf(3, rate) * m) + '</b>, a <b>7/2</b> winner <b>' + gbp(valueOf(4.5, rate) * m) + '</b>, a <b>10/1</b> winner <b>' + gbp(valueOf(11, rate) * m) + '</b>. '
+    + 'Each pick pays on its own, and your ticket gets ' + (m > 1 ? m + ' instant prizes of up to £100 each.' : 'an instant prize of up to £100.')
     + (ser ? '<br><b>Series ' + ser.n + '</b> · ' + (SERIES_SIZE - ser.sold).toLocaleString('en-GB') + ' of ' + SERIES_SIZE.toLocaleString('en-GB') + ' entries left.' : '')
     + (free ? '<br>Using <b>' + free + ' free entr' + (free === 1 ? 'y' : 'ies') + '</b> from your account.' : '');
   $('buy').textContent = 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
   $('buy').disabled = !d || S.bal < cost;
   if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
     : !d ? 'No tickets available for that choice right now — not enough events left.' : S.bal < cost ? 'Not enough demo balance. Add demo funds under Account.'
-    : 'Picks drawn from ' + dayName(d).toLowerCase() + '’s events.';
+    : 'Picks drawn from ' + dayName(d).toLowerCase() + '’s events. Prizes are fixed the moment you buy.';
 }
 function renderEvents(){
-  var d = dealDay(S.mode) || dayKey(Date.now()), list = pool(d, S.mode);
+  var d = dealDay(S.mode) || dayKey(Date.now()), list = pool(d, S.mode), m = S.price / ENTRY, rate = rateNow(d);
   var h = '<div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
-    + '<p class="note" style="margin:0 2px 16px">These are the events your picks can be drawn from, with the points each selection scores if it wins. Your choice here is the same as on the Play tab.</p>';
+    + '<p class="note" style="margin:0 2px 16px">These are the events your picks can be drawn from, with what each selection would pay on a £' + S.price + ' ticket bought now. Your choice here is the same as on the Play tab.</p>';
   if (!S.events) h += '<div class="state">Loading events…</div>';
   else if (!list.length) h += '<div class="state"><b>Nothing left to draw from</b>New events appear as they are priced up.</div>';
   else {
     h += '<h2>' + esc(dayName(d)) + ' · ' + list.length + ' events</h2>';
     list.forEach(function(e){
-      var sp = SPORTS[e.k];
-      h += '<details class="ev ' + e.k + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + sp.icon + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
-        + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + (s.price ? (s.est ? '≈' : '') + Math.round(s.price * 10) + ' pts' : 'SP × 10') + '</span></div>'; }).join('') + '</details>';
+      h += '<details class="ev ' + e.k + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + SPORTS[e.k].icon + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
+        + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + gbp(valueOf(s.price, rate) * m) + '</span></div>'; }).join('') + '</details>';
     });
   }
   $('events').innerHTML = h;
 }
 function renderAccount(){
   var T = S.tickets, spent = 0, won = 0;
-  T.forEach(function(t){ spent += t.cash != null ? t.cash : (t.price || ENTRY); won += (t.settled ? t.prize || 0 : 0) + (t.shown ? t.inst || 0 : 0); });
+  T.forEach(function(t){ spent += t.cash != null ? t.cash : t.price; won += (t.won || 0) + (t.shown ? t.inst || 0 : 0); });
   var h = '<div class="stats"><div class="stat"><small>Balance</small><b class="num">' + gbp(S.bal) + '</b></div><div class="stat"><small>Free entries</small><b class="num">' + S.credits + '</b></div>'
     + '<div class="stat"><small>Spent</small><b class="num">' + gbp(spent) + '</b></div><div class="stat"><small>Won</small><b class="num">' + gbp(won) + '</b></div></div>'
     + '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-credit>Add a free entry (demo)</button><button class="btn2" data-reset>Clear my tickets</button>'
     + '<p class="note">Free entries come from the <a href="free-entry.html">postal route</a>. Each one is worth one £2 entry and is used automatically on your next ticket. In this demo the button above stands in for us processing a postcard.</p>';
-  var groups = [['Open tickets', function(t){ return !t.done; }], ['Settled tickets', function(t){ return t.done; }]];
   if (!T.length) h += '<div class="state" style="margin-top:22px"><b>No tickets yet</b>Get your first ticket on the Play tab.</div>';
-  groups.forEach(function(g){ var l = T.filter(g[1]); if (l.length) h += '<h2>' + g[0] + '</h2>' + l.map(ticketCard).join(''); });
+  [['Open tickets', function(t){ return !t.done; }], ['Settled tickets', function(t){ return t.done; }]].forEach(function(g){
+    var l = T.filter(g[1]); if (l.length) h += '<h2>' + g[0] + '</h2>' + l.map(ticketCard).join(''); });
   h += '<p class="note">Demo account: tickets and balance are kept on this device only. Sign-in, deposits and withdrawals arrive with the full launch.</p>';
   $('account').innerHTML = h;
 }
 function renderPrizes(){
-  var m = S.price / ENTRY, views = [['mix', 'Mixed ticket']].concat(KEYS.filter(function(k){ return LADDERS[k]; }).map(function(k){ return [k, SPORTS[k].name + ' only']; }));
-  var h = '<div class="lab">Ticket type</div><div class="opts">' + views.map(function(v){ return '<button class="opt" data-view="' + v[0] + '" aria-pressed="' + (S.view === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</div>'
-    + '<div class="lab">Ticket price</div><div class="opts">' + PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('') + '</div>'
-    + '<h2>Points milestones</h2><div class="board">' + LADDERS[S.view].map(function(pts, i){
-      return '<div class="rowb"><span class="nm"><b>' + pts.toLocaleString('en-GB') + ' points</b></span><span class="sc2 num">' + cash(PRIZE[i] * m) + '</span></div>'; }).join('') + '</div>'
-    + '<p class="note">A ticket wins the highest milestone it reaches. Milestones differ by ticket type because racing and football score differently.</p>'
-    + '<p class="note">Entries are sold in series of ' + SERIES_SIZE.toLocaleString('en-GB') + '. Each series has its own milestone prize fund of half the value of its entries (never less than £' + FUND_FLOOR + '). In the rare case that a series’ milestone prizes come to more than its fund, they are all reduced by the same share.</p>'
+  var m = S.price / ENTRY, d = dealDay(S.mode), rate = d ? rateNow(d) : BASE_RATE;
+  var eg = [['Evens', 2], ['2/1', 3], ['7/2', 4.5], ['5/1', 6], ['10/1', 11], ['20/1', 21], ['50/1', 51]];
+  var h = '<div class="lab">Ticket price</div><div class="opts">' + priceChips() + '</div>'
+    + '<h2>What a winning pick pays</h2><div class="board">' + eg.map(function(r){
+      return '<div class="rowb"><span class="nm"><b>' + r[0] + ' winner</b></span><span class="sc2 num">' + gbp(valueOf(r[1], rate) * m) + '</span></div>'; }).join('') + '</div>'
+    + '<p class="note">Every pick on your ticket shows its own cash prize, set from its odds when the ticket is issued and never changed afterwards. Each of your five picks pays on its own, so you can win on one, some or all of them. '
+    + 'The most one pick can pay is ' + cash(PICK_CAP) + ' per entry (' + gbp(PICK_CAP * m) + ' on a £' + S.price + ' ticket).</p>'
+    + '<p class="note">Prizes for new tickets can go up or down from one ticket to the next. The figures above are what a ticket bought right now would get' + (rate < BASE_RATE ? ' — currently below the standard level' : '') + '.</p>'
     + '<h2>Instant prize on every entry</h2><div class="board">' + DECK.map(function(r){
       return '<div class="rowb"><span class="nm"><b>' + cash(r[0]) + '</b><span>' + r[1].toLocaleString('en-GB') + ' in every series of ' + SERIES_SIZE.toLocaleString('en-GB') + ' entries</span></span></div>'; }).join('') + '</div>'
     + '<p class="note">These are exact. Every series contains precisely this list of instant prizes, one per entry. A £' + S.price + ' ticket holds ' + m + ' entr' + (m === 1 ? 'y' : 'ies') + ', so ' + m + ' instant prize' + (m === 1 ? '' : 's') + '.</p>'
-    + '<h2>Scoring</h2><p class="note" style="margin-top:0">A winning pick scores its odds times ten. A 7/2 winner is 4.5 in decimal, so 45 points. A football pick at 3.10 scores 31. Losers score nothing. Non-runners and postponed matches score 10.</p>'
     + '<a class="btn2" href="rules.html">Full rules</a><a class="btn2" href="free-entry.html">Free entry route</a>';
   $('prizes').innerHTML = h;
 }
@@ -594,16 +605,15 @@ document.addEventListener('click', function(e){
   else if (d.tab) { S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
   else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
-  else if (d.view) { S.view = d.view; render(); }
-  else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = Math.round((S.bal + k.inst) * 100) / 100; save(); render(); } }
+  else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = r2(S.bal + k.inst); save(); render(); } }
   else if ('credit' in d) { S.credits += 1; save(); render(); }
-  else if ('topup' in d) { S.bal = Math.round((S.bal + 100) * 100) / 100; save(); render(); }
+  else if ('topup' in d) { S.bal = r2(S.bal + 100); save(); render(); }
   else if ('reset' in d) { S.tickets = []; save(); render(); }
 });
 document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
-window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, tier: tier, ladder: ladder };
-render(); load(); refresh();
+window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
+save(); render(); load(); refresh();
 setInterval(function(){ load(); refresh(); }, 120000);
 })();
 </script>

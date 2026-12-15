@@ -4,9 +4,11 @@ Written 15 December 2026 for the chat that moves FIVEFOLD to its own domain.
 
 ## What it is
 
-A prize draw built on sports results. A ticket is five picks drawn at random from the day's events. Winning picks score their decimal odds × 10. The ticket pays the highest points milestone it reaches, plus an instant prize fixed when the ticket is issued. The player chooses which sports the ticket draws from and how much to spend (£2–£50), never the picks.
+A prize draw built on sports results. A ticket is five picks drawn at random from the day's events. Every pick shows a cash prize, fixed when the ticket is issued; if that pick wins, the prize is paid. Each entry also carries an instant prize from a fixed list. The player chooses which sports the ticket draws from and how much to spend (£2–£50 per ticket, no limit on tickets), never the picks.
 
 Working name FIVEFOLD (was HIGH5). Chosen by Claude, not yet confirmed by Ryan.
+
+History in one line: leaderboard → points milestones → milestones with a capped fund → **cash prize per pick with a floating rate** (current, Ryan's idea, 15 Dec 2026).
 
 ## Where it lives now
 
@@ -34,7 +36,7 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
 
 ## What is real and what is demo
 
-Real: events, prices, results, scoring, milestone logic, the pages and their wording.
+Real: events, prices, results, prize and rate logic, the pages and their wording.
 
 Demo only:
 - **Money.** Play balance in the browser (`localStorage` keys `h5_bal`, `h5_packs`, `ff_mode`, `ff_price`). No payments, no withdrawals.
@@ -49,29 +51,26 @@ Demo only:
 
 One entry = £2. A ticket carries 1–25 entries (prices £2, £5, £10, £20, £50). No limit on tickets per player — Ryan wants players able to spend freely.
 
-**Series (the control mechanism, same idea as his instant-win games).** Entries are issued in series of 5,000 (`SERIES_SIZE`). When a series fills, the next opens straight away on the same events. For a full series (£10,000 of entries):
+**Pick prizes.** Prize per entry = decimal odds at issue × rate, capped at £50 (`PICK_CAP`). Standard rate 20p (`BASE_RATE`). A ticket pays each winning pick separately, as soon as the result is in. A void pick pays as odds 1.0.
 
-- Instant prizes are an exact list (`DECK`), one per entry, drawn without replacement: 5 × £100, 20 × £25, 100 × £5, 300 × £1, 1,075 × 50p, 3,500 × 20p = **£3,037.50**.
-- Milestone prizes are paid from a fund of 50% of the series' entry value (`FUND_PCT`), floor £500 (`FUND_FLOOR`) = **£5,000**. If milestones won exceed the fund, all are reduced pro rata.
-- So the most a full series can pay is £8,037.50, leaving at least **£1,962.50 (19.6%)**. On a typical series, simulated milestones come to about £4,150, leaving about £2,800 (28%).
-- The £500 floor is the only uncovered risk: a small, part-sold series can pay more than it took. At most one series per day is part-sold.
-- Free entries take slots in the series and count towards the fund at £2 each, but bring in no money.
+- Racing uses the feed's guide price at issue, locked. Not SP. Picks are random and cannot be cancelled, so a stale price cannot be exploited by choosing; it only adds noise.
+- At the standard rate the expected pick payout is about 85p per £2 entry (5 picks × 20p × about 0.85, the overround taking the rest), i.e. about 43%.
 
-These percentages are Claude's starting numbers, not Ryan's decision. Change `DECK`, `FUND_PCT`, `FUND_FLOOR` and `SERIES_SIZE` to set the margin.
+**The floating rate (Ryan's control).** `rateNow(day)` sets the rate for the next ticket only. Sold tickets never change.
 
-Milestones (points → prize per entry £1 / £2 / £5 / £10 / £25 / £100 / £250):
+- Each series sets aside 50% of its entry value for pick prizes (`FUND_PCT`).
+- Exposure = pick prizes already paid in the series + expected cost of picks still to run (prize × 0.85/odds, `WIN_CHANCE`).
+- While exposure is inside the fund built up so far, new tickets get the full 20p.
+- If exposure is ahead of the fund, the rate for new tickets is cut so that the unsold entries bring the series back to its fund. Floor 5p (`MIN_RATE`).
+- This steers; it is not a hard ceiling. A run of winners late in a series, or a part-sold series on a quiet day, can still cost more than the fund. The only hard limits are the £50 per-pick cap and the fixed instant list.
 
-- All sports (3 racing + 2 football): 60, 100, 150, 250, 400, 750, 1,000
-- Racing only: 70, 120, 180, 300, 500, 900, 1,200
-- Football only: 60, 90, 120, 160, 210, 300, 400
+**Series and instant prizes.** Entries are issued in series of 5,000 (`SERIES_SIZE`); when one fills the next opens at once. Each series has an exact instant-prize list (`DECK`), one per entry, drawn without replacement: 5 × £100, 20 × £25, 100 × £5, 300 × £1, 1,075 × 50p, 3,500 × 20p = £3,037.50 per full series (30.4% of £10,000).
 
-A ticket whose five picks are all one sport uses that sport's ladder; anything else uses the all-sports ladder.
+**Expected margin on a full series:** £10,000 in, £3,037.50 instant, about £4,250 picks → about £2,700 (27%). Not guaranteed. These are Claude's starting numbers, not Ryan's decision.
 
-Simulated on the 15 Dec 2026 evening events (1–2 million tickets per type, guide price standing in for SP, win chance taken as the price with the overround removed): milestones pay about 83p (all sports), 80p (racing), 83p (football) per £2 entry. One evening's sample; re-run across many days before fixing the ladders. Real racing returns are likely lower than simulated because outsiders win less often than their price implies.
+**Free entries are account credits.** A processed postal request adds one free entry (`ff_credits` in the demo). Credits are used automatically in place of £2 on the next ticket, stack up to 25 on one ticket, get the same rate as paid entries, and can be used on any sports and any open series. The demo has an "Add a free entry (demo)" button standing in for the admin screen. Free entries take series slots and count towards the fund at £2 but bring in no money.
 
-**Free entries are account credits.** A processed postal request adds one free entry (`ff_credits` in the demo) to the account. Credits are used automatically in place of £2 on the next ticket, stack up to 25 on one ticket, and can be used on any sports and any open series. The demo has an "Add a free entry (demo)" button standing in for the admin screen.
-
-In the demo, series and the fund only see the tickets on one device. On the server, a series must be a database row with its remaining deck, and ticket issue must take entries from it inside a transaction.
+In the demo, series, exposure and the rate only see the tickets on one device. On the server a series must be a database row (remaining deck, entries sold, paid, open exposure) and ticket issue must read the rate and take entries inside one transaction.
 
 ## How to add another sport (the third API)
 
@@ -80,11 +79,10 @@ Everything in the app is driven by the `SPORTS` registry near the top of the scr
 ```
 key: {
   name, icon, feed,                // feed = URL of that sport's events endpoint
-  events(json)  → [{ id, k, day, start, title, sub, sels:[{ id, label, price, est }] }],
+  events(json)  → [{ id, k, day, start, title, sub, sels:[{ id, label, price }] }],   // price = decimal odds, required
   pick(ev, sel) → the pick stored on the ticket (must include k, pick, title, start),
   want(pick, q) → add what the results endpoint needs for this pick,
-  est(pick)     → estimated points before the result,
-  score(pick, results) → null while open, else { res:'won'|'lost'|'void', pts, note }
+  score(pick, results) → null while open, else { res:'won'|'lost'|'void', note }
 }
 ```
 
@@ -94,9 +92,10 @@ Recommended shape when the third API arrives, so that sport number four, five an
 
 1. Add one server endpoint per provider that normalises to the common event shape above (`/api/ff-events?sport=tennis`), and one results endpoint that returns `{ eventId: { status, winner: selectionId, price } }`.
 2. Give every selection a fixed price at issue where the provider has one (as football does). Only use "price at the off" where the provider cannot give a reliable price in advance (as with racing SP).
-3. Add a ladder for the new sport in `LADDERS` after simulating it. Until then a single-sport ticket in the new sport falls back to the all-sports ladder, which will be wrong for that sport's odds profile — do not launch a sport without its own ladder.
-4. The mix (`deal()`) spreads picks round-robin across whatever sports have events that day. With three sports that becomes 2/2/1, which changes the all-sports maths; re-simulate.
+3. No per-sport tuning is needed any more: prizes come straight from each selection's odds.
+4. The mix (`deal()`) spreads picks round-robin across whatever sports have events that day. With three sports that becomes 2/2/1.
 5. Markets with more than one winner, handicaps or no draw need a `score()` that understands them. Keep to "one selection wins" markets.
+6. Every selection must carry decimal odds at issue; the prize is set from them.
 
 ## What a real-money launch needs
 
@@ -116,19 +115,21 @@ In build order:
 
 The rules page describes the launch product. The demo does not yet do these:
 
-- Dead heats (rules: half odds; code: full SP for any horse shown in first place).
-- "Event already started when the ticket was issued → 10 points" (code never issues on a started event by its clock, but has no server check).
+- Dead heats (rules: half the prize; code: full prize for any horse shown in first place).
+- "Event already started when the ticket was issued → void" (code never issues on a started event by its clock, but has no server check).
 - Spending limits and account closure.
 - A ticket that straddles two series is counted wholly in the first.
+- The free route is now a full-size button directly under the paid button (equal prominence).
 
 ## Open questions for Ryan / his solicitor
 
-1. **Is it a free draw or betting?** Picks are random and there is a free route, which is the basis for treating it as a prize draw. But prizes turn on sports results, and letting players narrow to one sport moves a step towards choosing. Needs a legal view before real money. If it has to run as betting, it would sit under the TigerPlay licence instead.
+1. **Is it a free draw or betting?** Picks are random and there is a free route, which is the basis for treating it as a prize draw. But each pick now shows a fixed cash return on a sports result, which reads like a betting slip, and letting players narrow to one sport moves a step towards choosing. This version specifically needs the solicitor's view. Needs a legal view before real money. If it has to run as betting, it would sit under the TigerPlay licence instead.
 2. **Free entry and ticket price.** £2 is one entry, a £50 ticket is 25 entries on the same picks, and a postal request is one free-entry credit that can be used and stacked exactly like paid entries. Designed so paid and free are treated alike. Needs checking.
-2a. **Pro-rata reduction of milestone prizes** when a series exceeds its fund: check this is acceptable and clearly enough disclosed.
-3. **Free entry economics.** A £2 entry is worth about £1.44 on average (61p instant + about 83p milestones), which is still more than a second-class stamp. Free postal entry is therefore profitable for the player and will be used heavily. Either lower the payout further, or accept and budget for it. Capping free entries may undermine the free-route protection.
+2a. **Floating prize rate.** Prizes are fixed at issue but the rate for new tickets moves. Check the disclosure (Play page, Prizes page, rules section 5) is enough, and that advertising any headline figure is safe when the rate can drop.
+3. **Free entry economics.** A £2 entry is worth about £1.46 on average (61p instant + about 85p pick prizes), which is still more than a second-class stamp. Free postal entry is therefore profitable for the player and will be used heavily. Either lower the payout further, or accept and budget for it. Capping free entries may undermine the free-route protection.
 4. **Northern Ireland.** The drafts restrict entry to Great Britain. Confirm.
-5. **Margin.** Series now cap the payout; decide the actual numbers.
+5. **Margin.** Decide the actual rate, cap, fund share and instant list.
+5a. **Voluntary Code of Good Practice for Prize Draw Operators (DCMS, Nov 2025).** Not law, but it asks for spending limits and bans credit cards on instant-win competitions. Ryan wants unlimited spend; decide whether to sign up.
 6. **Brand name and domain.**
 7. **Registered office.** The legal pages use the Penarth PO Box as the contact address and give the company number only; add the registered office once it has been changed from Wenlock Road.
 
