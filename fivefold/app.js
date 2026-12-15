@@ -129,6 +129,7 @@ if (PRICES.indexOf(S.price) < 0) S.price = 2;
 if (S.mode !== 'all' && !SPORTS[S.mode]) S.mode = 'all';
 var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); store.set('ff_credits', S.credits); store.set('ff_series', S.series); };
 var entries = function(t){ return (t.price || ENTRY) / ENTRY; };
+var total = function(t){ return r2((t.won || 0) + (t.shown ? t.inst || 0 : 0)); };              // everything this ticket has won so far, instant prize included
 var valueOf = function(odds, rate){ return Math.min(PICK_CAP, r2(odds * rate)); };      // £ per entry
 
 // Tickets from earlier versions (points and milestones) are moved onto cash values at the base rate.
@@ -299,7 +300,8 @@ function pickRow(p, t){
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
 function bonusAlive(t){ return !t.old && t.picks.length === 5 && t.picks.every(function(p){ return !p.res || p.res === 'won'; }); }
-function stars(t){ return '<span class="stars" aria-label="' + t.picks.filter(function(p){ return p.res === 'won'; }).length + ' of 5 stars">' + t.picks.map(function(p){ return '<i class="' + (p.res === 'won' ? 'on' : p.res ? 'off' : '') + '">★</i>'; }).join('') + '</span>'; }
+function potential(t){ var n = entries(t); return r2(t.picks.reduce(function(a, p){ return a + (p.res ? 0 : (p.val || 0) * n); }, 0) + (bonusAlive(t) && !t.done ? t.price : 0)); }
+function stars(t){ return '<span class="stars" aria-label="' + t.picks.filter(function(p){ return p.res === 'won'; }).length + ' of 5 stars">' + t.picks.map(function(p){ return '<i class="' + (p.res === 'won' ? 'on' : p.res === 'void' ? 'void' : p.res ? 'off' : '') + '">★</i>'; }).join('') + '</span>'; }
 function promo(t){
   if (t.old) return '';
   var n = t.picks.filter(function(p){ return p.res === 'won'; }).length, amt = cash(t.price);
@@ -310,25 +312,38 @@ function promo(t){
 function couldBox(t){
   if (t.old) return '<div class="could' + (t.won ? '' : ' flat') + '"><b>' + (t.won ? 'Won ' + gbp(t.won) : 'No win') + '</b><span>Settled under the earlier points rules.</span></div>';
   var n = entries(t), open = t.picks.filter(function(p){ return !p.res; });
-  var left = open.reduce(function(a, p){ return a + p.val * n; }, 0) + (bonusAlive(t) && !t.done ? t.price : 0), won = t.won || 0, big, line, flat = false;
-  if (t.done) { if (won) { big = 'Won ' + gbp(won); line = 'All five results are in. Paid to your balance.' + (t.bonus ? ' Includes your ' + gbp(t.bonus) + ' entry fee back.' : ''); } else { big = 'No win'; line = 'All five results are in. None of the picks won.'; flat = true; } }
+  var left = open.reduce(function(a, p){ return a + p.val * n; }, 0) + (bonusAlive(t) && !t.done ? t.price : 0), won = total(t), big, line, flat = false, ip = t.shown && t.inst ? ' Includes your ' + gbp(t.inst) + ' instant prize.' : '';
+  if (t.done) { if (won) { big = 'Won ' + gbp(won); line = 'All five results are in. Paid to your balance.' + (t.bonus ? ' Includes your ' + gbp(t.bonus) + ' entry fee back.' : ''); } else { big = 'No win'; line = 'All five results are in. Nothing won on this ticket.'; flat = true; } }
   else if (won) { big = gbp(won) + ' won so far'; line = open.length + ' pick' + (open.length === 1 ? '' : 's') + ' still to run, worth up to ' + gbp(left) + ' more' + (bonusAlive(t) ? ', including your entry fee back' : '') + '.'; }
   else { big = 'Could win ' + gbp(left); line = (open.length === 5 ? 'That is all five picks winning, including your ' + gbp(t.price) + ' entry fee back.' : 'That is your ' + open.length + ' remaining pick' + (open.length === 1 ? '' : 's') + ' winning.') + ' Each pick pays on its own as soon as its result is in.'; }
-  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>';
+  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + (won ? ip : '') + '</span></div>';
 }
 function ticketCard(t){
-  var left = t.picks.filter(function(p){ return !p.res; }).length, m = entries(t), won = t.won || 0;
+  var left = t.picks.filter(function(p){ return !p.res; }).length, m = entries(t), won = total(t), pot = t.old || t.done ? 0 : potential(t);
   var status = t.done ? (won ? 'Finished · won' : 'Finished · no win') : left + ' to run';
   var paid = t.cash != null && t.cash < t.price ? (t.cash ? gbp(t.cash) + ' paid + ' + t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') : 'Free entry') : '';
   return '<details class="pack' + (S.fresh === t.id ? ' new' : '') + '" data-t="' + esc(t.id) + '"' + (S.open[t.id] ? ' open' : '') + '><summary>'
-    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + status + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b>' + (t.old ? '' : stars(t)) + '</span>'
+    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + status + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b>' + (t.old ? '' : stars(t)) + (pot ? '<span class="worth">Could win <b>' + gbp(pot) + '</b>' + (won ? ' more' : '') + '</span>' : '') + '</span>'
     + '<span class="money cost"><small>Cost</small><b>' + cash(t.price) + '</b></span>'
     + '<span class="money won"><small>Won</small><b>' + gbp(won) + '</b></span><span class="chev">›</span></summary><div class="tbody">'
     + '<div class="costbar"><span>This ticket cost</span><b class="num">' + gbp(t.price) + '<em>' + (m > 1 ? m + ' entries at £' + ENTRY : '1 entry') + (paid ? ' · ' + paid : '') + '</em></b></div>'
     + couldBox(t) + promo(t) + (t.old ? '' : t.picks.map(function(p){ return pickRow(p, t); }).join(''))
-    + (t.inst == null ? '' : t.shown ? '<div class="inst done"><span>Instant prize' + (m > 1 ? 's (' + m + ' entries)' : '') + '</span><b>' + gbp(t.inst) + '</b></div>'
+    + (t.inst == null ? '' : t.shown ? '<div class="inst done' + (S.pop === t.id ? ' pop' : '') + '"><span>Instant prize' + (m > 1 ? 's (' + m + ' entries)' : '') + '</span><b>' + gbp(t.inst) + '</b></div>'
                : '<button class="inst" data-inst="' + esc(t.id) + '"><span>Reveal instant prize' + (m > 1 ? 's' : '') + '</span><span>★</span></button>')
     + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.series ? 'Series ' + t.series.split('#')[1] : '') + '</span></div></div></details>';
+}
+
+// Full-screen celebration when an instant prize is revealed: the amount pops in, confetti flies, then it clears itself.
+function celebrate(amount){
+  var old = document.querySelector('.popwin'); if (old) old.remove();
+  var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '';
+  for (var i = 0; i < 34; i++) bits += '<u style="--a:' + Math.round(360 / 34 * i + Math.random() * 10) + 'deg;--d:' + Math.round(110 + Math.random() * 150) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
+  var el = document.createElement('div'); el.className = 'popwin'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div class="pw">' + bits + '<div class="pwball"><small>Instant prize</small><b>' + gbp(amount) + '</b><em>added to your balance</em></div></div>';
+  document.body.appendChild(el);
+  el.onclick = function(){ el.remove(); };
+  setTimeout(function(){ el.classList.add('out'); }, 1900);
+  setTimeout(function(){ if (el.parentNode) el.remove(); }, 2300);
 }
 
 /* ---------- tabs ---------- */
@@ -426,7 +441,7 @@ document.addEventListener('click', function(e){
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
   else if (d.when) { S.when = d.when; S.whenSet = true; $('sub').className = 'sub'; render(); }
   else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
-  else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = r2(S.bal + k.inst); save(); render(); } }
+  else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = r2(S.bal + k.inst); S.pop = k.id; save(); render(); S.pop = null; celebrate(k.inst); } }
   else if ('credit' in d) { S.credits += 1; save(); render(); }
   else if ('topup' in d) { S.bal = r2(S.bal + 100); save(); render(); }
   else if ('reset' in d) { S.tickets = []; save(); render(); }

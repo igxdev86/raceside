@@ -215,10 +215,36 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   .money{min-width:52px}.money b{font-size:16px}.pick .ic,.ev .ic{width:34px;height:34px;font-size:16px}.stat b{font-size:22px}.could b{font-size:25px}}
 @media (prefers-reduced-motion:reduce){.cta::after,.pack.new,.balls i,.logo .orbit{animation:none}}
 
-.stars{display:flex;gap:2px;margin-top:5px;font-size:13px;line-height:1}
-.stars i{font-style:normal;color:rgba(255,255,255,.28)}
-.stars i.on{color:var(--gold);text-shadow:0 0 8px rgba(255,210,26,.8)}
-.stars i.off{color:rgba(255,255,255,.12)}
+.tsum>b{white-space:nowrap}
+@media (max-width:359px){.tsum>b{font-size:18px}.stars{font-size:16px}.worth{font-size:12.5px}}
+/* stars: hollow = still to run, gold = won, dark grey = lost, silver = void */
+.stars{display:flex;gap:3px;margin-top:6px;font-size:18px;line-height:1}
+.stars i{font-style:normal;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.6)}
+.stars i.on{color:#ffd21a;-webkit-text-stroke:0;text-shadow:0 0 10px rgba(255,210,26,.9),0 1px 0 #b86a00;animation:starin .5s cubic-bezier(.2,1.7,.4,1)}
+.stars i.off{color:#2b2f45;-webkit-text-stroke:1px rgba(0,0,0,.45)}
+.stars i.void{color:#c9d3ea;-webkit-text-stroke:0}
+@keyframes starin{from{transform:scale(.3) rotate(-40deg)}to{transform:none}}
+.worth{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:rgba(255,255,255,.82);white-space:nowrap}
+.worth b{display:inline!important;font:inherit!important;font-weight:900!important;color:#ffd21a;text-transform:none!important;font-style:normal!important;letter-spacing:0!important}
+/* instant prize celebration */
+.inst.pop{animation:instpop .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes instpop{0%{transform:scale(.7)}60%{transform:scale(1.07)}100%{transform:none}}
+.popwin{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(4,10,70,.55),rgba(2,5,40,.82));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pwin .18s ease-out;transition:opacity .35s}
+.popwin.out{opacity:0}
+@keyframes pwin{from{opacity:0}}
+.pw{position:relative;width:230px;height:230px;display:grid;place-items:center}
+.pwball{position:relative;z-index:2;width:230px;height:230px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3b2400;
+  background:radial-gradient(circle at 34% 26%,#fffbd6,#ffd21a 48%,#f08a00);box-shadow:0 0 0 8px rgba(255,255,255,.16),0 0 70px rgba(255,210,26,.85),inset 0 -14px 26px rgba(150,70,0,.35),inset 0 6px 10px rgba(255,255,255,.7);
+  animation:pwpop .75s cubic-bezier(.18,1.8,.4,1)}
+.pwball::after{content:"";position:absolute;left:17%;top:8%;width:44%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));transform:rotate(-18deg)}
+.pwball small{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.pwball b{font-size:56px;font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pwball em{font-style:normal;font-size:13px;font-weight:700;opacity:.8}
+@keyframes pwpop{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.14) rotate(4deg)}80%{transform:scale(.96)}100%{transform:none}}
+.pw u{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:3px;background:var(--c);opacity:0;animation:pwfly var(--t) cubic-bezier(.1,.7,.3,1) .12s forwards}
+.pw u:nth-child(3n){border-radius:50%}.pw u:nth-child(4n){width:7px;height:16px}
+@keyframes pwfly{0%{opacity:1;transform:rotate(var(--a)) translateY(-90px) scale(.4)}80%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-115px - var(--d))) rotate(200deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pwball,.pw u,.inst.pop,.stars i.on{animation:none}.pw u{display:none}}
 </style>
 </head>
 <body>
@@ -292,6 +318,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 </div>
 
 <script>window.FF_ICONS={"racing": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" fill-rule=\"evenodd\" aria-hidden=\"true\"><path d=\"M10.1 1.6l2.3 2.5c4.9.5 8 4.3 8 9.6v8.7H8.6c.1-3.6 1.3-6 3.4-8.1-1.1.2-2.3 0-3.2-.5l-2.2 2.1c-.8.7-2 .7-2.7-.1l-.9-1c-.5-.6-.6-1.4-.2-2.1l4.5-7.4c.4-.7.9-1.2 1.5-1.7zM11 8.3a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z\"/><path d=\"M14.6 5.2c3 1.4 4.6 4.4 4.6 8.4v8.8\" fill=\"none\" stroke=\"#ffd21a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-dasharray=\"2.2 1.8\"/></svg>", "football": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z\" fill=\"currentColor\"/><path d=\"M12 7.6V2.9M16.2 10.6l4.5-1.5M14.6 15.5l2.8 3.8M9.4 15.5l-2.8 3.8M7.8 10.6L3.3 9.1\"/></svg>", "basketball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M2.7 12h18.6M12 2.7v18.6M5.4 5.4c3.2 3.4 3.2 9.8 0 13.2M18.6 5.4c-3.2 3.4-3.2 9.8 0 13.2\"/></svg>", "americanfootball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><path d=\"M2.4 12c3.2-6.6 16-6.6 19.2 0-3.2 6.6-16 6.6-19.2 0z\"/><path d=\"M8.2 12h7.6M10 10.2v3.6M12 10.2v3.6M14 10.2v3.6\" stroke-width=\"1.6\"/></g></svg>", "icehockey": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.2 3.2l6.9 12.4c.5.9 1.4 1.4 2.4 1.4h5.9v3.4h-6.2c-2.1 0-4-1.1-5-3L2.6 4.7z\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"6.2\" cy=\"19.3\" rx=\"3.4\" ry=\"1.7\" fill=\"currentColor\" stroke=\"none\"/></svg>", "baseball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M6.4 4.7c2.7 2.4 2.7 12.2 0 14.6M17.6 4.7c-2.7 2.4-2.7 12.2 0 14.6\" stroke-dasharray=\"1.3 1.9\"/></svg>", "rugby": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><ellipse cx=\"12\" cy=\"12\" rx=\"9.6\" ry=\"5.9\"/><path d=\"M6.6 7.3v9.4M17.4 7.3v9.4M9.4 12h5.2\"/></g></svg>", "tennis": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M3.3 8.6c5 .9 7.4 4.4 7.2 12.5M20.7 15.4c-5-.9-7.4-4.4-7.2-12.5\"/></svg>", "handball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 6.6l4.7 2.7v5.4L12 17.4l-4.7-2.7V9.3zM12 6.6V2.8M16.7 9.3l3.5-1.9M16.7 14.7l3.5 1.9M12 17.4v3.8M7.3 14.7l-3.5 1.9M7.3 9.3L3.8 7.4\"/></svg>", "other": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z\" fill=\"currentColor\"/></svg>"};</script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

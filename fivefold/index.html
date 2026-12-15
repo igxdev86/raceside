@@ -226,10 +226,36 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 @media (max-width:359px){.money{min-width:50px}.money b{font-size:19px}.promo b{font-size:18px}.freebtn{font-size:19px}.tpts{font-size:20px;min-width:56px}}
 .mi{font-style:normal}
 
-.stars{display:flex;gap:2px;margin-top:5px;font-size:13px;line-height:1}
-.stars i{font-style:normal;color:rgba(255,255,255,.28)}
-.stars i.on{color:#ffd21a;text-shadow:0 0 8px rgba(255,210,26,.8)}
-.stars i.off{color:rgba(255,255,255,.12)}
+.tsum>b{white-space:nowrap}
+@media (max-width:359px){.tsum>b{font-size:18px}.stars{font-size:16px}.worth{font-size:12.5px}}
+/* stars: hollow = still to run, gold = won, dark grey = lost, silver = void */
+.stars{display:flex;gap:3px;margin-top:6px;font-size:18px;line-height:1}
+.stars i{font-style:normal;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.6)}
+.stars i.on{color:#ffd21a;-webkit-text-stroke:0;text-shadow:0 0 10px rgba(255,210,26,.9),0 1px 0 #b86a00;animation:starin .5s cubic-bezier(.2,1.7,.4,1)}
+.stars i.off{color:#2b2f45;-webkit-text-stroke:1px rgba(0,0,0,.45)}
+.stars i.void{color:#c9d3ea;-webkit-text-stroke:0}
+@keyframes starin{from{transform:scale(.3) rotate(-40deg)}to{transform:none}}
+.worth{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:rgba(255,255,255,.82);white-space:nowrap}
+.worth b{display:inline!important;font:inherit!important;font-weight:900!important;color:#ffd21a;text-transform:none!important;font-style:normal!important;letter-spacing:0!important}
+/* instant prize celebration */
+.inst.pop{animation:instpop .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes instpop{0%{transform:scale(.7)}60%{transform:scale(1.07)}100%{transform:none}}
+.popwin{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(4,10,70,.55),rgba(2,5,40,.82));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pwin .18s ease-out;transition:opacity .35s}
+.popwin.out{opacity:0}
+@keyframes pwin{from{opacity:0}}
+.pw{position:relative;width:230px;height:230px;display:grid;place-items:center}
+.pwball{position:relative;z-index:2;width:230px;height:230px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3b2400;
+  background:radial-gradient(circle at 34% 26%,#fffbd6,#ffd21a 48%,#f08a00);box-shadow:0 0 0 8px rgba(255,255,255,.16),0 0 70px rgba(255,210,26,.85),inset 0 -14px 26px rgba(150,70,0,.35),inset 0 6px 10px rgba(255,255,255,.7);
+  animation:pwpop .75s cubic-bezier(.18,1.8,.4,1)}
+.pwball::after{content:"";position:absolute;left:17%;top:8%;width:44%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));transform:rotate(-18deg)}
+.pwball small{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.pwball b{font-size:56px;font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pwball em{font-style:normal;font-size:13px;font-weight:700;opacity:.8}
+@keyframes pwpop{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.14) rotate(4deg)}80%{transform:scale(.96)}100%{transform:none}}
+.pw u{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:3px;background:var(--c);opacity:0;animation:pwfly var(--t) cubic-bezier(.1,.7,.3,1) .12s forwards}
+.pw u:nth-child(3n){border-radius:50%}.pw u:nth-child(4n){width:7px;height:16px}
+@keyframes pwfly{0%{opacity:1;transform:rotate(var(--a)) translateY(-90px) scale(.4)}80%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-115px - var(--d))) rotate(200deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pwball,.pw u,.inst.pop,.stars i.on{animation:none}.pw u{display:none}}
 </style>
 </head>
 <body>
@@ -285,6 +311,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   </footer>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
