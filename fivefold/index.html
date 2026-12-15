@@ -203,7 +203,26 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 .or{text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:800;margin-top:12px}
 .eg{border-radius:14px;background:rgba(4,8,28,.55);border:1px solid var(--line);padding:11px 13px;font-size:13.5px;color:#e6ecff;line-height:1.5;margin:0 0 16px}
 .eg b{color:var(--gold)}
-@media (max-width:359px){.freebtn{font-size:19px}.tpts{font-size:20px;min-width:56px}}
+.promo{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;border-radius:16px;padding:13px 14px;margin:10px 0 4px;color:#fff;
+  background:linear-gradient(180deg,#ff7ab0,var(--pink) 48%,#c4005a);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(90,0,40,.35),0 10px 24px rgba(255,46,126,.4)}
+.promo::before{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0));pointer-events:none}
+.promo i{position:relative;flex:none;font-style:normal;font-size:26px;line-height:1}
+.promo div{position:relative;min-width:0}
+.promo b{display:block;font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase;font-size:21px;line-height:1.05;letter-spacing:.01em}
+.promo span{display:block;font-size:12.5px;font-weight:600;margin-top:3px;line-height:1.35}
+.promo.dead{background:rgba(4,8,28,.55);border:1px solid var(--line);box-shadow:none;color:var(--mute)}
+.promo.dead::before{display:none}
+.promo.dead b{color:#c6d1ff}
+.promo.hit{background:linear-gradient(180deg,#eaffb0,var(--lime) 48%,var(--lime2));color:#122000;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 10px 24px rgba(120,255,0,.35)}
+.money{flex:none;text-align:right;min-width:58px}
+.money small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#c6d1ff}
+.money b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:22px;line-height:1.05;font-variant-numeric:tabular-nums}
+.money.cost b{color:#fff} .money.won b{color:var(--gold)}
+.costbar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-radius:14px;padding:11px 14px;margin-bottom:10px;background:rgba(4,8,28,.6);border:1px solid var(--line)}
+.costbar span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#c6d1ff}
+.costbar b{font-family:var(--head);font-style:italic;font-weight:900;font-size:26px;line-height:1}
+.costbar em{font-style:normal;font-size:12.5px;color:var(--mute);font-weight:600;margin-left:8px}
+@media (max-width:359px){.money{min-width:50px}.money b{font-size:19px}.promo b{font-size:18px}.freebtn{font-size:19px}.tpts{font-size:20px;min-width:56px}}
 </style>
 </head>
 <body>
@@ -234,6 +253,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
       <div class="lab">Ticket price</div>
       <div class="opts" id="prices"></div>
       <p class="eg" id="sumline"></p>
+      <div class="promo" style="margin:0 0 14px"><i>★</i><div><b id="promoHead">All five win · entry fee back</b><span>Land all five picks and we refund what the ticket cost, on top of your prizes.</span></div></div>
       <button class="cta" id="buy">Get your ticket</button>
       <div class="or">or</div>
       <a class="freebtn" href="free-entry.html">Enter free by post<small>No purchase necessary. Same picks, same prizes.</small></a>
@@ -496,7 +516,12 @@ function apply(res){
       p.paid = o.res === 'won' ? r2(p.val * n) : o.res === 'void' ? r2(valueOf(1, t.rate) * n) : 0;    // a void pick pays as a winner at odds of 1.0
       t.won = r2((t.won || 0) + p.paid); S.bal = r2(S.bal + p.paid); changed = true;
     });
-    if (t.picks.every(function(p){ return p.res; })) { t.done = true; changed = true; }
+    if (t.picks.every(function(p){ return p.res; })) {
+      t.done = true; changed = true;
+      if (t.picks.length === 5 && t.picks.every(function(p){ return p.res === 'won'; })) {       // all five win: entry fee back
+        t.bonus = t.price; t.won = r2((t.won || 0) + t.bonus); S.bal = r2(S.bal + t.bonus);
+      }
+    }
   });
   if (changed) { save(); render(); }
 }
@@ -547,25 +572,36 @@ function pickRow(p, t){
     + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
+function bonusAlive(t){ return !t.old && t.picks.length === 5 && t.picks.every(function(p){ return !p.res || p.res === 'won'; }); }
+function promo(t){
+  if (t.old) return '';
+  var n = t.picks.filter(function(p){ return p.res === 'won'; }).length, amt = cash(t.price);
+  if (t.bonus) return '<div class="promo hit"><i>★</i><div><b>All five won · ' + amt + ' back</b><span>Your entry fee has been paid back to your balance as a bonus.</span></div></div>';
+  if (!bonusAlive(t)) return '<div class="promo dead"><i>★</i><div><b>All-five bonus is off</b><span>It needed all five picks to win. Your other picks still pay.</span></div></div>';
+  return '<div class="promo"><i>★</i><div><b>All five win · get your ' + amt + ' back</b><span>' + (n ? n + ' of 5 won so far. Still on.' : 'Bonus on this ticket: land all five picks and we refund your entry fee on top of your prizes.') + '</span></div></div>';
+}
 function couldBox(t){
   if (t.old) return '<div class="could' + (t.won ? '' : ' flat') + '"><b>' + (t.won ? 'Won ' + gbp(t.won) : 'No win') + '</b><span>Settled under the earlier points rules.</span></div>';
   var n = entries(t), open = t.picks.filter(function(p){ return !p.res; });
-  var left = open.reduce(function(a, p){ return a + p.val * n; }, 0), won = t.won || 0, big, line, flat = false;
-  if (t.done) { if (won) { big = 'Won ' + gbp(won); line = 'All five results are in. Paid to your balance.'; } else { big = 'No win'; line = 'All five results are in. None of the picks won.'; flat = true; } }
-  else if (won) { big = gbp(won) + ' won so far'; line = open.length + ' pick' + (open.length === 1 ? '' : 's') + ' still to run, worth up to ' + gbp(left) + ' more.'; }
-  else { big = 'Could win ' + gbp(left); line = (open.length === 5 ? 'That is all five picks winning.' : 'That is your ' + open.length + ' remaining pick' + (open.length === 1 ? '' : 's') + ' winning.') + ' Each pick pays on its own as soon as its result is in.'; }
+  var left = open.reduce(function(a, p){ return a + p.val * n; }, 0) + (bonusAlive(t) && !t.done ? t.price : 0), won = t.won || 0, big, line, flat = false;
+  if (t.done) { if (won) { big = 'Won ' + gbp(won); line = 'All five results are in. Paid to your balance.' + (t.bonus ? ' Includes your ' + gbp(t.bonus) + ' entry fee back.' : ''); } else { big = 'No win'; line = 'All five results are in. None of the picks won.'; flat = true; } }
+  else if (won) { big = gbp(won) + ' won so far'; line = open.length + ' pick' + (open.length === 1 ? '' : 's') + ' still to run, worth up to ' + gbp(left) + ' more' + (bonusAlive(t) ? ', including your entry fee back' : '') + '.'; }
+  else { big = 'Could win ' + gbp(left); line = (open.length === 5 ? 'That is all five picks winning, including your ' + gbp(t.price) + ' entry fee back.' : 'That is your ' + open.length + ' remaining pick' + (open.length === 1 ? '' : 's') + ' winning.') + ' Each pick pays on its own as soon as its result is in.'; }
   return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>';
 }
 function ticketCard(t){
   var left = t.picks.filter(function(p){ return !p.res; }).length, m = entries(t), won = t.won || 0;
-  var tag = t.done ? (won ? '<span class="tag won">Won</span>' : '<span class="tag">No win</span>') : '<span class="tag live">' + left + ' to run</span>';
+  var status = t.done ? (won ? 'Finished · won' : 'Finished · no win') : left + ' to run';
+  var paid = t.cash != null && t.cash < t.price ? (t.cash ? gbp(t.cash) + ' paid + ' + t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') : 'Free entry') : '';
   return '<details class="pack' + (S.fresh === t.id ? ' new' : '') + '" data-t="' + esc(t.id) + '"' + (S.open[t.id] ? ' open' : '') + '><summary>'
-    + '<span class="tsum"><small>' + esc(dayName(t.day)) + (t.series ? ' · series ' + t.series.split('#')[1] : '') + ' · ' + cash(t.price) + (m > 1 ? ' · ' + m + ' entries' : '') + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
-    + tag + '<span class="tpts num">' + gbp(won) + '</span><span class="chev">›</span></summary><div class="tbody">'
-    + couldBox(t) + (t.old ? '' : t.picks.map(function(p){ return pickRow(p, t); }).join(''))
+    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + status + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
+    + '<span class="money cost"><small>Cost</small><b>' + cash(t.price) + '</b></span>'
+    + '<span class="money won"><small>Won</small><b>' + gbp(won) + '</b></span><span class="chev">›</span></summary><div class="tbody">'
+    + '<div class="costbar"><span>This ticket cost</span><b class="num">' + gbp(t.price) + '<em>' + (m > 1 ? m + ' entries at £' + ENTRY : '1 entry') + (paid ? ' · ' + paid : '') + '</em></b></div>'
+    + couldBox(t) + promo(t) + (t.old ? '' : t.picks.map(function(p){ return pickRow(p, t); }).join(''))
     + (t.inst == null ? '' : t.shown ? '<div class="inst done"><span>Instant prize' + (m > 1 ? 's (' + m + ' entries)' : '') + '</span><b>' + gbp(t.inst) + '</b></div>'
                : '<button class="inst" data-inst="' + esc(t.id) + '"><span>Reveal instant prize' + (m > 1 ? 's' : '') + '</span><span>★</span></button>')
-    + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.free ? t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') + ' used' : '') + '</span></div></div></details>';
+    + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.series ? 'Series ' + t.series.split('#')[1] : '') + '</span></div></div></details>';
 }
 
 /* ---------- tabs ---------- */
@@ -588,6 +624,7 @@ function renderPlay(){
     + 'Each pick pays on its own, and your ticket gets ' + (m > 1 ? m + ' instant prizes of up to £100 each.' : 'an instant prize of up to £100.')
     + (ser ? '<br><b>Series ' + ser.n + '</b> · ' + (SERIES_SIZE - ser.sold).toLocaleString('en-GB') + ' of ' + SERIES_SIZE.toLocaleString('en-GB') + ' entries left.' : '')
     + (free ? '<br>Using <b>' + free + ' free entr' + (free === 1 ? 'y' : 'ies') + '</b> from your account.' : '');
+  $('promoHead').textContent = 'All five win · get your £' + S.price + ' back';
   $('buy').textContent = 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
   $('buy').disabled = !d || S.bal < cost;
   if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
@@ -629,6 +666,7 @@ function renderPrizes(){
     + '<p class="note">Every pick on your ticket shows its own cash prize, set from its odds when the ticket is issued and never changed afterwards. Each of your five picks pays on its own, so you can win on one, some or all of them. '
     + 'The most one pick can pay is ' + cash(PICK_CAP) + ' per entry (' + gbp(PICK_CAP * m) + ' on a £' + S.price + ' ticket).</p>'
     + '<p class="note">Prizes for new tickets can go up or down from one ticket to the next. The figures above are what a ticket bought right now would get' + (rate < BASE_RATE ? ' — currently below the standard level' : '') + '.</p>'
+    + '<h2>All-five bonus</h2><div class="promo" style="margin-top:0"><i>★</i><div><b>All five win · get your £' + S.price + ' back</b><span>If all five picks on a ticket win, we pay the ticket’s entry fee back to your balance as a bonus, on top of your pick prizes. A void pick does not count as a win.</span></div></div>'
     + '<h2>Instant prize on every entry</h2><div class="board">' + DECK.map(function(r){
       return '<div class="rowb"><span class="nm"><b>' + cash(r[0]) + '</b><span>' + r[1].toLocaleString('en-GB') + ' in every series of ' + SERIES_SIZE.toLocaleString('en-GB') + ' entries</span></span></div>'; }).join('') + '</div>'
     + '<p class="note">These are exact. Every series contains precisely this list of instant prizes, one per entry. A £' + S.price + ' ticket holds ' + m + ' entr' + (m === 1 ? 'y' : 'ies') + ', so ' + m + ' instant prize' + (m === 1 ? '' : 's') + '.</p>'

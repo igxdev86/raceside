@@ -67,6 +67,8 @@ One entry = £2. A ticket carries 1–25 entries (prices £2, £5, £10, £20, �
 - Racing uses the feed's guide price at issue, locked. Not SP. Picks are random and cannot be cancelled, so a stale price cannot be exploited by choosing; it only adds noise.
 - At the standard rate the expected pick payout is about 85p per £2 entry (5 picks × 20p × about 0.85, the overround taking the rest), i.e. about 43%.
 
+**All-five bonus (Ryan's idea, 15 Dec).** If all five picks win, the ticket's entry fee is paid back as a bonus (`t.bonus = t.price`; void picks do not count). Shown as a pink promo strip on every ticket and above the buy button. Simulated cost per £2 entry: all-sports 0.14p (1 in about 1,460 tickets), racing-only about nil, football-only 0.8p (1 in 240), other-sports-only about 6p (1 in 32, using assumed US prices). Not yet included in `exposure()`.
+
 **The floating rate (Ryan's control).** `rateNow(day)` sets the rate for the next ticket only. Sold tickets never change.
 
 - Each series sets aside 50% of its entry value for pick prizes (`FUND_PCT`).
