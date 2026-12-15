@@ -85,14 +85,23 @@ h2{font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppe
 .pk-h b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:24px;line-height:1.05;text-transform:uppercase}
 .pts{flex:none;text-align:right}
 .pts b{font-size:38px;line-height:.9;background:linear-gradient(180deg,#fff7c2,var(--gold) 50%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.could{position:relative;overflow:hidden;border-radius:16px;padding:14px 14px 13px;margin-bottom:4px;
+  background:linear-gradient(180deg,#fff3b0,var(--gold) 45%,var(--orange));color:#3a1400;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -4px 0 rgba(140,60,0,.3),0 10px 24px rgba(255,138,0,.35)}
+.could::before{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+.could b{position:relative;display:block;font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;letter-spacing:.01em}
+.could span{position:relative;display:block;font-size:13px;line-height:1.4;margin-top:7px;font-weight:600}
+.could.flat{background:rgba(4,8,28,.55);color:#c6d1ff;border:1px solid var(--line);box-shadow:none}
+.could.flat::before{display:none}
+.could.flat b{font-size:24px;color:#fff}
 .pick{position:relative;display:flex;align-items:center;gap:11px;padding:11px 11px;border-radius:14px;margin-top:8px;background:rgba(4,8,28,.55);border:1px solid var(--line)}
 .pick .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .pick.f .ic{background:linear-gradient(180deg,#5cf0a0,#0fae5a)} .pick.r .ic{background:linear-gradient(180deg,#ffc24d,#ff6a00)}
 .pick .tx{min-width:0;flex:1}
 .pick .tx b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .pick .tx span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick .sc{flex:none;text-align:right;font-family:var(--head);font-style:italic;font-weight:900;font-size:21px;line-height:1;min-width:52px}
-.pick .sc small{display:block;font-family:system-ui,sans-serif;font-style:normal;font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.pick .sc{flex:none;text-align:right;font-family:var(--head);font-style:italic;font-weight:900;font-size:22px;line-height:1;min-width:66px}
+.pick .sc small{white-space:nowrap;display:block;font-family:system-ui,sans-serif;font-style:normal;font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:4px}
 .pick.won{border-color:rgba(185,255,26,.7);background:linear-gradient(90deg,rgba(185,255,26,.2),rgba(4,8,28,.55) 70%)}
 .pick.won .sc{color:var(--lime)}
 .pick.lost{opacity:.55} .pick.lost .sc{color:#ff9db8}
@@ -148,7 +157,7 @@ footer b{color:var(--ink)}
 
     <div class="steps">
       <div class="step"><b>£2</b><span>Buy a pack. Every pack hides an instant cash win.</span></div>
-      <div class="step"><b>×10</b><span>Each winner scores its odds times ten.</span></div>
+      <div class="step"><b>45</b><span>Points for a 7/2 winner. Bigger odds, bigger score.</span></div>
       <div class="step"><b>£100</b><span>Daily board pays the top ten packs.</span></div>
     </div>
   </section>
@@ -215,7 +224,7 @@ function deal(day){
   var picks = [];
   take(p.races, nr).forEach(function(r){
     var x = rnd(r.runners);
-    picks.push({ k: 'r', hid: x.hid, pick: (x.num ? x.num + '. ' : '') + x.h, title: r.t + ' ' + r.course, date: r.date, course: r.course, t: r.t, start: r.off });
+    picks.push({ k: 'r', hid: x.hid, g: x.g || null, pick: (x.num ? x.num + '. ' : '') + x.h, title: r.t + ' ' + r.course, date: r.date, course: r.course, t: r.t, start: r.off });
   });
   take(p.games, nf).forEach(function(m){
     var sel = rnd(['H', 'D', 'A']);
@@ -317,10 +326,43 @@ function load(){
   Promise.all([a, b]).then(function(){ S.err = !S.football && !S.racing; var d = dealDay(); if (d) seedBots(d); render(); });
 }
 
+/* ---------- estimates ---------- */
+function guide(p){
+  if (p.g) return p.g;
+  var r = (S.racing || []).filter(function(x){ return x.date === p.date && x.course === p.course && x.t === p.t; })[0];
+  var h = r && r.runners.filter(function(x){ return x.hid === p.hid; })[0];
+  return h && h.g ? h.g : null;
+}
+function est(p){ if (p.k === 'f') return Math.round(p.price * 10); var g = guide(p); return g ? Math.round(g * 10) : null; }
+function outlook(pk){
+  var list = ranked(pk.day), pos = list.indexOf(pk) + 1;
+  var open = pk.picks.filter(function(p){ return !p.res; });
+  var max = pk.pts + open.reduce(function(a, p){ return a + (est(p) || 0); }, 0);
+  var best = 1 + list.filter(function(o){ return o !== pk && o.pts > max; }).length;
+  return { pos: pos, n: list.length, open: open.length, max: max, best: best, bestPrize: PRIZES[best - 1] || 0,
+    nowPrize: pk.pts > 0 ? (PRIZES[pos - 1] || 0) : 0, cut: list[PRIZES.length - 1] ? list[PRIZES.length - 1].pts : 0 };
+}
+function couldBox(pk){
+  var o = outlook(pk), big, line;
+  if (pk.done) {
+    if (pk.prize) { big = 'Won £' + pk.prize; line = 'Finished ' + ord(o.pos) + ' on the board with ' + pk.pts + ' points.'; }
+    else if (S.paid[pk.day]) { big = 'No board prize'; line = 'Finished ' + ord(o.pos) + ' with ' + pk.pts + ' points. Top ten needed ' + o.cut + '.'; }
+    else { big = o.nowPrize ? 'On for £' + o.nowPrize : 'Waiting'; line = 'All five results in — ' + ord(o.pos) + ' with ' + pk.pts + ' points. Board pays when every pack is finished.'; }
+    return '<div class="could' + (pk.prize || o.nowPrize ? '' : ' flat') + '"><b>' + big + '</b><span>' + line + '</span></div>';
+  }
+  if (o.bestPrize) {
+    big = 'Could win £' + o.bestPrize;
+    line = 'If your ' + (o.open === 5 ? 'five' : o.open + ' remaining') + ' pick' + (o.open === 1 ? '' : 's') + ' all win you’d have about ' + o.max + ' points — ' + ord(o.best) + ' on today’s board as it stands.'
+      + (o.nowPrize ? ' Right now you’re ' + ord(o.pos) + ', worth £' + o.nowPrize + '.' : '');
+    return '<div class="could"><b>' + big + '</b><span>' + line + '</span></div>';
+  }
+  return '<div class="could flat"><b>Out of reach</b><span>This pack can reach about ' + o.max + ' points. Top ten currently needs ' + o.cut + '.</span></div>';
+}
+
 /* ---------- render ---------- */
 function pickRow(p){
-  var sc = p.res === 'won' ? '+' + p.pts : p.res === 'lost' ? '0' : p.res === 'void' ? '+10' : (p.k === 'f' ? Math.round(p.price * 10) : 'SP');
-  var lab = p.res === 'won' ? 'points' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : (p.k === 'f' ? 'if it wins' : '× 10');
+  var sc = p.res === 'won' ? '+' + p.pts : p.res === 'lost' ? '0' : p.res === 'void' ? '+10' : (est(p) == null ? 'SP' : (p.k === 'r' ? '≈' : '') + est(p));
+  var lab = p.res === 'won' ? 'points' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : (est(p) == null ? 'odds × 10' : 'pts if it wins');
   var when = p.note || ((dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow ') + (p.k === 'f' ? fmtT.format(new Date(p.start)) + ' · ' : '') + p.title);
   if (p.note) when = p.note + ' · ' + p.title;
   return '<div class="pick ' + p.k + ' ' + (p.res || '') + '"><span class="ic gloss">' + (p.k === 'f' ? '⚽' : '🏇') + '</span>'
@@ -334,6 +376,7 @@ function renderPacks(){
     var list = ranked(pk.day), pos = list.indexOf(pk) + 1, left = pk.picks.filter(function(p){ return !p.res; }).length;
     return '<div class="pack' + (S.fresh === pk.id ? ' new' : '') + '"><div class="pk-h"><div><small>' + esc(dayName(pk.day)) + ' · position ' + pos + ' of ' + list.length + '</small><b>' + esc(pk.name) + '</b></div>'
       + '<div class="pts"><small>Points</small><b class="num pk-h-b">' + pk.pts + '</b></div></div>'
+      + couldBox(pk)
       + pk.picks.map(pickRow).join('')
       + (pk.shown ? '<div class="inst done"><span>Instant win</span><b>' + gbp(pk.inst) + '</b></div>'
                   : '<button class="inst" data-inst="' + esc(pk.id) + '"><span>Tap to reveal instant win</span><span>★</span></button>')
