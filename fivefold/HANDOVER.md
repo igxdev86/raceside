@@ -38,7 +38,8 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
   - Only sports The Odds API publishes results for are used (NFL, NBA, NHL, MLB, Euroleague, college, NRL, AFL and some tennis). Cricket, boxing, MMA, darts and rugby union have no results feed there, so they cannot be settled and are left out.
   - Two-way markets only; settled on the final score including overtime.
   - Price used is the lower-middle price across UK bookmakers.
-  - **Quota:** 1 credit per sport per odds refresh, 2 per sport per results call. Defaults: 4 sports per refresh, cached 6 hours (`ODDS_SPORTS_MAX`, `ODDS_CACHE_SECS`); results cached 30 minutes. Check the plan's monthly allowance with `?status=1` and tune. The CDN cache is per region, so real usage can be a multiple of the arithmetic.
+  - **Football too:** every in-season `soccer_*` league with results is pulled in (three-way: home, draw, away) and shown under Football. The app drops a match that both football feeds carry (same kick-off hour and a matching team name). Unverified: whether The Odds API's football scores are 90-minute or include extra time in cup ties — check before real money.
+  - **Quota:** the key had about 5 million credits on 15 Dec 2026, so limits were opened up: every usable in-season sport, refreshed every 5 minutes (`ODDS_SPORTS_MAX` default 80, `ODDS_CACHE_SECS` default 300); results cached 5 minutes. Roughly 1 credit per sport per refresh and 2 per sport per results call. Check with `?status=1`.
 
 **Football feed limits (not yet fixed):** `soccerboom/api/pool` drops matches 30 minutes before kick-off, covers eleven countries only and stops at 60 matches. On 15 Dec this hid 14 evening matches from 7:15pm. Fix by giving FIVEFOLD its own football endpoint when it moves to its own project.
 

@@ -334,7 +334,7 @@ var SPORTS = {
     name: 'Football', icon: '⚽', feed: '/api/book-football',
     events: function(j){
       return (j.matches || []).map(function(m){
-        return { id: m.id, k: 'f', day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
+        return { id: m.id, k: 'f', home: m.home, away: m.away, day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
           sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A }].filter(function(s){ return s.price > 1; }) };
       }).filter(function(e){ return e.sels.length === 3; });
     },
@@ -353,7 +353,7 @@ var SPORTS = {
     name: 'Other sports', icon: '🏀', feed: '/api/book-sports',
     events: function(j){
       return (j.events || []).map(function(e){
-        return { id: e.id, k: 'o', day: dayKey(new Date(e.start).getTime()), start: e.start, title: e.home + ' v ' + e.away, icon: e.icon,
+        return { id: e.id, k: 'o', cat: e.cat === 'f' ? 'f' : 'o', home: e.home, away: e.away, day: dayKey(new Date(e.start).getTime()), start: e.start, title: e.home + ' v ' + e.away, icon: e.icon,
           sub: fmtT.format(new Date(e.start)) + ' · ' + e.league, ref: { sk: e.sk, icon: e.icon },
           sels: e.sels.filter(function(x){ return x.price > 1; }) };
       }).filter(function(e){ return e.sels.length > 1; });
@@ -437,7 +437,7 @@ var TODAY = function(){ return dayKey(Date.now()); };
 // Everything a ticket could be drawn from: events today and tomorrow that have not started.
 function avail(mode){
   var t = TODAY(), tm = dayKey(Date.now() + 864e5);
-  return (S.events || []).filter(function(e){ return (e.day === t || e.day === tm) && !started(e.start) && (mode === 'all' || e.k === mode); });
+  return (S.events || []).filter(function(e){ return (e.day === t || e.day === tm) && !started(e.start) && (mode === 'all' || (e.cat || e.k) === mode); });
 }
 function pool(day, mode){ return avail(mode).filter(function(e){ return e.day === day; }); }
 // The day a ticket bought now belongs to (its series), or null if five picks cannot be drawn.
@@ -445,7 +445,7 @@ function dealDay(mode){ return avail(mode).length >= 5 ? TODAY() : null; }
 // Spread n picks across the sports in the list, one event at a time, never the same event twice.
 function spread(list, n){
   var by = {}, chosen = [];
-  list.forEach(function(e){ (by[e.k] = by[e.k] || []).push(e); });
+  list.forEach(function(e){ var c = e.cat || e.k; (by[c] = by[c] || []).push(e); });
   var ks = KEYS.filter(function(k){ return by[k]; });
   for (var i = 0; chosen.length < n && ks.length; i++) {
     var k = ks[i % ks.length], l = by[k];
@@ -517,6 +517,14 @@ function load(){
   })).then(function(lists){
     var all = [], ok = false;
     lists.forEach(function(l){ if (l) { ok = true; all = all.concat(l); } });
+    // the same football match can arrive from both feeds: keep the first, drop the copy
+    var seen = [], key = function(x){ return norm(x).replace(/^(fc|afc|cd|ca|sc|ac|as|ud|rc)/, '').slice(0, 5); };
+    all = all.filter(function(e){
+      if ((e.cat || e.k) !== 'f') return true;
+      var t = new Date(e.start).getTime(), h = key(e.home), a = key(e.away);
+      if (seen.some(function(s){ return Math.abs(s.t - t) < 36e5 && (s.h === h || s.a === a); })) return false;
+      seen.push({ t: t, h: h, a: a }); return true;
+    });
     if (ok) S.events = all.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
     S.err = !ok && !S.events; render();
   });
@@ -528,7 +536,7 @@ function pickRow(p, t){
   var sc = p.res === 'won' ? '+' + gbp(p.paid) : p.res === 'lost' ? '£0' : p.res === 'void' ? '+' + gbp(p.paid || 0) : gbp(v);
   var lab = p.res === 'won' ? 'won' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : 'if it wins';
   var when = (p.note ? p.note + ' · ' : (dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow · ') + (p.k === 'r' ? '' : fmtT.format(new Date(p.start)) + ' · ')) + p.title;
-  return '<div class="pick ' + p.k + ' ' + (p.res || '') + '"><span class="ic gloss">' + sp.icon + '</span>'
+  return '<div class="pick ' + (p.icon === '⚽' ? 'f' : p.k) + ' ' + (p.res || '') + '"><span class="ic gloss">' + sp.icon + '</span>'
     + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
@@ -584,7 +592,7 @@ function renderEvents(){
   else if (!list.length) h += '<div class="state"><b>Nothing left to draw from</b>New events appear as they are priced up.</div>';
   else list.forEach(function(e){
     if (e.day !== last) { last = e.day; h += '<h2>' + esc(dayName(e.day)) + ' · ' + list.filter(function(x){ return x.day === e.day; }).length + ' events</h2>'; }
-    h += '<details class="ev ' + e.k + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + (e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
+    h += '<details class="ev ' + (e.cat || e.k) + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + (e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
       + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + gbp(valueOf(s.price, rate) * m) + '</span></div>'; }).join('') + '</details>';
   });
   $('events').innerHTML = h;
