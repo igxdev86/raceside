@@ -377,7 +377,7 @@ var KEYS = Object.keys(SPORTS);
 var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: 'today',
   bal: store.get('h5_bal', START_BAL), tickets: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
   credits: store.get('ff_credits', 0), series: store.get('ff_series', {}),
-  events: null, err: false, open: {}, openE: {}, fresh: null };
+  events: null, last: {}, err: false, open: {}, openE: {}, fresh: null };
 if (PRICES.indexOf(S.price) < 0) S.price = 2;
 if (S.mode !== 'all' && !SPORTS[S.mode]) S.mode = 'all';
 var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); store.set('ff_credits', S.credits); store.set('ff_series', S.series); };
@@ -519,7 +519,11 @@ function load(){
     return fetch(SPORTS[k].feed).then(function(r){ return r.json(); }).then(function(j){ return j.ok ? SPORTS[k].events(j) : null; }).catch(function(){ return null; });
   })).then(function(lists){
     var all = [], ok = false;
-    lists.forEach(function(l){ if (l) { ok = true; all = all.concat(l); } });
+    lists.forEach(function(l, i){
+      var k = KEYS[i];
+      if (l && (l.length || !S.last[k])) S.last[k] = l;      // a failed or empty refresh never wipes what we had
+      if (S.last[k]) { ok = true; all = all.concat(S.last[k]); }
+    });
     // the same football match can arrive from both feeds: keep the first, drop the copy
     var seen = [], key = function(x){ return norm(x).replace(/^(fc|afc|cd|ca|sc|ac|as|ud|rc)/, '').slice(0, 5); };
     all = all.filter(function(e){

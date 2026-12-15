@@ -244,7 +244,7 @@ function load(){
     if (!j.ok) throw new Error(j.error || 'feed'); S.football = j.matches; S.ferr = null; render();
   }).catch(function(){ S.ferr = true; render(); });
   fetch('/api/book-racing').then(function(r){ return r.json(); }).then(function(j){
-    if (!j.ok) throw new Error(j.error || 'feed'); S.racing = j.races; S.rerr = null; render();
+    if (!j.ok) throw new Error(j.error || 'feed'); if (j.races.length || !S.racing) S.racing = j.races; S.rerr = null; render();
   }).catch(function(){ S.rerr = true; render(); });
 }
 

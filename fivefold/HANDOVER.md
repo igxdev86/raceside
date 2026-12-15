@@ -28,7 +28,7 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
 
 ### Server endpoints it depends on (all in `raceside/api/`)
 
-- `book-racing.js` → today's and tomorrow's GB/IRE races and runners. Calls `raceside.vercel.app/api/upcoming` (The Racing API; credentials are env vars `RACING_API_USERNAME` / `RACING_API_PASSWORD` on the raceside Vercel project).
+- `book-racing.js` → today's and tomorrow's GB/IRE races and runners, straight from The Racing API (env vars `RACING_API_USERNAME` / `RACING_API_PASSWORD` on the raceside Vercel project). Retries, never caches an empty answer, serves the last good card if the API does not answer. (Until 15 Dec it went through `/api/upcoming`, which returns an empty list when the racing API hiccups; that emptied the racing section.)
 - `book-football.js` → matches with Bet365 prices for the next 3 days. Calls `soccerboom.vercel.app/api/pool` (TheStatsAPI; key is `THESTATSAPI_KEY` on the soccerboom Vercel project).
 - `book-results.js?dates=…&matches=…` → racing results with SP (via `raceside/api/tra`) and football scores (via `soccerboom/api/tsa`).
 
