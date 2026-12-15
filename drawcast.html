@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DRAWCAST — RACESIDE</title>
+<meta name="description" content="Which stall numbers finish first and second, or first, second and third, most often at each course over the last 365 days.">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--soft:#f1f5f9;--deep:#0b3b2e;--felt:#0f5132;--gold:#f5b301;--rose:#dc2626;--mint:#16a34a;--sky:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:60px;overflow-x:hidden}
+a{color:var(--sky);text-decoration:none}
+.hero{background:linear-gradient(160deg,var(--deep),var(--felt));color:#fff;padding:14px 14px 16px}
+.hero .r1{display:flex;align-items:center;gap:8px}.hero .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--gold)}.hero h1{margin:0;flex:1;font-size:20px;font-weight:900;letter-spacing:.05em}.hero a{color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 11px}
+.hero p{margin:8px 0 0;font-size:12px;line-height:1.5;opacity:.85}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}.tabs span{text-align:center;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.12);font-size:12px;font-weight:900;letter-spacing:.06em;cursor:pointer;user-select:none}.tabs span.on{background:var(--gold);color:#111}
+.bar{position:sticky;top:0;z-index:5;background:rgba(248,250,252,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:10px}
+.chip{display:inline-block;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;background:#fff;color:var(--mut);border:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip em{font-style:normal;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-left:6px;vertical-align:1px}
+.ctl{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;align-items:center}.ctl::-webkit-scrollbar{display:none}.ctl small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:900;flex:0 0 auto;min-width:52px}
+main{padding:14px;max-width:1180px;margin:0 auto}
+.note{color:var(--mut);font-size:12px;line-height:1.6;margin:0 0 14px}.note b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.kv div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}.kv b{display:block;font-size:21px;font-weight:900;white-space:nowrap}.kv span{font-size:10px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;display:block;line-height:1.3}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(min-width:1100px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05);min-width:0}
+.card .c1{display:flex;align-items:center;gap:8px;margin-bottom:12px}.card .c1 small{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .c1 i{font-style:normal;font-size:10px;font-weight:900;border-radius:999px;padding:2px 8px;background:#dcfce7;color:#166534;white-space:nowrap}.card .c1 i.rk{background:var(--soft);color:var(--mut)}
+.stalls{display:flex;align-items:center;gap:8px;margin-bottom:12px}.stall{width:52px;height:52px;border-radius:12px;background:var(--felt);color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);flex:0 0 auto}.stalls .amp{font-weight:900;color:var(--mut);font-size:15px}
+.stalls .big{margin-left:auto;text-align:right;min-width:0}.stalls .big b{display:block;font-size:26px;font-weight:900;line-height:1}.stalls .big small{display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-top:3px;white-space:nowrap}
+.meter{height:8px;border-radius:8px;background:var(--soft);position:relative;overflow:hidden;margin-bottom:6px}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--mint);border-radius:8px}.meter u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.ml{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:10px}.ml b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tags i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}.tags i.g{background:#dcfce7;color:#166534;border-color:#86efac}.tags i.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.tags i.y{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 6px;font-weight:900;cursor:pointer;white-space:nowrap}th:first-child,td:first-child{text-align:left}td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;font-weight:700;white-space:nowrap}td .stall{width:34px;height:34px;font-size:15px;border-radius:9px;display:inline-flex}td.bar{width:34%;padding-left:10px}td.bar div{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}td.bar i{display:block;height:100%;background:var(--mint)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);font-size:13px;grid-column:1/-1}
+.more{display:block;text-align:center;padding:14px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--sky);cursor:pointer;grid-column:1/-1}
+</style></head>
+<body>
+<div class="hero"><div class="r1"><span class="brand">RACESIDE</span><h1>DRAWCAST</h1><a href="/47.html">4&amp;7</a><a href="/rpspot.html">SPOTLIGHT</a></div>
+<p>Which stall numbers fill the frame together most often at each course. Flat races, last 365 days.</p>
+<div class="tabs"><span class="on" data-tab="fc">FORECAST<br>1st + 2nd</span><span data-tab="tc">TRICAST<br>1st + 2nd + 3rd</span><span data-tab="st">STALLS<br>one by one</span></div></div>
+
+<div class="bar">
+<div class="ctl" id="courses"></div>
+<div class="ctl"><small>Trip</small><span class="chip on" data-d="0">ANY</span><span class="chip" data-d="1">5f–6f</span><span class="chip" data-d="2">7f–1m</span><span class="chip" data-d="3">1m1f+</span></div>
+<div class="ctl"><small>Runners</small><span class="chip on" data-n="0">ANY</span><span class="chip" data-n="8">8 OR MORE</span><span class="chip" data-n="12">12 OR MORE</span></div>
+<div class="ctl" id="sortrow"><small>Sort</small><span class="chip on" data-s="hits">MOST HITS</span><span class="chip" data-s="idx">BEST v CHANCE</span><span class="chip" data-s="pl">MOST PROFIT</span></div>
+</div>
+
+<main>
+<div class="kv" id="kv"></div>
+<div class="note" id="expl"></div>
+<div class="grid" id="grid"><div class="empty">Loading a year of results…</div></div>
+<div class="note" id="foot" style="margin-top:16px"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id); const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let R = [], TAB = 'fc', COURSE = '', DB = 0, MINN = 0, SORT = 'hits', SHOWN = 30, TODAY = new Set(), BUILT = '', NDAYS = 0, STS = { k: 'idx', dir: -1 };
+try { const o = JSON.parse(localStorage.getItem('drawcast:f') || '{}'); if (o.tab) TAB = o.tab; if (o.course) COURSE = o.course; if (o.db) DB = o.db; if (o.minn) MINN = o.minn; if (o.sort) SORT = o.sort; } catch {}
+const save = () => { try { localStorage.setItem('drawcast:f', JSON.stringify({ tab: TAB, course: COURSE, db: DB, minn: MINN, sort: SORT })); } catch {} };
+const cz = c => String(c || '').replace(/\s*\(IRE\)/i, '').trim(); const money = v => (v < 0 ? '−£' : '+£') + Math.abs(Math.round(v)).toLocaleString();
+const dband = f => f == null ? 0 : f < 6.75 ? 1 : f < 8.75 ? 2 : 3; const dshow = d => { const [y, m, dd] = d.split('-'); return +dd + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1]; };
+
+async function load() { const j = await (await fetch('/drawcast.json?v=' + new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()))).json(); BUILT = j.built || ''; const out = []; const days = Object.keys(j.days || {}).sort(); NDAYS = days.length;
+  days.forEach(d => (j.days[d] || []).forEach(r => { const fin = r[8], dnf = r[9] || []; out.push({ d, t: r[0], course: cz(r[1]), dist: r[2], going: r[3], hc: r[5], csf: r[6], trc: r[7], fin, all: new Set(fin.concat(dnf)), n: fin.length + dnf.length, sp: r[10] }); })); R = out;
+  try { const u = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 300000))).json(); (u.rides || []).forEach(x => { if (x.day === 'today') TODAY.add(cz(x.course).toLowerCase()); }); } catch {} }
+
+const pool = () => R.filter(r => (!COURSE || r.course === COURSE) && (!DB || dband(r.dist) === DB) && r.n >= Math.max(MINN, TAB === 'tc' ? 4 : 3));
+// pairs: every two stalls that both ran in a race; a hit is the two of them first and second in either order
+function pairs(P) { const M = new Map(); P.forEach(r => { const a = [...r.all].sort((x, y) => x - y); const f1 = r.fin[0], f2 = r.fin[1]; const ch = 2 / (r.n * (r.n - 1));
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const k = r.course + '|' + a[i] + '|' + a[j]; let o = M.get(k); if (!o) { o = { course: r.course, s: [a[i], a[j]], opp: 0, hit: 0, exp: 0, st: 0, ret: 0, ab: 0, last: '', best: 0 }; M.set(k, o); }
+      o.opp++; o.exp += ch; const hit = (f1 === a[i] && f2 === a[j]) || (f1 === a[j] && f2 === a[i]); if (r.csf > 0) { o.st += 2; if (hit) o.ret += r.csf; } if (hit) { o.hit++; if (f1 === a[i]) o.ab++; o.last = r.d; if (r.csf > o.best) o.best = r.csf; } } }); return [...M.values()]; }
+// trios: only the three-stall sets that have actually filled the first three at least once, then count how often all three lined up
+function trios(P) { const M = new Map(); P.forEach(r => { if (r.fin.length < 3) return; const s = r.fin.slice(0, 3).sort((x, y) => x - y); const k = r.course + '|' + s.join('|'); let o = M.get(k); if (!o) { o = { course: r.course, s, opp: 0, hit: 0, exp: 0, st: 0, ret: 0, last: '', best: 0 }; M.set(k, o); } o.hit++; o.last = r.d; if (r.trc > o.best) o.best = r.trc; });
+  const by = {}; M.forEach(o => { (by[o.course] = by[o.course] || []).push(o); });
+  P.forEach(r => { const L = by[r.course]; if (!L) return; const ch = 6 / (r.n * (r.n - 1) * (r.n - 2)); const top = r.fin.slice(0, 3); L.forEach(o => { if (!(r.all.has(o.s[0]) && r.all.has(o.s[1]) && r.all.has(o.s[2]))) return; o.opp++; o.exp += ch; if (r.trc > 0) { o.st += 6; if (o.s.every(x => top.includes(x))) o.ret += r.trc; } }); }); return [...M.values()]; }
+function stalls(P) { const M = new Map(); P.forEach(r => { r.all.forEach(s => { let o = M.get(s); if (!o) { o = { s, runs: 0, win: 0, pl: 0, ew: 0, ep: 0 }; M.set(s, o); } o.runs++; o.ew += 1 / r.n; o.ep += Math.min(1, 3 / r.n); }); const w = M.get(r.fin[0]); if (w) w.win++; r.fin.slice(0, 3).forEach(s => { const o = M.get(s); if (o) o.pl++; }); }); return [...M.values()]; }
+
+function courseChips() { const cnt = {}; R.forEach(r => { cnt[r.course] = (cnt[r.course] || 0) + 1; }); const cs = Object.entries(cnt).sort((a, b) => (TODAY.has(b[0].toLowerCase()) - TODAY.has(a[0].toLowerCase())) || b[1] - a[1]); if (COURSE && !cnt[COURSE]) COURSE = '';
+  $('courses').innerHTML = '<small>Course</small>' + `<span class="chip ${COURSE ? '' : 'on'}" data-c="">ALL COURSES</span>` + cs.map(([c, n]) => `<span class="chip ${COURSE === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c.toUpperCase())}${TODAY.has(c.toLowerCase()) ? '<em title="racing today"></em>' : ''}</span>`).join('');
+  $('courses').querySelectorAll('.chip').forEach(c => c.onclick = () => { COURSE = c.dataset.c; SHOWN = 30; save(); draw(); }); }
+
+function draw() { document.querySelectorAll('[data-tab]').forEach(c => c.classList.toggle('on', c.dataset.tab === TAB)); document.querySelectorAll('[data-d]').forEach(c => c.classList.toggle('on', +c.dataset.d === DB)); document.querySelectorAll('[data-n]').forEach(c => c.classList.toggle('on', +c.dataset.n === MINN)); document.querySelectorAll('[data-s]').forEach(c => c.classList.toggle('on', c.dataset.s === SORT)); $('sortrow').style.display = TAB === 'st' ? 'none' : '';
+  courseChips(); const P = pool(); const nC = new Set(P.map(r => r.course)).size;
+  $('kv').innerHTML = `<div><b>${P.length.toLocaleString()}</b><span>flat races</span></div><div><b>${nC}</b><span>${nC === 1 ? 'course' : 'courses'}</span></div><div><b>${NDAYS}</b><span>days of results</span></div>`;
+  if (!P.length) { $('grid').className = 'grid'; $('grid').innerHTML = '<div class="empty">No flat races match those chips. Widen the trip or the runners.</div>'; $('expl').innerHTML = ''; $('foot').innerHTML = ''; return; }
+  if (TAB === 'st') return drawStalls(P);
+  const isT = TAB === 'tc'; let L = isT ? trios(P) : pairs(P); const minOpp = isT ? (COURSE ? 4 : 6) : (COURSE ? 6 : 10); L = L.filter(o => o.hit >= 2 && o.opp >= minOpp); L.forEach(o => { o.idx = o.exp > 0 ? o.hit / o.exp : 0; o.pl = o.ret - o.st; });
+  L.sort((a, b) => SORT === 'idx' ? b.idx - a.idx || b.hit - a.hit : SORT === 'pl' ? b.pl - a.pl : b.hit - a.hit || b.idx - a.idx);
+  $('expl').innerHTML = isT ? `<b>How to read a card.</b> The three green boxes are stall numbers. "4 of 22" means those three stalls all ran in 22 races and filled the first three places, in any order, 4 times. The black line on the bar is what pure luck would give. <b>Combination tricast</b> is £1 on all 6 orders, £6 a race, settled at the declared tricast where one was paid.`
+    : `<b>How to read a card.</b> The two green boxes are stall numbers. "5 of 40" means those two stalls both ran in 40 races and finished first and second, in either order, 5 times. The black line on the bar is what pure luck would give. <b>Reverse forecast</b> is £1 each way round, £2 a race, settled at the declared CSF.`;
+  $('grid').className = 'grid';
+  $('grid').innerHTML = L.length ? L.slice(0, SHOWN).map((o, i) => { const rate = o.hit / o.opp * 100, er = o.exp / o.opp * 100; const mx = Math.max(rate, er) * 1.25 || 1; const races = o.st / (isT ? 6 : 2);
+      const tags = [`<i class="${o.idx >= 1.5 ? 'g' : o.idx < 1 ? 'r' : ''}">${o.idx.toFixed(1)}× luck</i>`, `<i>1 in ${(o.opp / o.hit).toFixed(1)}</i>`, races ? `<i class="${o.pl > 0 ? 'g' : 'r'}">${isT ? 'combo tricast' : 'reverse f/c'} ${money(o.pl)} · ${races} races</i>` : '<i>no payout data</i>', o.best ? `<i class="y">best paid £${Math.round(o.best).toLocaleString()}</i>` : '', !isT && o.hit ? `<i>${o.s[0]} first ${o.ab}× · ${o.s[1]} first ${o.hit - o.ab}×</i>` : '', o.last ? `<i>last hit ${dshow(o.last)}</i>` : ''].filter(Boolean).join('');
+      return `<div class="card"><div class="c1"><small>${esc(o.course)}</small>${TODAY.has(o.course.toLowerCase()) ? '<i>RACING TODAY</i>' : ''}<i class="rk">#${i + 1}</i></div><div class="stalls">${o.s.map(s => `<span class="stall">${s}</span>`).join('<span class="amp">+</span>')}<div class="big"><b>${o.hit} of ${o.opp}</b><small>${rate.toFixed(0)}% of races</small></div></div><div class="meter"><i style="width:${Math.min(100, rate / mx * 100)}%"></i><u style="left:${Math.min(99, er / mx * 100)}%"></u></div><div class="ml"><span>hit <b>${rate.toFixed(1)}%</b></span><span>luck would be <b>${er.toFixed(1)}%</b></span></div><div class="tags">${tags}</div></div>`; }).join('') + (L.length > SHOWN ? `<a class="more" id="more">SHOW ALL ${L.length}</a>` : '')
+    : `<div class="empty">No ${isT ? 'three stalls' : 'pair of stalls'} has landed twice or more with those chips. ${COURSE ? 'Try ANY trip or fewer runners.' : ''}</div>`;
+  const m = $('more'); if (m) m.onclick = () => { SHOWN = 9999; draw(); };
+  $('foot').innerHTML = `Only ${isT ? 'sets of three' : 'pairs'} that hit at least twice and lined up in at least ${minOpp} races are listed. With hundreds of ${isT ? 'sets' : 'pairs'} at each course, some will top the list by luck alone, so a high "× luck" on a small number of races is a pointer, not proof. Stall numbers are the draw, not the saddlecloth. ${isT ? 'Tricast payouts only exist for handicaps of 8 or more runners.' : 'Irish races carry no declared CSF in our feed, so they count for hits but not for profit.'} Data built ${BUILT ? new Date(BUILT).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}.`; }
+
+function drawStalls(P) { let L = stalls(P).filter(o => o.runs >= (COURSE ? 5 : 30)); L.forEach(o => { o.wr = o.win / o.runs * 100; o.pr = o.pl / o.runs * 100; o.idx = o.ew > 0 ? o.win / o.ew : 0; o.pidx = o.ep > 0 ? o.pl / o.ep : 0; });
+  L.sort((a, b) => ((a[STS.k] - b[STS.k]) * STS.dir) || a.s - b.s); const mx = Math.max(...L.map(o => o.idx), 1.2);
+  $('expl').innerHTML = `<b>Each stall on its own${COURSE ? ' at ' + esc(COURSE) : ', all courses together'}.</b> "× luck" compares its wins with what an even split would give: 1.0 is average, 1.5 means it wins half as often again as it should, 0.5 means half as often. Tap a column heading to sort.`;
+  $('grid').className = ''; const th = (k, l) => `<th data-k="${k}">${l}${STS.k === k ? (STS.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`;
+  $('grid').innerHTML = L.length ? `<div class="card" style="padding:8px 10px"><table><thead><tr>${th('s', 'Stall')}${th('runs', 'Runs')}${th('win', 'Wins')}${th('wr', 'Win %')}${th('pr', 'Top 3 %')}${th('idx', '× luck')}<th></th></tr></thead><tbody>${L.map(o => `<tr><td><span class="stall">${o.s}</span></td><td>${o.runs}</td><td>${o.win}</td><td>${o.wr.toFixed(0)}%</td><td>${o.pr.toFixed(0)}%</td><td style="color:${o.idx >= 1.25 ? 'var(--mint)' : o.idx <= 0.75 ? 'var(--rose)' : 'inherit'}">${o.idx.toFixed(2)}</td><td class="bar"><div><i style="width:${Math.min(100, o.idx / mx * 100)}%;background:${o.idx >= 1 ? 'var(--mint)' : '#94a3b8'}"></i></div></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Not enough runs from any stall with those chips.</div>';
+  $('grid').querySelectorAll('th[data-k]').forEach(h => h.onclick = () => { const k = h.dataset.k; STS = { k, dir: STS.k === k ? -STS.dir : (k === 's' ? 1 : -1) }; draw(); });
+  $('foot').innerHTML = `Stalls with fewer than ${COURSE ? 5 : 30} runs are left out. High stalls only exist in big fields, so their numbers come from fewer races. Use the Trip chips: a stall that is good over 5f is often no use over a mile. Data built ${BUILT ? new Date(BUILT).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}.`; }
+
+document.querySelectorAll('[data-tab]').forEach(c => c.onclick = () => { TAB = c.dataset.tab; SHOWN = 30; save(); draw(); });
+document.querySelectorAll('[data-d]').forEach(c => c.onclick = () => { DB = +c.dataset.d; SHOWN = 30; save(); draw(); });
+document.querySelectorAll('[data-n]').forEach(c => c.onclick = () => { MINN = +c.dataset.n; SHOWN = 30; save(); draw(); });
+document.querySelectorAll('[data-s]').forEach(c => c.onclick = () => { SORT = c.dataset.s; SHOWN = 30; save(); draw(); });
+load().then(draw).catch(() => { $('grid').innerHTML = '<div class="empty">The data bank is not built yet or failed to load. Refresh in a minute.</div>'; });
+</script>
+</body></html>
