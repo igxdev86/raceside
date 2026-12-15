@@ -16,7 +16,9 @@ Repo `igxdev86/raceside`, branch `main`, auto-deploys to Vercel project `racesid
 
 | URL | File |
 | --- | --- |
-| https://raceside.vercel.app/fivefold/ | `fivefold/index.html` — the whole app, plain HTML/JS, no build step |
+| https://raceside.vercel.app/fivefold/ | `fivefold/index.html` — design A (dark floodlit, lime/gold/pink). Markup and CSS only |
+| https://raceside.vercel.app/fivefold/blue.html | `fivefold/blue.html` — design B (royal blue, red, white, gold; frosted glass tiles, floating tab bar). Markup and CSS only |
+| — | `fivefold/app.js` — all the app logic, shared by both designs. Bump the `?v=` on the script tag in both pages when it changes |
 | https://raceside.vercel.app/fivefold/free-entry.html | free postal entry guide |
 | https://raceside.vercel.app/fivefold/rules.html | rules |
 | https://raceside.vercel.app/fivefold/terms.html | terms |
@@ -148,4 +150,6 @@ The rules page describes the launch product. The demo does not yet do these:
 
 ## Design note
 
-Ryan wants every site to look different. FIVEFOLD is dark floodlit navy with glossy lime, gold and pink and italic condensed headlines. Turf & Terrace is cream and racing green. Do not reuse either look for another site.
+Ryan wants every site to look different. FIVEFOLD has two skins on the same `app.js` so he can choose: A is dark floodlit navy with glossy lime, gold and pink and italic condensed headlines; B is royal blue with red, white and gold, rounded type, frosted glass tiles, glossy balls and a floating bottom tab bar (he asked for "National Lottery colours" — it borrows the colour family only, uses none of their branding, and the footer says FIVEFOLD is not connected with any lottery). A new skin only needs the same element ids and class names. Turf & Terrace is cream and racing green. Do not reuse any of these looks for another site.
+
+The day switch: Today lists and counts today's events only (a ticket still tops up from tomorrow if fewer than five are left, and says so); Tomorrow uses tomorrow's only; if nothing is left today the app starts on Tomorrow.
