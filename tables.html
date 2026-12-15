@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TABLES — RACESIDE</title>
+<meta name="description" content="The number one horse on every filter, race by race, in one glance.">
+<style>
+:root{--ink:#111318;--mut:#6b7280;--line:#e5e7eb;--panel:#f7f8fa;--soft:#f3f4f6;--rose:#dc2626;--mint:#16a34a;--sky:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:var(--ink);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:60px;overflow-x:hidden}
+a{color:var(--sky);text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .r1{display:flex;align-items:center;gap:8px;padding:10px 14px 8px}.top .brand{font-weight:900;letter-spacing:.14em;font-size:11px;color:var(--rose)}.top h1{margin:0;flex:1;font-size:16px;font-weight:900;letter-spacing:.04em}
+.chip{display:inline-block;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.05em;background:var(--soft);color:var(--mut);border:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctl{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none;align-items:center}.ctl::-webkit-scrollbar{display:none}.ctl small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:900;flex:0 0 auto}
+main{padding:14px;max-width:1280px;margin:0 auto}
+.note{color:var(--mut);font-size:12px;line-height:1.55;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(min-width:1120px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);min-width:0;scroll-margin-top:150px}
+.tile .hd{display:flex;align-items:center;gap:10px;padding:13px 14px;color:#fff;background:var(--c,#111318)}
+.tile .hd b{font-size:19px;font-weight:900;letter-spacing:.03em;line-height:1.1}.tile .hd span{font-size:11px;opacity:.9;line-height:1.3;flex:1;min-width:0}.tile .hd i{font-style:normal;font-size:11px;font-weight:900;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.row{display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.row .wh{min-width:0}.row .wh b{display:block;font-size:15px;font-weight:900;line-height:1.15}.row .wh small{display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .hs{min-width:0}.row .hs b{display:block;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.row .hs small{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.row .hs small i{font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}.row .hs small i.p{background:#fef3c7;color:#111318;border-color:#fcd34d;font-size:11px}.row .hs small i.g{background:#16a34a;color:#fff;border-color:#16a34a}.row .hs small i.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.row .hs small i.a{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.row .v{font-size:19px;font-weight:900;text-align:right;white-space:nowrap;min-width:52px}.row .v small{display:block;font-size:9px;font-weight:800;color:var(--mut);letter-spacing:.06em}
+.row.won{background:#f0fdf4}.row.ran{opacity:.72}.row.won.ran{opacity:1}
+.sn{display:inline-block;min-width:22px;text-align:center;font-style:normal;font-weight:900;font-size:12px;line-height:1.5;background:var(--ink);color:#fff;border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.none{padding:16px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.kv div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}.kv b{display:block;font-size:21px;font-weight:900;white-space:nowrap}.kv span{font-size:10px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;display:block;line-height:1.3}
+</style></head>
+<body>
+<div class="top"><div class="r1"><span class="brand">RACESIDE</span><h1>TABLES</h1><a class="chip" href="/ticker.html">TICKER</a><a class="chip" href="/rpspot.html">SPOTLIGHT</a></div>
+<div class="ctl"><small>Races</small><span class="chip on" data-when="up">STILL TO RUN</span><span class="chip" data-when="all">ALL TODAY</span><span class="chip" data-when="run">ALREADY RUN</span></div>
+<div class="ctl" id="jump"></div></div>
+
+<main>
+<div class="kv" id="kv"></div>
+<div class="note" id="expl"></div>
+<div class="grid" id="grid"><div class="empty">Loading your cards…</div></div>
+<div class="note" id="foot" style="margin-top:16px"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id); const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ukd = off => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(Date.now() + (off || 0) * 86400000));
+const nowMin = () => { const s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); return (+s.slice(0, 2)) * 60 + (+s.slice(3, 5)); };
+const tmin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return 0; let h = +m[1]; if (h <= 9) h += 12; return h * 60 + (+m[2]); };
+const nN = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^a-z]/g, '');
+const tk12 = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[1]; if (h >= 13) h -= 12; return h + ':' + m[2]; }; const nC = c => String(c || '').toLowerCase().replace(/\s*\((aw|ire)\)/g, '').replace(/[^a-z]/g, '').slice(0, 6);
+let L = null, CARDS = [], LIVE = {}, LNUM = {}, RES = [], RACES = [], WHEN = 'up', AUTO = true;
+try { const w = localStorage.getItem('tables:when'); if (w) { WHEN = w; AUTO = false; } } catch {}
+
+// tile order, colour and the one-line meaning of each number one
+const TILES = [
+  ['top', 'MOST No.1s', 'Tops the most filters in its race', '#111318'],
+  ['x1', 'X1', 'Lowest X1 in the race', '#16a34a'], ['comb', 'COMB', 'Lowest Comb: X1 less jockey and trainer %', '#0d9488'], ['head', 'HEAD', 'Most pounds in hand on its mark', '#7c3aed'],
+  ['rpr', 'RPR', 'Highest Racing Post Rating', '#dc2626'], ['ts', 'TS', 'Highest Topspeed', '#ea580c'], ['or', 'OR', 'Highest official rating', '#2563eb'],
+  ['best', 'BEST', 'Best single run on the card', '#be185d'], ['last', 'LAST', 'Best figure last time out', '#9333ea'], ['avg', 'AVG', 'Highest average over recent runs', '#0369a1'], ['sum', 'TOTAL', 'Highest total over recent runs', '#475569'],
+  ['jh', 'JK v FIELD', 'Jockey beats these rivals most often', '#b45309'], ['jk14', 'JK 14d', 'Jockey in best form, last 14 days', '#ca8a04'], ['tr14', 'TR 14d', 'Trainer in best form, last 14 days', '#15803d'],
+  ['jk', 'JK COURSE', 'Jockey best at this course', '#a16207'], ['tr', 'TR COURSE', 'Trainer best at this course', '#166534'], ['hc', 'HORSE COURSE', 'Best record at this course', '#1d4ed8'], ['hg', 'HORSE GOING', 'Best record on this going', '#4338ca']];
+const PCT = { jh: 1, jk14: 1, tr14: 1, jk: 1, tr: 1, hc: 1, hg: 1 }; const DEC = { x1: 1, comb: 1, avg: 1 };
+const fmt = (k, v) => v == null ? '—' : PCT[k] ? Math.round(v) + '%' : DEC[k] ? (Math.round(v * 10) / 10).toFixed(1) : String(Math.round(v));
+
+async function lib() { if (L) return L; const s = await (await fetch('/rpspot.html?t=' + Math.floor(Date.now() / 600000))).text();
+  const cut = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('engine section missing: ' + a); return s.slice(i, j); };
+  const src = cut('const esc =', '// ---------- RENDER') + '\n' + cut('const FILTERS =', 'function drawTotals() {') + '\n' + cut('const FRX =', 'let LIVEX') + '\nreturn { parseAnyCard, parseStats, analyse, totRows, boardOf, frX, FILTERS, LOWBEST, totVal };';
+  L = new Function('window', src)(window); return L; }
+async function loadCards() { const out = []; for (const off of [0, 1]) { const d = ukd(off); try { const j = await (await fetch('/api/yearstate?k=rpcards:day:' + d + '&t=' + Date.now())).json(); Object.values((j.state && j.state.races) || {}).forEach(r => { if (/(^|\n)\s*J:\s*(\n|$)/.test(r.a || '')) out.push({ ...r, day: d, off }); }); } catch {} } CARDS = out; }
+async function loadLive() { try { const j = await (await fetch('/api/upcoming?t=' + Math.floor(Date.now() / 60000))).json(); const m = {}, nums = {}; (j.rides || []).forEach(x => { const d = Number(x.d); if (d > 1) m[nN(x.h)] = d - 1; if (x.num) nums[nN(x.h)] = String(x.num); }); LIVE = m; LNUM = nums; window.__LIVEN = nums; } catch {} }
+async function loadRes() { try { const j = await (await fetch('/api/priceday?v=10&date=' + ukd(0) + '&t=' + Math.floor(Date.now() / 120000))).json(); RES = j.races || []; } catch {} }
+const oddsOf = t => { t = String(t || '').trim(); if (/^ev/i.test(t)) return 1; const m = t.match(/^(\d+)\/(\d+)$/); return m ? +m[1] / +m[2] : null; };
+function forecastOf(a) { const i = a.indexOf('Betting Forecast'); if (i < 0) return {}; const e = a.indexOf('\n', i + 16); const line = a.slice(i + 16, e < 0 ? a.length : e).replace(/^[:\s]+/, ''); const out = {}; let cur = null;
+  line.split(/,\s*/).forEach(tok => { tok = tok.trim().replace(/\.$/, ''); const m = tok.match(/^(\d+\/\d+|Evens|Evs|EVS)\s+(.+)$/); if (m) { cur = oddsOf(m[1]); if (cur != null) out[nN(m[2])] = cur; } else if (cur != null && tok) out[nN(tok)] = cur; }); return out; }
+
+// one entry per race: the leader on every filter, plus who tops the most filters
+function compute() { if (!L) return; const nm = nowMin(); const out = [];
+  CARDS.forEach(r => { const mins = r.off === 0 ? tmin(r.time) - nm : tmin(r.time) + 1440 - nm; const rc = r.off === 0 ? RES.find(x => tk12(x.t) === tk12(r.time) && nC(x.course) === nC(r.course) && (x.runners || []).some(z => z.pos)) : null; const ran = !!rc; const fc = forecastOf(r.a);
+    const nf = /Loading form/i.test(r.a) || !/(^|\n)FORM\s*\n/.test(r.a); let T; try { const txt = r.a + '\n' + (r.b || ''); const race = L.parseAnyCard(txt); race.runnersList.forEach(x => { const k = nN(x.name); const o = ran ? fc[k] : LIVE[k]; if (o) x.odds = L.frX(o); }); T = L.totRows(L.analyse(race, L.parseStats(txt))); } catch { return; } if (!T || T.length < 2) return;
+    const info = t => { const k = nN(t.x.r.name); const z = rc ? rc.runners.find(q => nN(q.h) === k) : null; const sp = z && Number(z.d) > 1 ? Number(z.d) - 1 : null; return { name: t.x.r.name, no: (z && z.num) || t.x.r.no || LNUM[k] || '', price: sp != null ? L.frX(sp) : (t.odds != null ? L.frX(t.odds) : ''), isSP: sp != null, pos: z ? z.pos : null, jockey: t.x.r.jockey }; };
+    const lead = {}; const wins = new Map();
+    L.FILTERS.forEach(([f]) => { const vals = T.map(t => [t, L.totVal(t, f)]).filter(x => x[1] != null); const uniq = [...new Set(vals.map(x => x[1]))]; if (uniq.length < 2) return; const best = L.LOWBEST[f] ? Math.min(...uniq) : Math.max(...uniq); const second = uniq.filter(v => v !== best).sort((a, b) => L.LOWBEST[f] ? a - b : b - a)[0];
+      const tops = vals.filter(x => x[1] === best).map(x => x[0]); lead[f] = { v: best, gap: Math.abs(best - second), tops: tops.map(info), joint: tops.length }; tops.forEach(t => wins.set(t, (wins.get(t) || []).concat(f))); });
+    let mx = 0; wins.forEach(a => { if (a.length > mx) mx = a.length; }); const tt = [...wins.entries()].filter(([, a]) => a.length === mx); if (mx > 0) lead.top = { v: mx, tops: tt.map(([t]) => info(t)), joint: tt.length, what: tt.length === 1 ? tt[0][1] : null };
+    out.push({ r, mins, ran, nf, n: T.length, lead, fin: rc ? rc.runners.filter(z => z.pos).length : 0 }); });
+  out.sort((a, b) => a.mins - b.mins); RACES = out; if (AUTO) WHEN = out.some(x => !x.ran && x.mins >= -1) ? 'up' : 'all'; draw(); }
+
+const sn = n => n ? `<i class="sn">${esc(n)}</i>` : ''; const lab = k => (TILES.find(t => t[0] === k) || [])[1] || k;
+const whenTxt = x => x.ran ? 'run' : x.r.off === 1 ? 'tomorrow' : x.mins <= 0 ? 'due off' : x.mins < 60 ? 'in ' + x.mins + ' min' : 'in ' + Math.floor(x.mins / 60) + 'h ' + (x.mins % 60) + 'm';
+const ord = p => { const n = parseInt(p); return isNaN(n) ? String(p) : n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); };
+function draw() { document.querySelectorAll('[data-when]').forEach(c => c.classList.toggle('on', c.dataset.when === WHEN));
+  const list = RACES.filter(x => WHEN === 'up' ? (!x.ran && x.mins >= -1) : WHEN === 'run' ? x.ran : x.r.off === 0);
+  if (!list.length) { $('jump').innerHTML = ''; $('kv').innerHTML = ''; $('expl').innerHTML = ''; $('grid').innerHTML = `<div class="empty" style="grid-column:1/-1">${CARDS.length ? (WHEN === 'up' ? 'No races left to run among the cards you have sent. Tap ALL TODAY to see the lot.' : WHEN === 'run' ? 'None of your cards have a result yet.' : 'No cards for today yet.') : 'No Racing Post cards have been sent yet. Send some from Spotlight and they show here.'}</div>`; $('foot').innerHTML = ''; return; }
+  const tiles = TILES.map(([k, name, what, col]) => { const rows = list.filter(x => x.lead[k]); let hit = 0, ranN = 0;
+    const body = rows.map(x => { const l = x.lead[k]; const h = l.tops.find(t => t.pos === '1') || l.tops[0]; const won = x.ran && l.tops.some(t => t.pos === '1'); if (x.ran) { ranN++; if (won) hit++; }
+      const tags = []; if (h.price) tags.push(`<i class="p">${h.isSP ? 'SP ' : ''}${esc(h.price)}</i>`); if (l.joint > 1) tags.push(`<i>joint with ${l.joint - 1} other${l.joint > 2 ? 's' : ''}</i>`); if (k === 'top' && l.what) tags.push(`<i>${l.what.slice(0, 4).map(lab).join(' · ')}${l.what.length > 4 ? ' +' + (l.what.length - 4) : ''}</i>`);
+      if (x.ran) tags.push(won ? '<i class="g">WON</i>' : `<i class="${parseInt(h.pos) <= 3 ? 'a' : ''}">${/^\d+$/.test(h.pos || '') ? ord(h.pos) + ' of ' + x.fin : h.pos ? esc(h.pos) : 'no result'}</i>`); if (x.nf) tags.push('<i class="r">no form on card</i>');
+      return `<div class="row ${x.ran ? 'ran' : ''} ${won ? 'won' : ''}"><div class="wh"><b>${esc(x.r.time)}</b><small>${esc(String(x.r.course).replace(/\s*\(.*?\)/g, ''))}</small><small>${whenTxt(x)}</small></div><div class="hs"><b>${sn(h.no)}${esc(h.name)}</b><small>${tags.join('')}</small></div><div class="v">${k === 'top' ? l.v : fmt(k, l.v)}<small>${k === 'top' ? 'FILTERS' : name}</small></div></div>`; }).join('');
+    return { k, n: rows.length, hit, ranN, html: `<div class="tile" id="t_${k}" style="--c:${col}"><div class="hd"><b>${name}</b><span>${what}</span>${ranN ? `<i>${hit} of ${ranN} won</i>` : `<i>${rows.length} race${rows.length === 1 ? '' : 's'}</i>`}</div>${body || '<div class="none">Nothing on these cards for this filter. It needs the form rows or stats that were not sent.</div>'}</div>` }; });
+  $('grid').innerHTML = tiles.map(t => t.html).join('');
+  $('jump').innerHTML = '<small>Jump</small>' + tiles.map(t => `<span class="chip" data-j="${t.k}">${lab(t.k)}</span>`).join(''); $('jump').querySelectorAll('.chip').forEach(c => c.onclick = () => { const e = $('t_' + c.dataset.j); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const nf = list.filter(x => x.nf).length; const ranL = list.filter(x => x.ran).length; const best = tiles.filter(t => t.ranN >= 3).sort((a, b) => b.hit / b.ranN - a.hit / a.ranN)[0];
+  $('kv').innerHTML = `<div><b>${list.length}</b><span>races shown</span></div><div><b>${ranL}</b><span>already run</span></div><div><b>${best ? best.hit + ' of ' + best.ranN : '—'}</b><span>${best ? 'best today: ' + lab(best.k) : 'best filter today'}</span></div>`;
+  $('expl').innerHTML = `<b style="color:var(--ink)">One tile per filter.</b> Each row is one race and shows the horse that is number one on that filter, with its figure on the right. Yellow is the price. Once a race is run the row shows where that horse finished, and a green row means it won.${nf ? ` <b style="color:var(--rose)">${nf} of these cards came through without form rows,</b> so the form filters are missing or rough for those races.` : ''}`;
+  $('foot').innerHTML = `Figures are worked out the same way as the Totals table in Spotlight. Prices are live for races to come and starting prices for races already run. The "won" counts cover one day, so treat them as a pointer, not a rule.`; }
+
+document.querySelectorAll('[data-when]').forEach(c => c.onclick = () => { WHEN = c.dataset.when; AUTO = false; try { localStorage.setItem('tables:when', WHEN); } catch {} draw(); });
+async function refresh() { await Promise.all([loadCards(), loadLive(), loadRes()]); compute(); }
+(async () => { try { await lib(); } catch (e) { $('grid').innerHTML = '<div class="empty">Could not load the Spotlight engine. Refresh the page.</div>'; return; } await refresh(); setTimeout(compute, 3500); setInterval(refresh, 60000); })();
+</script>
+</body></html>
