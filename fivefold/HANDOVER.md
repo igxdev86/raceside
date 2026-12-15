@@ -34,7 +34,7 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
 
 `RACING_BASE` and `FOOTBALL_BASE` env vars override the two upstream hosts.
 
-- `book-sports.js` → other sports from The Odds API (the-odds-api.com), added 15 Dec 2026. Needs env var `ODDS_API_KEY` on the Vercel project; without it the endpoint answers `no-key` and the app simply shows no other sports. `?status=1` shows quota and in-season sports; `?scores=key,key` returns results.
+- `book-sports.js` → other sports from The Odds API (the-odds-api.com), added 15 Dec 2026. Needs env var `ODDS_API_KEY` on the Vercel project (set on raceside 15 Dec 2026); without it the endpoint answers `no-key` and the app simply shows no other sports. `?status=1` shows quota and in-season sports; `?scores=key,key` returns results.
   - Only sports The Odds API publishes results for are used (NFL, NBA, NHL, MLB, Euroleague, college, NRL, AFL and some tennis). Cricket, boxing, MMA, darts and rugby union have no results feed there, so they cannot be settled and are left out.
   - Two-way markets only; settled on the final score including overtime.
   - Price used is the lower-middle price across UK bookmakers.
