@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FIVEFOLD — Five Picks, One Ticket</title>
-<meta name="description" content="Five random picks from today's football and racing. Real results score points. Hit a milestone, win the prize.">
+<meta name="description" content="Five random picks from today's sport on one ticket. Real results score points. Hit a milestone, win the prize. Free entry route available.">
 <meta name="theme-color" content="#060a1c">
+<script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search);</script>
 <style>
 :root{
   --bg:#060a1c; --ink:#f4f7ff; --mute:#9aa6cf; --line:rgba(255,255,255,.12);
@@ -143,6 +144,55 @@ footer{color:var(--mute);font-size:12.5px;line-height:1.6;margin-top:30px;paddin
 footer b{color:var(--ink)}
 @media (max-width:359px){.hero h1{font-size:42px}.cta{font-size:23px}.step b{font-size:25px}.tabs button{font-size:15px}.pick .ic{width:32px;height:32px;font-size:17px}}
 @media (prefers-reduced-motion:reduce){.cta::after,.pack.new{animation:none}}
+/* ---- v2 additions ---- */
+.tabs button{font-size:16px}
+.hero{padding-bottom:0}
+.hero h1{font-size:clamp(40px,12.5vw,72px)}
+.build{position:relative;border-radius:22px;padding:18px 14px 16px;margin-top:6px;text-align:left;
+  background:linear-gradient(165deg,rgba(60,90,255,.38),rgba(20,26,70,.82) 45%,rgba(255,46,126,.26));
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 34px rgba(0,0,0,.45)}
+.lab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#c6d1ff;font-weight:800;margin:0 2px 9px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.opt{flex:1 1 auto;min-width:56px;border:1px solid var(--line);background:rgba(0,0,0,.32);border-radius:13px;padding:11px 10px;font-weight:800;font-size:15px;color:#dfe6ff;white-space:nowrap;text-align:center}
+.opt small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.opt[aria-pressed=true]{color:#122000;border-color:transparent;background:linear-gradient(180deg,#eaffb0,var(--lime) 50%,var(--lime2));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 6px 16px rgba(120,255,0,.3)}
+.opt[aria-pressed=true] small{color:#2c5200}
+.opt:disabled{opacity:.35}
+.sumline{font-size:13.5px;color:#e6ecff;line-height:1.5;margin:0 2px 16px}
+.sumline b{color:var(--gold)}
+.free{display:block;text-align:center;font-size:13.5px;color:#d6defa;margin-top:14px}
+.free a,.note a,footer a{color:var(--cyan);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.stat{border-radius:16px;padding:13px 14px;background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.stat small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.stat b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:28px;line-height:1.1;margin-top:3px}
+details.pack{padding:0}
+details.pack>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 14px}
+details.pack>summary::-webkit-details-marker{display:none}
+.tsum{min-width:0;flex:1}
+.tsum small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#c6d1ff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsum b{display:block;font-family:var(--head);font-style:italic;font-weight:900;font-size:22px;line-height:1.1;text-transform:uppercase}
+.tag{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.12);white-space:nowrap}
+.tag.won{color:#122000;background:linear-gradient(180deg,#eaffb0,var(--lime) 50%,var(--lime2))}
+.tag.live{color:#3a1400;background:linear-gradient(180deg,#fff3b0,var(--gold),var(--orange))}
+.tpts{flex:none;font-family:var(--head);font-style:italic;font-weight:900;font-size:26px;min-width:40px;text-align:right;color:var(--gold)}
+.chev{flex:none;color:#c6d1ff;font-size:20px;transition:transform .15s}
+details[open]>summary .chev{transform:rotate(90deg)}
+.tbody{padding:0 14px 14px}
+details.ev{border-radius:16px;margin-bottom:10px;background:rgba(4,8,28,.6);border:1px solid var(--line)}
+details.ev>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 12px}
+details.ev>summary::-webkit-details-marker{display:none}
+.ev .ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.ev.f .ic{background:linear-gradient(180deg,#5cf0a0,#0fae5a)} .ev.r .ic{background:linear-gradient(180deg,#ffc24d,#ff6a00)} .ev .ic{background:linear-gradient(180deg,#8fd0ff,#2b5bff)}
+.ev .tx{min-width:0;flex:1}
+.ev .tx b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.ev .tx span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.srow span:first-child{min-width:0;overflow-wrap:anywhere}
+.srow span:last-child{flex:none;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn2{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;color:#fff;margin:10px 8px 0 0;text-decoration:none}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+@media (max-width:359px){.tabs button{font-size:14px}.opt{padding:10px 7px;font-size:14px}.stat b{font-size:23px}.tpts{font-size:22px}}
 </style>
 </head>
 <body>
@@ -153,237 +203,339 @@ footer b{color:var(--ink)}
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
-  <section class="hero">
-    <h1>Five picks.<br><em>One ticket.</em></h1>
-    <p>You get five random picks from today’s football and racing. Real results score the points. Hit a points milestone and the prize is yours.</p>
-    <button class="cta" id="buy">Get your ticket · £2</button>
-    <div class="sub" id="sub"></div>
-
-    <div class="steps">
-      <div class="step"><b>£2</b><span>Every ticket includes an instant cash prize.</span></div>
-      <div class="step"><b>45</b><span>Points for a 7/2 winner. Bigger odds, bigger score.</span></div>
-      <div class="step"><b>£250</b><span>Seven prize milestones, from 60 points up.</span></div>
-    </div>
-  </section>
-
-  <div class="tabs" role="tablist">
-    <button role="tab" data-tab="packs" aria-selected="true">My tickets</button>
+  <div class="tabs" role="tablist" style="margin-top:14px">
+    <button role="tab" data-tab="play" aria-selected="true">Play</button>
+    <button role="tab" data-tab="events" aria-selected="false">Events</button>
+    <button role="tab" data-tab="account" aria-selected="false">Account</button>
     <button role="tab" data-tab="prizes" aria-selected="false">Prizes</button>
   </div>
 
-  <section id="packs"></section>
+  <section id="play">
+    <div class="hero">
+      <h1>Five picks.<br><em>One ticket.</em></h1>
+      <p>You get five random picks from today’s sport. Real results score the points. Hit a points milestone and the prize is yours.</p>
+    </div>
+    <div class="build">
+      <div class="lab">What goes on your ticket</div>
+      <div class="opts" id="modes"></div>
+      <div class="lab">Ticket price</div>
+      <div class="opts" id="prices"></div>
+      <p class="sumline" id="sumline"></p>
+      <button class="cta" id="buy">Get your ticket</button>
+      <div class="sub" id="sub"></div>
+      <span class="free">No purchase necessary. <a href="free-entry.html">Enter free by post</a></span>
+    </div>
+    <div class="steps">
+      <div class="step"><b>5</b><span>Random picks. You choose the sports, not the selections.</span></div>
+      <div class="step"><b>45</b><span>Points for a 7/2 winner. Bigger odds, bigger score.</span></div>
+      <div class="step"><b>7</b><span>Prize milestones, plus an instant prize on every ticket.</span></div>
+    </div>
+  </section>
+
+  <section id="events" hidden></section>
+  <section id="account" hidden></section>
   <section id="prizes" hidden></section>
 
   <footer>
+    <nav><a href="free-entry.html">Free entry</a><a href="rules.html">Rules</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
     <b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.
     Picks are drawn at random; you cannot choose them. Racing picks score at SP, football picks at the price shown, 90 minutes only. Non-runners and postponed matches score 10 points.
+    Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ.
   </footer>
 </div>
 
 <script>
 (function(){
 'use strict';
-var PRICE = 2, START_BAL = 20;
-var MILES = [[60, 1], [100, 2], [150, 5], [250, 10], [400, 25], [750, 100], [1000, 250]];
-var tier = function(pts){ var w = 0; MILES.forEach(function(m){ if (pts >= m[0]) w = m[1]; }); return w; };
-var INSTANT = [[0.001, 100], [0.009, 25], [0.04, 5], [0.10, 1], [0.25, 0.5], [0.60, 0.2]];
+/* ============================================================================
+   FIVEFOLD
+   A ticket = five random picks. One "entry" costs £2; a ticket can carry 1–25
+   entries on the same five picks, and every prize is multiplied by the entries.
+
+   Adding a sport: add one adapter to SPORTS below (feed, events, pick, want,
+   score). Nothing else in this file needs to change — filters, the events
+   browser, dealing and settlement are all driven by the registry.
+   ========================================================================== */
+var ENTRY = 2, START_BAL = 100, PRICES = [2, 5, 10, 20, 50];
+var PRIZE = [1, 2, 5, 10, 25, 100, 250];                 // £ per entry at each milestone
+var LADDERS = {                                           // points needed, by what is on the ticket
+  mix: [60, 100, 150, 250, 400, 750, 1000],
+  r:   [70, 120, 180, 300, 500, 900, 1200],
+  f:   [60, 90, 120, 160, 210, 300, 400]
+};
+var INSTANT = [[0.001, 100], [0.009, 25], [0.04, 5], [0.10, 1], [0.25, 0.5], [0.60, 0.2]];   // per entry
+
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-var gbp = function(n){ return '£' + (Math.round(n * 100) / 100).toFixed(2); };
-var short = function(n){ return n >= 1 && n % 1 === 0 ? '£' + n : Math.round(n * 100) + 'p'; };
+var gbp = function(n){ return '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+var cash = function(n){ return n >= 1 ? (n % 1 === 0 ? '£' + n.toLocaleString('en-GB') : gbp(n)) : Math.round(n * 100) + 'p'; };
+var ord = function(n){ var v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+var rnd = function(a){ return a[Math.floor(Math.random() * a.length)]; };
 var store = {
   get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
   set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
-var S = { tab: 'packs', bal: store.get('h5_bal', START_BAL), packs: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
-  football: null, racing: null, fresh: null, err: false };
-// packs finished under the old leaderboard rules keep what they were paid
-S.packs.forEach(function(p){ if (p.done && p.settled == null) p.settled = true; });
-var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.packs); };
-
 var fmtK = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
 var fmtT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 var fmtD = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
 var dayKey = function(ms){ return fmtK.format(new Date(ms)); };
 var dayName = function(k){ return k === dayKey(Date.now()) ? 'Today' : k === dayKey(Date.now() + 864e5) ? 'Tomorrow' : fmtD.format(new Date(k + 'T12:00:00Z')); };
 var started = function(iso){ return new Date(iso).getTime() <= Date.now(); };
-var ord = function(n){ var v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
-var rnd = function(a){ return a[Math.floor(Math.random() * a.length)]; };
+var norm = function(s){ return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); };
+
+/* ---------- sport adapters ----------
+   events(json)  → [{ id, k, day, start, title, sub, sels:[{ id, label, price, est }] }]
+   pick(ev, sel) → the pick stored on the ticket (must carry k, pick, title, start)
+   want(p, q)    → add what /api/book-results needs for this pick to q
+   score(p, res) → null while unsettled, else { res:'won'|'lost'|'void', pts, note }           */
+var SPORTS = {
+  r: {
+    name: 'Racing', icon: '🏇', feed: '/api/book-racing',
+    events: function(j){
+      return (j.races || []).filter(function(r){ return r.runners.length > 1; }).map(function(r){
+        return { id: r.id, k: 'r', day: r.date, start: r.off, title: r.t + ' ' + r.course,
+          sub: [r.name, r.runners.length + ' runners'].filter(Boolean).join(' · '), ref: { date: r.date, course: r.course, t: r.t },
+          sels: r.runners.map(function(x){ return { id: x.hid, label: (x.num ? x.num + '. ' : '') + x.h, price: x.g || null, est: true }; }) };
+      });
+    },
+    pick: function(ev, s){ return { k: 'r', hid: s.id, g: s.price, pick: s.label, title: ev.title, date: ev.ref.date, course: ev.ref.course, t: ev.ref.t, start: ev.start }; },
+    want: function(p, q){ q.dates[p.date] = 1; },
+    est: function(p){ return p.g ? Math.round(p.g * 10) : null; },
+    score: function(p, res){
+      var day = (res.races || []).filter(function(r){ return r.date === p.date; }), run = null;
+      day.forEach(function(r){ r.runners.forEach(function(x){ if (x.hid === p.hid) run = x; }); });
+      if (!run) {
+        var same = day.filter(function(r){ return norm(r.course) === norm(p.course) && String(r.off).replace(/^0/, '') === String(p.t).replace(/^0/, ''); })[0];
+        if (same && same.runners.length) return { res: 'void', pts: 10, note: 'Non-runner' };
+        if (Date.now() - new Date(p.start).getTime() > 48 * 36e5) return { res: 'void', pts: 10, note: 'No result' };
+        return null;
+      }
+      var pos = parseInt(run.pos, 10);
+      if (pos === 1 && !(run.spd > 1)) return null;
+      return { res: pos === 1 ? 'won' : 'lost', pts: pos === 1 ? Math.round(run.spd * 10) : 0,
+        note: (pos >= 1 ? ord(pos) : (run.pos || 'Unplaced')) + (run.sp ? ' · SP ' + run.sp : '') };
+    }
+  },
+  f: {
+    name: 'Football', icon: '⚽', feed: '/api/book-football',
+    events: function(j){
+      return (j.matches || []).map(function(m){
+        return { id: m.id, k: 'f', day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
+          sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A }] };
+      });
+    },
+    pick: function(ev, s){ return { k: 'f', ev: ev.id, sel: s.id, price: s.price, pick: s.label, title: ev.title, start: ev.start }; },
+    want: function(p, q){ q.matches[p.ev] = 1; },
+    est: function(p){ return Math.round(p.price * 10); },
+    score: function(p, res){
+      var m = (res.matches || []).filter(function(x){ return x.id === p.ev; })[0]; if (!m) return null;
+      if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void', pts: 10, note: 'Postponed' };
+      if (m.status !== 'finished' || m.h == null || m.a == null) return null;
+      var w = p.sel === 'H' ? m.h > m.a : p.sel === 'A' ? m.a > m.h : m.h === m.a;
+      return { res: w ? 'won' : 'lost', pts: w ? Math.round(p.price * 10) : 0, note: 'Finished ' + m.h + '–' + m.a };
+    }
+  }
+};
+var KEYS = Object.keys(SPORTS);
+
+/* ---------- state ---------- */
+var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), view: 'mix',
+  bal: store.get('h5_bal', START_BAL), tickets: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
+  events: null, err: false, open: {}, openE: {}, fresh: null };
+S.tickets.forEach(function(t){ if (t.done && t.settled == null) t.settled = true; if (!t.price) { t.price = ENTRY; } });
+if (PRICES.indexOf(S.price) < 0) S.price = 2;
+if (S.mode !== 'all' && !SPORTS[S.mode]) S.mode = 'all';
+var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); };
+var mult = function(t){ return (t.price || ENTRY) / ENTRY; };
+var ladderKey = function(picks){ var k = picks[0] && picks[0].k; return picks.every(function(p){ return p.k === k; }) && LADDERS[k] ? k : 'mix'; };
+var ladder = function(t){ return LADDERS[ladderKey(t.picks)].map(function(pts, i){ return [pts, PRIZE[i] * mult(t)]; }); };
+var tier = function(t, pts){ var w = 0; ladder(t).forEach(function(m){ if (pts >= m[0]) w = m[1]; }); return w; };
 
 /* ---------- dealing ---------- */
-function pools(day){
-  var races = (S.racing || []).filter(function(r){ return r.date === day && !started(r.off) && r.runners.length > 1; });
-  var games = (S.football || []).filter(function(m){ return dayKey(new Date(m.ko).getTime()) === day && !started(m.ko); });
-  return { races: races, games: games };
+function pool(day, mode){
+  return (S.events || []).filter(function(e){ return e.day === day && !started(e.start) && (mode === 'all' || e.k === mode); });
 }
-function dealDay(){
+function dealDay(mode){
   var days = [dayKey(Date.now()), dayKey(Date.now() + 864e5)];
-  for (var i = 0; i < days.length; i++) { var p = pools(days[i]); if (p.races.length + p.games.length >= 5) return days[i]; }
+  for (var i = 0; i < days.length; i++) if (pool(days[i], mode).length >= 5) return days[i];
   return null;
 }
-function take(arr, n){ var a = arr.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
-function deal(day){
-  var p = pools(day);
-  var nr = Math.min(3, p.races.length), nf = Math.min(5 - nr, p.games.length);
-  if (nr + nf < 5) nr = Math.min(5 - nf, p.races.length);
-  var picks = [];
-  take(p.races, nr).forEach(function(r){
-    var x = rnd(r.runners);
-    picks.push({ k: 'r', hid: x.hid, g: x.g || null, pick: (x.num ? x.num + '. ' : '') + x.h, title: r.t + ' ' + r.course, date: r.date, course: r.course, t: r.t, start: r.off });
-  });
-  take(p.games, nf).forEach(function(m){
-    var sel = rnd(['H', 'D', 'A']);
-    picks.push({ k: 'f', ev: m.id, sel: sel, price: m.px[sel], pick: sel === 'H' ? m.home + ' to win' : sel === 'A' ? m.away + ' to win' : 'Draw',
-      title: m.home + ' v ' + m.away, start: m.ko });
-  });
-  picks.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
-  return picks;
+function deal(day, mode){
+  var by = {}, chosen = [];
+  pool(day, mode).forEach(function(e){ (by[e.k] = by[e.k] || []).push(e); });
+  var ks = KEYS.filter(function(k){ return by[k]; });
+  // spread across the sports on offer, one event at a time, never the same event twice
+  for (var i = 0; chosen.length < 5 && ks.length; i++) {
+    var k = ks[i % ks.length], list = by[k];
+    if (!list.length) { ks.splice(i % ks.length, 1); i--; continue; }
+    chosen.push(list.splice(Math.floor(Math.random() * list.length), 1)[0]);
+  }
+  return chosen.map(function(e){ return SPORTS[e.k].pick(e, rnd(e.sels.filter(function(s){ return e.k !== 'f' || s.price > 1; }))); })
+    .sort(function(a, b){ return a.start < b.start ? -1 : 1; });
 }
 function instant(){ var r = Math.random(), c = 0; for (var i = 0; i < INSTANT.length; i++) { c += INSTANT[i][0]; if (r < c) return INSTANT[i][1]; } return 0.2; }
 function buy(){
   var sub = $('sub'); sub.className = 'sub';
-  var day = dealDay();
-  if (!day) { sub.className = 'sub err'; sub.textContent = 'No tickets available right now — not enough events left today.'; return; }
-  if (S.bal < PRICE) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Reset it under Prizes.'; return; }
-  var n = S.packs.filter(function(p){ return p.mine; }).length + 1;
-  var pack = { id: 'm' + Date.now(), day: day, at: Date.now(), name: 'Ticket #' + n, mine: true, picks: deal(day), inst: instant(), shown: false, pts: 0, done: false };
-  S.packs.unshift(pack);
-  S.bal = Math.round((S.bal - PRICE) * 100) / 100;
-  S.fresh = pack.id; S.tab = 'packs';
-  save(); render();
-  var el = $('packs'); if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var day = dealDay(S.mode);
+  if (!day) { sub.className = 'sub err'; sub.textContent = 'No tickets available for that choice right now — not enough events left.'; return; }
+  if (S.bal < S.price) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Add demo funds under Account.'; return; }
+  var picks = deal(day, S.mode); if (picks.length < 5) return;
+  var n = S.tickets.length + 1, m = S.price / ENTRY;
+  var t = { id: 'm' + Date.now(), day: day, at: Date.now(), name: 'Ticket #' + n, mine: true, price: S.price, mode: S.mode, picks: picks,
+    inst: Math.round(instant() * m * 100) / 100, shown: false, pts: 0, done: false };
+  S.tickets.unshift(t);
+  S.bal = Math.round((S.bal - S.price) * 100) / 100;
+  S.fresh = t.id; S.open = {}; S.open[t.id] = true; S.tab = 'account';
+  save(); render(); window.scrollTo(0, 0);
 }
 
-/* ---------- scoring ---------- */
-var norm = function(s){ return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); };
-function scorePick(p, j, byId){
-  if (p.k === 'f') {
-    var m = byId[p.ev]; if (!m) return null;
-    if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void', pts: 10, note: 'Postponed' };
-    if (m.status !== 'finished' || m.h == null || m.a == null) return null;
-    var w = p.sel === 'H' ? m.h > m.a : p.sel === 'A' ? m.a > m.h : m.h === m.a;
-    return { res: w ? 'won' : 'lost', pts: w ? Math.round(p.price * 10) : 0, note: 'Finished ' + m.h + '–' + m.a };
-  }
-  var day = (j.races || []).filter(function(r){ return r.date === p.date; }), run = null;
-  day.forEach(function(r){ r.runners.forEach(function(x){ if (x.hid === p.hid) run = x; }); });
-  if (!run) {
-    var same = day.filter(function(r){ return norm(r.course) === norm(p.course) && String(r.off).replace(/^0/, '') === String(p.t).replace(/^0/, ''); })[0];
-    if (same && same.runners.length) return { res: 'void', pts: 10, note: 'Non-runner' };
-    if (Date.now() - new Date(p.start).getTime() > 48 * 36e5) return { res: 'void', pts: 10, note: 'No result' };
-    return null;
-  }
-  var pos = parseInt(run.pos, 10);
-  if (pos === 1 && !(run.spd > 1)) return null;
-  return { res: pos === 1 ? 'won' : 'lost', pts: pos === 1 ? Math.round(run.spd * 10) : 0,
-    note: (pos >= 1 ? ord(pos) : (run.pos || 'Unplaced')) + (run.sp ? ' · SP ' + run.sp : '') };
-}
-function apply(j){
-  var byId = {}; (j.matches || []).forEach(function(m){ byId[m.id] = m; });
+/* ---------- settlement ---------- */
+function apply(res){
   var changed = false;
-  S.packs.forEach(function(pk){
-    if (pk.done && pk.settled) return;
-    pk.picks.forEach(function(p){ if (p.res) return; var o = scorePick(p, j, byId); if (o) { p.res = o.res; p.pts = o.pts; p.note = o.note; changed = true; } });
-    pk.pts = pk.picks.reduce(function(a, p){ return a + (p.pts || 0); }, 0);
-    if (pk.picks.every(function(p){ return p.res; })) {
-      pk.done = true; pk.settled = true; pk.prize = tier(pk.pts);
-      S.bal = Math.round((S.bal + pk.prize) * 100) / 100; changed = true;
+  S.tickets.forEach(function(t){
+    if (t.done && t.settled) return;
+    t.picks.forEach(function(p){ if (p.res || !SPORTS[p.k]) return; var o = SPORTS[p.k].score(p, res); if (o) { p.res = o.res; p.pts = o.pts; p.note = o.note; changed = true; } });
+    t.pts = t.picks.reduce(function(a, p){ return a + (p.pts || 0); }, 0);
+    if (t.picks.every(function(p){ return p.res; })) {
+      t.done = true; t.settled = true; t.prize = tier(t, t.pts);
+      S.bal = Math.round((S.bal + t.prize) * 100) / 100; changed = true;
     }
   });
   if (changed) { save(); render(); }
 }
 function refresh(){
-  var dates = {}, ids = {};
-  S.packs.forEach(function(pk){ if (pk.done) return; pk.picks.forEach(function(p){
-    if (p.res || !started(p.start)) return;
-    if (p.k === 'f') ids[p.ev] = 1; else dates[p.date] = 1;
-  }); });
-  var d = Object.keys(dates), m = Object.keys(ids), calls = [];
-  if (!d.length && !m.length) return;
+  var q = { dates: {}, matches: {} }, any = false;
+  S.tickets.forEach(function(t){ if (t.done) return; t.picks.forEach(function(p){
+    if (p.res || !started(p.start) || !SPORTS[p.k]) return; SPORTS[p.k].want(p, q); any = true; }); });
+  if (!any) return;
+  var d = Object.keys(q.dates), m = Object.keys(q.matches), calls = [];
   for (var i = 0; i < Math.max(1, Math.ceil(m.length / 40)); i++) calls.push('/api/book-results?dates=' + (i ? '' : d.join(',')) + '&matches=' + m.slice(i * 40, i * 40 + 40).join(','));
   Promise.all(calls.map(function(u){ return fetch(u).then(function(r){ return r.json(); }).catch(function(){ return {}; }); })).then(function(rs){
-    var j = { races: [], matches: [] };
-    rs.forEach(function(r){ if (r && r.ok) { j.races = j.races.concat(r.races || []); j.matches = j.matches.concat(r.matches || []); } });
-    apply(j);
+    var res = { races: [], matches: [] };
+    rs.forEach(function(r){ if (r && r.ok) { res.races = res.races.concat(r.races || []); res.matches = res.matches.concat(r.matches || []); } });
+    apply(res);
   });
 }
 function load(){
-  var a = fetch('/api/book-football').then(function(r){ return r.json(); }).then(function(j){ if (j.ok) S.football = j.matches; }).catch(function(){});
-  var b = fetch('/api/book-racing').then(function(r){ return r.json(); }).then(function(j){ if (j.ok) S.racing = j.races; }).catch(function(){});
-  Promise.all([a, b]).then(function(){ S.err = !S.football && !S.racing; render(); });
+  Promise.all(KEYS.map(function(k){
+    return fetch(SPORTS[k].feed).then(function(r){ return r.json(); }).then(function(j){ return j.ok ? SPORTS[k].events(j) : null; }).catch(function(){ return null; });
+  })).then(function(lists){
+    var all = [], ok = false;
+    lists.forEach(function(l){ if (l) { ok = true; all = all.concat(l); } });
+    if (ok) S.events = all.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
+    S.err = !ok && !S.events; render();
+  });
 }
 
-/* ---------- estimates ---------- */
-function guide(p){
-  if (p.g) return p.g;
-  var r = (S.racing || []).filter(function(x){ return x.date === p.date && x.course === p.course && x.t === p.t; })[0];
-  var h = r && r.runners.filter(function(x){ return x.hid === p.hid; })[0];
-  return h && h.g ? h.g : null;
-}
-function est(p){ if (p.k === 'f') return Math.round(p.price * 10); var g = guide(p); return g ? Math.round(g * 10) : null; }
-function couldBox(pk){
-  var open = pk.picks.filter(function(p){ return !p.res; });
-  var max = pk.pts + open.reduce(function(a, p){ return a + (est(p) || 0); }, 0);
-  var locked = tier(pk.pts), reach = tier(max), next = MILES.filter(function(m){ return m[0] > pk.pts; })[0];
-  var chips = '<div class="ms">' + MILES.map(function(m){
-    return '<i class="' + (pk.pts >= m[0] ? 'hit' : (!pk.done && max >= m[0] ? '' : 'no')) + '">' + m[0] + ' pts · £' + m[1] + '</i>'; }).join('') + '</div>';
-  var big, line, flat = false;
-  if (pk.done) {
-    if (pk.prize) { big = 'Won £' + pk.prize; line = 'Finished on ' + pk.pts + ' points.'; }
-    else { big = 'No prize'; line = 'Finished on ' + pk.pts + ' points. The first milestone is ' + MILES[0][0] + '.'; flat = true; }
-  } else if (locked) {
-    big = '£' + locked + ' locked in';
-    line = 'You have ' + pk.pts + ' points.' + (reach > locked ? ' Could still reach £' + reach + ' — your remaining picks are worth about ' + (max - pk.pts) + ' more.' : next ? ' Next milestone is ' + next[0] + ' — this ticket tops out around ' + max + '.' : '');
-  } else if (reach) {
-    big = 'Could win £' + reach;
-    line = 'If your ' + (open.length === 5 ? 'five' : open.length + ' remaining') + ' pick' + (open.length === 1 ? '' : 's') + ' all win you’d have about ' + max + ' points. First prize kicks in at ' + MILES[0][0] + ' points (£' + MILES[0][1] + ').';
-  } else { big = 'Out of reach'; line = 'This ticket can reach about ' + max + ' points. The first milestone is ' + MILES[0][0] + '.'; flat = true; }
-  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>' + chips;
-}
-
-/* ---------- render ---------- */
+/* ---------- ticket rendering ---------- */
+function est(p){ if (!SPORTS[p.k]) return null; if (p.k === 'r' && !p.g) { var e = (S.events || []).filter(function(x){ return x.k === 'r' && x.ref.date === p.date && x.ref.course === p.course && x.ref.t === p.t; })[0];
+  var s = e && e.sels.filter(function(x){ return x.id === p.hid; })[0]; if (s && s.price) return Math.round(s.price * 10); } return SPORTS[p.k].est(p); }
 function pickRow(p){
-  var sc = p.res === 'won' ? '+' + p.pts : p.res === 'lost' ? '0' : p.res === 'void' ? '+10' : (est(p) == null ? 'SP' : (p.k === 'r' ? '≈' : '') + est(p));
-  var lab = p.res === 'won' ? 'points' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : (est(p) == null ? 'odds × 10' : 'pts if it wins');
-  var when = p.note || ((dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow ') + (p.k === 'f' ? fmtT.format(new Date(p.start)) + ' · ' : '') + p.title);
-  if (p.note) when = p.note + ' · ' + p.title;
-  return '<div class="pick ' + p.k + ' ' + (p.res || '') + '"><span class="ic gloss">' + (p.k === 'f' ? '⚽' : '🏇') + '</span>'
+  var sp = SPORTS[p.k] || { icon: '★' }, e = est(p);
+  var sc = p.res === 'won' ? '+' + p.pts : p.res === 'lost' ? '0' : p.res === 'void' ? '+10' : (e == null ? 'SP' : (p.k === 'r' ? '≈' : '') + e);
+  var lab = p.res === 'won' ? 'points' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : (e == null ? 'odds × 10' : 'pts if it wins');
+  var when = (p.note ? p.note + ' · ' : (dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow · ') + (p.k === 'r' ? '' : fmtT.format(new Date(p.start)) + ' · ')) + p.title;
+  return '<div class="pick ' + p.k + ' ' + (p.res || '') + '"><span class="ic gloss">' + sp.icon + '</span>'
     + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
-function renderPacks(){
-  var mine = S.packs.filter(function(p){ return p.mine; });
-  if (!mine.length) { $('packs').innerHTML = '<div class="state"><b>No tickets yet</b>Get your first ticket for five picks and an instant prize.</div>'; return; }
-  $('packs').innerHTML = mine.map(function(pk){
-    var left = pk.picks.filter(function(p){ return !p.res; }).length;
-    return '<div class="pack' + (S.fresh === pk.id ? ' new' : '') + '"><div class="pk-h"><div><small>' + esc(dayName(pk.day)) + '</small><b>' + esc(String(pk.name).replace('Your pack', 'Ticket')) + '</b></div>'
-      + '<div class="pts"><small>Points</small><b class="num pk-h-b">' + pk.pts + '</b></div></div>'
-      + couldBox(pk)
-      + pk.picks.map(pickRow).join('')
-      + (pk.shown ? '<div class="inst done"><span>Instant prize</span><b>' + gbp(pk.inst) + '</b></div>'
-                  : '<button class="inst" data-inst="' + esc(pk.id) + '"><span>Reveal instant prize</span><span>★</span></button>')
-      + '<div class="foot"><span>' + (pk.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (pk.prize ? 'Paid ' + gbp(pk.prize) : '') + '</span></div></div>';
-  }).join('');
+function couldBox(t){
+  var open = t.picks.filter(function(p){ return !p.res; }), L = ladder(t);
+  var max = t.pts + open.reduce(function(a, p){ return a + (est(p) || 0); }, 0);
+  var locked = tier(t, t.pts), reach = tier(t, max), next = L.filter(function(m){ return m[0] > t.pts; })[0];
+  var chips = '<div class="ms">' + L.map(function(m){
+    return '<i class="' + (t.pts >= m[0] ? 'hit' : (!t.done && max >= m[0] ? '' : 'no')) + '">' + m[0] + ' pts · ' + cash(m[1]) + '</i>'; }).join('') + '</div>';
+  var big, line, flat = false;
+  if (t.done) {
+    if (t.prize) { big = 'Won ' + cash(t.prize); line = 'Finished on ' + t.pts + ' points.'; }
+    else { big = 'No prize'; line = 'Finished on ' + t.pts + ' points. The first milestone is ' + L[0][0] + '.'; flat = true; }
+  } else if (locked) {
+    big = cash(locked) + ' locked in';
+    line = 'You have ' + t.pts + ' points.' + (reach > locked ? ' Could still reach ' + cash(reach) + ' — your remaining picks are worth about ' + (max - t.pts) + ' more.' : next ? ' Next milestone is ' + next[0] + ' — this ticket tops out around ' + max + '.' : '');
+  } else if (reach) {
+    big = 'Could win ' + cash(reach);
+    line = 'If your ' + (open.length === 5 ? 'five' : open.length + ' remaining') + ' pick' + (open.length === 1 ? '' : 's') + ' all win you’d have about ' + max + ' points. First prize kicks in at ' + L[0][0] + ' points (' + cash(L[0][1]) + ').';
+  } else { big = 'Out of reach'; line = 'This ticket can reach about ' + max + ' points. The first milestone is ' + L[0][0] + '.'; flat = true; }
+  return '<div class="could' + (flat ? ' flat' : '') + '"><b>' + big + '</b><span>' + line + '</span></div>' + chips;
+}
+function ticketCard(t){
+  var left = t.picks.filter(function(p){ return !p.res; }).length, m = mult(t);
+  var tag = t.done ? (t.prize ? '<span class="tag won">Won ' + cash(t.prize) + '</span>' : '<span class="tag">No prize</span>') : '<span class="tag live">' + left + ' to run</span>';
+  return '<details class="pack' + (S.fresh === t.id ? ' new' : '') + '" data-t="' + esc(t.id) + '"' + (S.open[t.id] ? ' open' : '') + '><summary>'
+    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + cash(t.price || ENTRY) + (m > 1 ? ' · prizes ×' + m : '') + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
+    + tag + '<span class="tpts num">' + t.pts + '</span><span class="chev">›</span></summary><div class="tbody">'
+    + couldBox(t) + t.picks.map(pickRow).join('')
+    + (t.shown ? '<div class="inst done"><span>Instant prize</span><b>' + gbp(t.inst) + '</b></div>'
+               : '<button class="inst" data-inst="' + esc(t.id) + '"><span>Reveal instant prize</span><span>★</span></button>')
+    + '<div class="foot"><span>' + (t.done ? 'All results in' : left + ' of 5 still to run') + '</span><span>' + (t.prize ? 'Paid ' + gbp(t.prize) : '') + '</span></div></div></details>';
+}
+
+/* ---------- tabs ---------- */
+function modeChips(attr){
+  return [['all', 'All sports']].concat(KEYS.map(function(k){ return [k, SPORTS[k].name]; })).map(function(o){
+    var d = dealDay(o[0]), n = d ? pool(d, o[0]).length : 0;
+    return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : SPORTS[o[0]].icon + ' ') + esc(o[1])
+      + '<small>' + (S.events ? (n ? n + ' events' : 'none left') : '…') + '</small></button>'; }).join('');
+}
+function renderPlay(){
+  $('modes').innerHTML = modeChips('data-mode');
+  $('prices').innerHTML = PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('');
+  var m = S.price / ENTRY, key = S.mode === 'all' ? 'mix' : (LADDERS[S.mode] ? S.mode : 'mix');
+  $('sumline').innerHTML = (m > 1 ? '£' + S.price + ' buys ' + m + ' entries on the same five picks, so every prize is ×' + m + '. ' : 'One entry on five picks. ')
+    + 'Milestones from <b>' + cash(PRIZE[0] * m) + '</b> at ' + LADDERS[key][0] + ' points up to <b>' + cash(PRIZE[6] * m) + '</b>, plus an instant prize of up to <b>' + cash(100 * m) + '</b>.';
+  $('buy').textContent = 'Get your ticket · £' + S.price;
+  var d = dealDay(S.mode), sub = $('sub');
+  $('buy').disabled = !d || S.bal < S.price;
+  if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
+    : !d ? 'No tickets available for that choice right now — not enough events left.' : S.bal < S.price ? 'Not enough demo balance. Add demo funds under Account.'
+    : 'Picks drawn from ' + dayName(d).toLowerCase() + '’s events.';
+}
+function renderEvents(){
+  var d = dealDay(S.mode) || dayKey(Date.now()), list = pool(d, S.mode);
+  var h = '<div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
+    + '<p class="note" style="margin:0 2px 16px">These are the events your picks can be drawn from, with the points each selection scores if it wins. Your choice here is the same as on the Play tab.</p>';
+  if (!S.events) h += '<div class="state">Loading events…</div>';
+  else if (!list.length) h += '<div class="state"><b>Nothing left to draw from</b>New events appear as they are priced up.</div>';
+  else {
+    h += '<h2>' + esc(dayName(d)) + ' · ' + list.length + ' events</h2>';
+    list.forEach(function(e){
+      var sp = SPORTS[e.k];
+      h += '<details class="ev ' + e.k + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + sp.icon + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
+        + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + (s.price ? (s.est ? '≈' : '') + Math.round(s.price * 10) + ' pts' : 'SP × 10') + '</span></div>'; }).join('') + '</details>';
+    });
+  }
+  $('events').innerHTML = h;
+}
+function renderAccount(){
+  var T = S.tickets, spent = 0, won = 0;
+  T.forEach(function(t){ spent += t.price || ENTRY; won += (t.prize || 0) + (t.shown ? t.inst || 0 : 0); });
+  var h = '<div class="stats"><div class="stat"><small>Balance</small><b class="num">' + gbp(S.bal) + '</b></div><div class="stat"><small>Tickets</small><b class="num">' + T.length + '</b></div>'
+    + '<div class="stat"><small>Spent</small><b class="num">' + gbp(spent) + '</b></div><div class="stat"><small>Won</small><b class="num">' + gbp(won) + '</b></div></div>'
+    + '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-reset>Clear my tickets</button>';
+  var groups = [['Open tickets', function(t){ return !t.done; }], ['Settled tickets', function(t){ return t.done; }]];
+  if (!T.length) h += '<div class="state" style="margin-top:22px"><b>No tickets yet</b>Get your first ticket on the Play tab.</div>';
+  groups.forEach(function(g){ var l = T.filter(g[1]); if (l.length) h += '<h2>' + g[0] + '</h2>' + l.map(ticketCard).join(''); });
+  h += '<p class="note">Demo account: tickets and balance are kept on this device only. Sign-in, deposits and withdrawals arrive with the full launch.</p>';
+  $('account').innerHTML = h;
 }
 function renderPrizes(){
-  var h = '<h2>Points milestones</h2><div class="board">' + MILES.map(function(m){
-    return '<div class="rowb"><span class="nm"><b>' + m[0].toLocaleString('en-GB') + ' points</b></span><span class="sc2 num">£' + m[1] + '</span></div>'; }).join('') + '</div>'
-    + '<p class="note">Each ticket pays the highest milestone it reaches, once all five results are in.</p>'
+  var m = S.price / ENTRY, views = [['mix', 'Mixed ticket']].concat(KEYS.filter(function(k){ return LADDERS[k]; }).map(function(k){ return [k, SPORTS[k].name + ' only']; }));
+  var h = '<div class="lab">Ticket type</div><div class="opts">' + views.map(function(v){ return '<button class="opt" data-view="' + v[0] + '" aria-pressed="' + (S.view === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</div>'
+    + '<div class="lab">Ticket price</div><div class="opts">' + PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('') + '</div>'
+    + '<h2>Points milestones</h2><div class="board">' + LADDERS[S.view].map(function(pts, i){
+      return '<div class="rowb"><span class="nm"><b>' + pts.toLocaleString('en-GB') + ' points</b></span><span class="sc2 num">' + cash(PRIZE[i] * m) + '</span></div>'; }).join('') + '</div>'
+    + '<p class="note">A ticket pays the highest milestone it reaches, once all five results are in. Milestones differ by ticket type because racing and football score differently.</p>'
     + '<h2>Instant prize on every ticket</h2><div class="board">' + INSTANT.map(function(r){
-      return '<div class="rowb"><span class="nm"><b>' + short(r[1]) + '</b><span>' + (r[0] >= 0.01 ? Math.round(r[0] * 100) + ' in 100 tickets' : Math.round(r[0] * 1000) + ' in 1,000 tickets') + '</span></span></div>'; }).join('') + '</div>'
+      return '<div class="rowb"><span class="nm"><b>' + cash(r[1] * m) + '</b><span>' + (r[0] >= 0.01 ? Math.round(r[0] * 100) + ' in 100 tickets' : Math.round(r[0] * 1000) + ' in 1,000 tickets') + '</span></span></div>'; }).join('') + '</div>'
     + '<h2>Scoring</h2><p class="note" style="margin-top:0">A winning pick scores its odds times ten. A 7/2 winner is 4.5 in decimal, so 45 points. A football pick at 3.10 scores 31. Losers score nothing. Non-runners and postponed matches score 10.</p>'
-    + '<button class="link" data-reset>Reset demo balance and clear my tickets</button>';
+    + '<a class="btn2" href="rules.html">Full rules</a><a class="btn2" href="free-entry.html">Free entry route</a>';
   $('prizes').innerHTML = h;
 }
 function render(){
   $('bal').textContent = gbp(S.bal);
-  var d = dealDay(), sub = $('sub');
-  $('buy').disabled = !d || S.bal < PRICE;
-  if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.football && !S.racing ? 'Loading today’s events…'
-    : !d ? 'No tickets available right now — not enough events left today.' : S.bal < PRICE ? 'Demo balance used up. Reset it under Prizes.'
-    : 'Drawn from ' + dayName(d).toLowerCase() + '’s events · ' + pools(d).races.length + ' races, ' + pools(d).games.length + ' matches';
-  ['packs', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
+  ['play', 'events', 'account', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
-  if (S.tab === 'packs') renderPacks(); else renderPrizes();
+  if (S.tab === 'play') renderPlay(); else if (S.tab === 'events') renderEvents(); else if (S.tab === 'account') renderAccount(); else renderPrizes();
   S.fresh = null;
 }
 
@@ -391,12 +543,17 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('button'); if (!t) return;
   var d = t.dataset;
   if (t.id === 'buy') buy();
-  else if (d.tab) { S.tab = d.tab; $('sub').className = 'sub'; render(); if (d.tab !== 'prizes') refresh(); }
-  else if (d.inst) { var pk = S.packs.filter(function(p){ return p.id === d.inst; })[0]; if (pk && !pk.shown) { pk.shown = true; S.bal = Math.round((S.bal + pk.inst) * 100) / 100; save(); render(); } }
-  else if ('reset' in d) { S.bal = START_BAL; S.packs = []; save(); $('sub').className = 'sub'; render(); }
+  else if (d.tab) { S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
+  else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
+  else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
+  else if (d.view) { S.view = d.view; render(); }
+  else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = Math.round((S.bal + k.inst) * 100) / 100; save(); render(); } }
+  else if ('topup' in d) { S.bal = Math.round((S.bal + 100) * 100) / 100; save(); render(); }
+  else if ('reset' in d) { S.tickets = []; save(); render(); }
 });
+document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
-window.__h5 = { S: S, apply: apply, deal: deal, dealDay: dealDay, tier: tier };
+window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, tier: tier, ladder: ladder };
 render(); load(); refresh();
 setInterval(function(){ load(); refresh(); }, 120000);
 })();
