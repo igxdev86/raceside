@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turf &amp; Terrace — Football and Horse Racing Betting</title>
+<meta name="description" content="Football at fixed prices, horse racing at SP. Demo sportsbook.">
+<meta name="theme-color" content="#0e3b2c">
+<style>
+:root{
+  --paper:#f3f0e8; --card:#fffdf8; --ink:#14201a; --mute:#66706a; --line:#e2ddd0;
+  --green:#0e3b2c; --green2:#17543f; --amber:#f5b301; --amber-ink:#2b2000;
+  --win:#12804a; --lose:#b3261e; --void:#7a6a2a;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{background:var(--green);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px}
+.brand{font-weight:900;font-style:italic;letter-spacing:.02em;font-size:20px;line-height:1;white-space:nowrap}
+.brand b{color:var(--amber);font-weight:900}
+.bal{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.bal small{font-weight:600;opacity:.75;margin-right:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:rgba(255,255,255,.72);padding:11px 4px 10px;font-weight:700;font-size:15px;min-width:0}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--amber)}
+nav .cnt{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--amber);color:var(--amber-ink);font-size:12px}
+
+/* shared */
+main{padding-top:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 14px;margin:0 -14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:22px 2px 10px;font-weight:800}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.meta{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span:last-child{flex:none}
+.teams{font-weight:700;font-size:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.teams i{font-style:normal;color:var(--mute);font-weight:500;margin:0 5px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.px{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.px span{font-size:11.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px b{font-size:16px;font-variant-numeric:tabular-nums}
+.px[aria-pressed=true]{background:var(--amber);border-color:var(--amber)}
+.px[aria-pressed=true] span,.px[aria-pressed=true] b{color:var(--amber-ink)}
+.px:disabled{opacity:.45;cursor:default}
+.more{background:none;border:0;color:var(--green2);font-weight:700;font-size:13.5px;padding:12px 2px 0}
+.mk{font-size:12px;color:var(--mute);font-weight:700;margin:14px 2px 7px;text-transform:uppercase;letter-spacing:.06em}
+.state{text-align:center;color:var(--mute);padding:44px 16px;font-size:15px}
+.state b{display:block;color:var(--ink);margin-bottom:6px}
+
+/* racing */
+.race summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+.race summary::-webkit-details-marker{display:none}
+.time{flex:none;background:var(--green);color:#fff;border-radius:10px;padding:8px 9px;font-weight:800;font-size:15px;min-width:58px;text-align:center}
+.rt{min-width:0;flex:1}
+.rt b{display:block;font-size:15.5px;overflow-wrap:anywhere}
+.rt span{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex:none;color:var(--mute);font-size:18px;transition:transform .15s}
+.race[open] .chev{transform:rotate(90deg)}
+.terms{font-size:12.5px;color:var(--mute);background:var(--paper);border-radius:9px;padding:9px 11px;margin:14px 0 4px}
+.runner{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.runner:first-of-type{border-top:0}
+.silk{flex:none;width:34px;height:34px;object-fit:contain}
+.no{flex:none;width:22px;text-align:center;font-weight:800;font-size:15px}
+.hn{min-width:0;flex:1}
+.hn b{display:block;font-size:15px;overflow-wrap:anywhere}
+.hn span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp{flex:none;width:64px;min-height:48px}
+
+/* my bets */
+.bet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tag{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--paper);color:var(--mute)}
+.tag.won{background:#dff3e8;color:var(--win)} .tag.lost{background:#f8e1df;color:var(--lose)} .tag.void{background:#f3ecd2;color:var(--void)} .tag.open{background:#e3ecf7;color:#22507f}
+.leg{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.leg div{min-width:0}
+.leg b{display:block;overflow-wrap:anywhere}
+.leg span{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.leg em{font-style:normal;font-weight:700;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.leg em.won{color:var(--win)} .leg em.lost{color:var(--lose)} .leg em.void{color:var(--void)}
+.tot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font-size:14px;color:var(--mute)}
+.tot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--green2);font-weight:700;text-decoration:underline;padding:10px 2px;font-size:14px}
+
+/* slip */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%)}
+.bar button{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:592px;margin:0 auto;background:var(--green);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(14,59,44,.28)}
+.bar button span:last-child{color:var(--amber)}
+.bar[hidden]{display:none}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,20,15,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--paper);width:100%;max-width:620px;max-height:90vh;max-height:90dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.ph b{font-size:17px}
+.ph button{background:none;border:0;font-size:15px;font-weight:700;color:var(--green2);padding:6px}
+.pb{overflow-y:auto;padding:14px 14px 6px;-webkit-overflow-scrolling:touch}
+.pf{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.sel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sel .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sel .t div{min-width:0}
+.sel .t b{display:block;font-size:15px;overflow-wrap:anywhere}
+.sel .t span{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.sel .x{background:none;border:0;font-size:20px;line-height:1;color:var(--mute);padding:2px 6px;flex:none}
+.sel .o{font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.stk{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.stk label{font-size:13px;color:var(--mute);font-weight:600}
+.inp{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:112px}
+.inp i{font-style:normal;color:var(--mute);font-weight:700}
+.inp input{border:0;outline:0;background:none;font:inherit;font-weight:700;width:100%;padding:10px 4px;min-width:0;font-variant-numeric:tabular-nums}
+.ew{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;margin-left:auto}
+.ew input{width:20px;height:20px;accent-color:var(--green)}
+.ret{font-size:12.5px;color:var(--mute);margin-top:8px}
+.sum{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:5px;gap:10px}
+.sum b{font-variant-numeric:tabular-nums}
+.go{width:100%;background:var(--amber);color:var(--amber-ink);border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16.5px;margin-top:10px}
+.go:disabled{opacity:.5}
+.msg{font-size:13.5px;color:var(--lose);margin-top:8px;min-height:1px}
+.msg.ok{color:var(--win)}
+
+footer{color:var(--mute);font-size:12.5px;padding:26px 2px 10px;line-height:1.6}
+footer b{color:var(--ink)}
+@media (min-width:480px){.px b{font-size:17px}.brand{font-size:22px}}
+@media (max-width:359px){.brand{font-size:17px}.bal small{display:none}.sp{width:56px}.silk{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">TURF <b>&amp;</b> TERRACE</div>
+      <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="football" aria-selected="true">Football</button>
+      <button role="tab" data-tab="racing" aria-selected="false">Racing</button>
+      <button role="tab" data-tab="bets" aria-selected="false">My bets<span class="cnt" id="openCnt" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="football"></section>
+  <section id="racing" hidden></section>
+  <section id="bets" hidden></section>
+
+  <footer>
+    <b>18+ · Demo sportsbook.</b> Bets are placed with a play balance — no real money is taken or paid.
+    Football bets are settled on the 90-minute result at the price shown. Horse racing bets are settled at SP (starting price).
+    Each-way: 5–7 runners ¼ odds 2 places · 8+ runners ⅕ odds 3 places · handicaps 12–15 runners ¼ odds 3 places · handicaps 16+ runners ¼ odds 4 places · 4 or fewer runners win only.
+    Non-runners are void and stakes returned. BeGambleAware.org
+  </footer>
+</main>
+
+<div class="bar" id="bar" hidden><button id="openSlip"><span id="barL">Bet slip</span><span id="barR"></span></button></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-label="Bet slip">
+    <div class="ph"><b>Bet slip</b><span><button id="clearSlip">Clear</button><button id="closeSlip">Close</button></span></div>
+    <div class="pb" id="slipBody"></div>
+    <div class="pf">
+      <div class="sum"><span>Total stake</span><b id="sumStake">£0.00</b></div>
+      <div class="sum"><span>Potential returns</span><b id="sumRet">—</b></div>
+      <button class="go" id="place">Place bets</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var START_BAL = 100;
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var gbp = function(n){ return '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+var dec = function(n){ return (Math.round(n * 100) / 100).toFixed(2); };
+var store = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+var S = {
+  tab: 'football', football: null, racing: null, ferr: null, rerr: null,
+  comp: 'All', meet: null, open: {}, more: {},
+  bal: store.get('tt_bal', START_BAL), bets: store.get('tt_bets', []), slip: store.get('tt_slip', []),
+  stakes: {}, ew: {}, acca: ''
+};
+var save = function(){ store.set('tt_bal', S.bal); store.set('tt_bets', S.bets); store.set('tt_slip', S.slip); };
+
+/* ---------- time ---------- */
+var fmtT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+var fmtD = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
+var fmtK = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
+var dayLabel = function(iso){
+  var k = fmtK.format(new Date(iso)), t = fmtK.format(new Date()), tm = fmtK.format(new Date(Date.now() + 864e5));
+  return k === t ? 'Today' : k === tm ? 'Tomorrow' : fmtD.format(new Date(iso));
+};
+var started = function(iso){ return !iso || new Date(iso).getTime() <= Date.now(); };
+
+/* ---------- each-way terms ---------- */
+function ewTerms(n, hcap){
+  if (n <= 4) return { places: 0, frac: 0, txt: 'Win only (4 or fewer runners)' };
+  if (n <= 7) return { places: 2, frac: 0.25, txt: 'Each-way ¼ odds, 2 places' };
+  if (hcap && n >= 16) return { places: 4, frac: 0.25, txt: 'Each-way ¼ odds, 4 places' };
+  if (hcap && n >= 12) return { places: 3, frac: 0.25, txt: 'Each-way ¼ odds, 3 places' };
+  return { places: 3, frac: 0.2, txt: 'Each-way ⅕ odds, 3 places' };
+}
+
+/* ---------- selections ---------- */
+var F_LABEL = { H: 'Match result', D: 'Match result', A: 'Match result', BY: 'Both teams to score', BN: 'Both teams to score' };
+function fSel(m, sel){
+  var pick = sel === 'H' ? m.home : sel === 'A' ? m.away : sel === 'D' ? 'Draw' : sel === 'BY' ? 'Yes' : sel === 'BN' ? 'No'
+    : (sel[0] === 'O' ? 'Over ' : 'Under ') + sel.slice(1) + ' goals';
+  return { k: 'f', id: m.id + '|' + sel, ev: m.id, sel: sel, title: m.home + ' v ' + m.away, pick: pick,
+    market: F_LABEL[sel] || 'Total goals', price: m.px[sel], start: m.ko };
+}
+function rSel(race, x){
+  return { k: 'r', id: race.id + '|' + x.hid, ev: race.id, hid: x.hid, title: race.t + ' ' + race.course, pick: (x.num ? x.num + '. ' : '') + x.h,
+    market: 'To win', price: null, start: race.off, date: race.date, course: race.course, t: race.t, hcap: !!race.hcap, n: race.runners.length };
+}
+var inSlip = function(id){ return S.slip.some(function(s){ return s.id === id; }); };
+function toggle(sel){
+  if (started(sel.start)) return;
+  if (inSlip(sel.id)) S.slip = S.slip.filter(function(s){ return s.id !== sel.id; });
+  else S.slip.push(sel);
+  save(); render();
+}
+
+/* ---------- data ---------- */
+function load(){
+  fetch('/api/book-football').then(function(r){ return r.json(); }).then(function(j){
+    if (!j.ok) throw new Error(j.error || 'feed'); S.football = j.matches; S.ferr = null; render();
+  }).catch(function(){ S.ferr = true; render(); });
+  fetch('/api/book-racing').then(function(r){ return r.json(); }).then(function(j){
+    if (!j.ok) throw new Error(j.error || 'feed'); S.racing = j.races; S.rerr = null; render();
+  }).catch(function(){ S.rerr = true; render(); });
+}
+
+/* ---------- settlement ---------- */
+var norm = function(s){ return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); };
+function settleFootballLeg(leg, m){
+  if (!m) return null;
+  if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void' };
+  if (m.status !== 'finished' || m.h == null || m.a == null) return null;
+  var h = m.h, a = m.a, t = h + a, s = leg.sel, w;
+  if (s === 'H') w = h > a; else if (s === 'D') w = h === a; else if (s === 'A') w = a > h;
+  else if (s === 'BY') w = h > 0 && a > 0; else if (s === 'BN') w = !(h > 0 && a > 0);
+  else if (s[0] === 'O') w = t > parseFloat(s.slice(1)); else if (s[0] === 'U') w = t < parseFloat(s.slice(1));
+  else return { res: 'void' };
+  return { res: w ? 'won' : 'lost', note: h + '–' + a };
+}
+function settleRacingLeg(leg, races){
+  var day = races.filter(function(r){ return r.date === leg.date; });
+  var race = null, run = null;
+  day.forEach(function(r){ r.runners.forEach(function(x){ if (x.hid === leg.hid) { race = r; run = x; } }); });
+  if (!run) {
+    var same = day.filter(function(r){ return norm(r.course) === norm(leg.course) && String(r.off).replace(/^0/, '') === String(leg.t).replace(/^0/, ''); })[0];
+    if (same && same.runners.length) return { res: 'void', note: 'Non-runner' };
+    if (Date.now() - new Date(leg.start).getTime() > 48 * 36e5) return { res: 'void', note: 'No result' };
+    return null;
+  }
+  var pos = parseInt(run.pos, 10), n = race.runners.length, tm = ewTerms(n, leg.hcap);
+  if (pos === 1 && !(run.spd > 1)) return null;           // wait for the SP to land
+  var placed = pos >= 1 && tm.places > 0 && pos <= tm.places;
+  return { res: pos === 1 ? 'won' : 'lost', placed: placed, places: tm.places, frac: tm.frac, spd: run.spd, sp: run.sp,
+    note: (pos >= 1 ? ['', '1st', '2nd', '3rd'][pos] || pos + 'th' : (run.pos || 'Unplaced')) + (run.sp ? ' · SP ' + run.sp : '') };
+}
+function settleBet(b){
+  var legs = b.legs;
+  if (legs.some(function(l){ return !l.res; })) {
+    if (b.type === 'acca' && legs.some(function(l){ return l.res === 'lost'; })) { b.status = 'lost'; b.ret = 0; return true; }
+    return false;
+  }
+  var l = legs[0], ret = 0;
+  if (b.type === 'acca') {
+    if (legs.some(function(x){ return x.res === 'lost'; })) ret = 0;
+    else ret = legs.reduce(function(p, x){ return p * (x.res === 'void' ? 1 : (x.k === 'r' ? x.spd : x.price)); }, b.stake);
+    b.status = ret === 0 ? 'lost' : legs.every(function(x){ return x.res === 'void'; }) ? 'void' : 'won';
+  } else if (l.res === 'void') { ret = b.cost; b.status = 'void'; }
+  else if (l.k === 'f') { ret = l.res === 'won' ? b.stake * l.price : 0; b.status = l.res; }
+  else {
+    var odds = l.spd || 0;
+    if (l.res === 'won') ret += b.stake * odds;
+    if (b.ew) {
+      if (l.places === 0) { if (l.res === 'won') ret += b.stake * odds; }       // all to win
+      else if (l.placed) ret += b.stake * (1 + (odds - 1) * l.frac);
+    }
+    b.status = ret > 0 ? 'won' : 'lost';
+  }
+  b.ret = Math.round(ret * 100) / 100;
+  return true;
+}
+function applyResults(j){
+  var byId = {}; (j.matches || []).forEach(function(m){ byId[m.id] = m; });
+  var changed = false;
+  S.bets.forEach(function(b){
+    if (b.status !== 'open') return;
+    b.legs.forEach(function(l){
+      if (l.res) return;
+      var o = l.k === 'f' ? settleFootballLeg(l, byId[l.ev]) : settleRacingLeg(l, j.races || []);
+      if (o) { for (var k in o) l[k] = o[k]; changed = true; }
+    });
+    if (settleBet(b)) { S.bal = Math.round((S.bal + b.ret) * 100) / 100; changed = true; }
+  });
+  if (changed) { save(); render(); }
+}
+function refresh(){
+  var dates = {}, ids = {};
+  S.bets.forEach(function(b){ if (b.status !== 'open') return; b.legs.forEach(function(l){
+    if (l.res || !started(l.start)) return;
+    if (l.k === 'f') ids[l.ev] = 1; else dates[l.date] = 1;
+  }); });
+  var d = Object.keys(dates), m = Object.keys(ids);
+  if (!d.length && !m.length) return Promise.resolve();
+  return fetch('/api/book-results?dates=' + d.join(',') + '&matches=' + m.join(',')).then(function(r){ return r.json(); })
+    .then(function(j){ if (j.ok) applyResults(j); }).catch(function(){});
+}
+
+/* ---------- render: football ---------- */
+function pxBtn(sel, label){
+  var dis = started(sel.start) || !(sel.price > 1);
+  return '<button class="px" data-f="' + esc(sel.id) + '" aria-pressed="' + inSlip(sel.id) + '"' + (dis ? ' disabled' : '') + '><span>' + esc(label) + '</span><b>' + (sel.price > 1 ? dec(sel.price) : '—') + '</b></button>';
+}
+function renderFootball(){
+  var el = $('football');
+  if (S.ferr && !S.football) { el.innerHTML = '<div class="state"><b>Football prices are not loading</b>The feed did not answer. Try again in a minute.</div>'; return; }
+  if (!S.football) { el.innerHTML = '<div class="state">Loading football…</div>'; return; }
+  var live = S.football.filter(function(m){ return !started(m.ko); });
+  if (!live.length) { el.innerHTML = '<div class="state"><b>No football priced up right now</b>New matches appear as prices come in.</div>'; return; }
+  var comps = []; live.forEach(function(m){ if (comps.indexOf(m.comp) < 0) comps.push(m.comp); });
+  comps.sort();
+  if (S.comp !== 'All' && comps.indexOf(S.comp) < 0) S.comp = 'All';
+  var h = '<div class="chips">' + ['All'].concat(comps).map(function(c){
+    return '<button class="chip" data-comp="' + esc(c) + '" aria-pressed="' + (S.comp === c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+  var last = '';
+  live.filter(function(m){ return S.comp === 'All' || m.comp === S.comp; }).forEach(function(m){
+    var d = dayLabel(m.ko);
+    if (d !== last) { h += '<h2>' + d + '</h2>'; last = d; }
+    h += '<div class="card"><div class="meta"><span>' + esc(m.comp) + '</span><span class="num">' + fmtT.format(new Date(m.ko)) + '</span></div>'
+      + '<div class="teams">' + esc(m.home) + '<i>v</i>' + esc(m.away) + '</div>'
+      + '<div class="row3">' + pxBtn(fSel(m, 'H'), 'Home') + pxBtn(fSel(m, 'D'), 'Draw') + pxBtn(fSel(m, 'A'), 'Away') + '</div>';
+    var extra = Object.keys(m.px).filter(function(k){ return 'HDA'.indexOf(k) < 0; });
+    if (extra.length) {
+      if (S.more[m.id]) {
+        if (m.px.BY || m.px.BN) h += '<div class="mk">Both teams to score</div><div class="row2">' + pxBtn(fSel(m, 'BY'), 'Yes') + pxBtn(fSel(m, 'BN'), 'No') + '</div>';
+        var lines = ['1.5', '2.5', '3.5'].filter(function(L){ return m.px['O' + L] || m.px['U' + L]; });
+        if (lines.length) h += '<div class="mk">Total goals</div><div class="row2">' + lines.map(function(L){
+          return pxBtn(fSel(m, 'O' + L), 'Over ' + L) + pxBtn(fSel(m, 'U' + L), 'Under ' + L); }).join('') + '</div>';
+        h += '<button class="more" data-more="' + esc(m.id) + '">Fewer markets</button>';
+      } else h += '<button class="more" data-more="' + esc(m.id) + '">More markets</button>';
+    }
+    h += '</div>';
+  });
+  el.innerHTML = h;
+}
+
+/* ---------- render: racing ---------- */
+function renderRacing(){
+  var el = $('racing');
+  if (S.rerr && !S.racing) { el.innerHTML = '<div class="state"><b>Racecards are not loading</b>The racing feed did not answer. Try again in a minute.</div>'; return; }
+  if (!S.racing) { el.innerHTML = '<div class="state">Loading racecards…</div>'; return; }
+  var live = S.racing.filter(function(r){ return !started(r.off); });
+  if (!live.length) { el.innerHTML = '<div class="state"><b>No races to bet on right now</b>Tomorrow’s cards appear once declarations are in.</div>'; return; }
+  var meets = [], seen = {};
+  live.forEach(function(r){ var k = r.date + '|' + r.course; if (!seen[k]) { seen[k] = 1; meets.push({ k: k, label: r.course.replace(/\s*\(AW\)/, ''), day: dayLabel(r.off) }); } });
+  if (S.meet !== 'next' && !seen[S.meet]) S.meet = 'next';
+  var h = '<div class="chips"><button class="chip" data-meet="next" aria-pressed="' + (S.meet === 'next') + '">Next off</button>' + meets.map(function(m){
+    return '<button class="chip" data-meet="' + esc(m.k) + '" aria-pressed="' + (S.meet === m.k) + '">' + esc(m.label) + (m.day === 'Today' ? '' : ' · ' + esc(m.day === 'Tomorrow' ? 'Tmrw' : m.day)) + '</button>'; }).join('') + '</div>';
+  var list = S.meet === 'next' ? live.slice(0, 6) : live.filter(function(r){ return r.date + '|' + r.course === S.meet; });
+  var last = '';
+  list.forEach(function(r, i){
+    var d = dayLabel(r.off);
+    if (d !== last) { h += '<h2>' + d + '</h2>'; last = d; }
+    var isOpen = S.open[r.id] != null ? S.open[r.id] : (i === 0);
+    var tm = ewTerms(r.runners.length, r.hcap);
+    var bits = [r.runners.length + ' runners', r.dist ? r.dist + 'f' : '', r.going, r.cls ? 'Class ' + r.cls : ''].filter(Boolean).join(' · ');
+    h += '<details class="card race" data-race="' + esc(r.id) + '"' + (isOpen ? ' open' : '') + '><summary><span class="time num">' + esc(r.t) + '</span>'
+      + '<span class="rt"><b>' + esc(r.course) + '</b><span>' + esc(r.name) + '</span><span>' + esc(bits) + '</span></span><span class="chev">›</span></summary>'
+      + '<div class="terms">All bets settled at SP · ' + tm.txt + '</div>';
+    r.runners.forEach(function(x){
+      var sel = rSel(r, x);
+      h += '<div class="runner">' + (x.sk ? '<img class="silk" loading="lazy" alt="" src="' + esc(x.sk) + '">' : '')
+        + '<span class="no num">' + esc(x.num || '') + '</span>'
+        + '<span class="hn"><b>' + esc(x.h) + '</b><span>' + esc([x.j, x.tr].filter(Boolean).join(' · ')) + '</span>'
+        + '<span class="num">' + esc([x.form ? 'Form ' + x.form : '', x.g ? 'Guide ' + dec(x.g) : ''].filter(Boolean).join(' · ')) + '</span></span>'
+        + '<button class="px sp" data-r="' + esc(sel.id) + '" aria-pressed="' + inSlip(sel.id) + '"><b>SP</b></button></div>';
+    });
+    h += '</details>';
+  });
+  el.innerHTML = h;
+}
+
+/* ---------- render: my bets ---------- */
+function legOdds(l){ return l.k === 'f' ? dec(l.price) : (l.sp ? 'SP ' + l.sp : 'SP'); }
+function renderBets(){
+  var el = $('bets');
+  if (!S.bets.length) { el.innerHTML = '<div class="state"><b>No bets yet</b>Pick a price in Football or tap SP on a horse to start a slip.</div><button class="link" data-reset>Reset demo balance to ' + gbp(START_BAL) + '</button>'; return; }
+  var groups = [['Open', function(b){ return b.status === 'open'; }], ['Settled', function(b){ return b.status !== 'open'; }]];
+  var h = '';
+  groups.forEach(function(g){
+    var list = S.bets.filter(g[1]); if (!list.length) return;
+    h += '<h2>' + g[0] + '</h2>';
+    list.forEach(function(b){
+      var name = b.type === 'acca' ? (b.legs.length === 2 ? 'Double' : b.legs.length === 3 ? 'Treble' : b.legs.length + '-fold accumulator') : (b.ew ? 'Each-way single' : 'Single');
+      h += '<div class="card bet"><div class="hd"><b>' + name + '</b><span class="tag ' + b.status + '">' + b.status + '</span></div>';
+      b.legs.forEach(function(l){
+        h += '<div class="leg"><div><b>' + esc(l.pick) + '</b><span>' + esc(l.market + ' · ' + l.title) + '</span>' + (l.note ? '<span>' + esc(l.note) + '</span>' : '') + '</div>'
+          + '<em class="' + (l.res || '') + '">' + legOdds(l) + '</em></div>';
+      });
+      h += '<div class="tot"><span>Stake <b>' + gbp(b.cost) + '</b></span><span>' + (b.status === 'open' ? 'Awaiting result' : 'Returns <b>' + gbp(b.ret) + '</b>') + '</span></div></div>';
+    });
+  });
+  h += '<button class="link" data-reset>Reset demo balance and clear bets</button>';
+  el.innerHTML = h;
+}
+
+/* ---------- render: slip ---------- */
+var stakeOf = function(v){ var n = parseFloat(v); return n > 0 ? Math.round(n * 100) / 100 : 0; };
+function accaOK(){
+  if (S.slip.length < 2) return false;
+  var ev = {}; return S.slip.every(function(s){ if (ev[s.ev]) return false; ev[s.ev] = 1; return true; });
+}
+function totals(){
+  var stake = 0, ret = 0, unknown = false;
+  S.slip.forEach(function(s){
+    var st = stakeOf(S.stakes[s.id]); if (!st) return;
+    stake += st * (s.k === 'r' && S.ew[s.id] ? 2 : 1);
+    if (s.k === 'f') ret += st * s.price; else unknown = true;
+  });
+  var a = accaOK() ? stakeOf(S.acca) : 0;
+  if (a) { stake += a; if (S.slip.some(function(s){ return s.k === 'r'; })) unknown = true; else ret += a * S.slip.reduce(function(p, s){ return p * s.price; }, 1); }
+  return { stake: Math.round(stake * 100) / 100, ret: ret, unknown: unknown };
+}
+function renderTotals(){
+  var t = totals();
+  $('sumStake').textContent = gbp(t.stake);
+  $('sumRet').textContent = !t.stake ? '—' : t.unknown ? (t.ret ? gbp(t.ret) + ' + SP returns' : 'Set at SP') : gbp(t.ret);
+  $('place').disabled = !t.stake;
+  S.slip.forEach(function(s){
+    var r = document.querySelector('[data-ret="' + CSS.escape(s.id) + '"]'); if (!r) return;
+    var st = stakeOf(S.stakes[s.id]);
+    r.textContent = s.k === 'f' ? (st ? 'Returns ' + gbp(st * s.price) : '') : (S.ew[s.id] ? 'Each-way: ' + (st ? gbp(st * 2) + ' total · ' : '') + ewTerms(s.n, s.hcap).txt.replace('Each-way ', '') : 'Returns set at SP');
+  });
+  var ar = $('accaRet'); if (ar) {
+    var a = stakeOf(S.acca), racing = S.slip.some(function(s){ return s.k === 'r'; });
+    ar.textContent = racing ? 'Racing legs settle at SP (win only)' : a ? 'Returns ' + gbp(a * S.slip.reduce(function(p, s){ return p * s.price; }, 1)) : '';
+  }
+}
+function renderSlip(){
+  var n = S.slip.length;
+  $('bar').hidden = !n;
+  $('barL').textContent = 'Bet slip · ' + n + (n === 1 ? ' selection' : ' selections');
+  $('barR').textContent = 'Open';
+  if (!n) { $('sheet').hidden = true; }
+  var h = '';
+  S.slip.forEach(function(s){
+    var gone = started(s.start);
+    h += '<div class="sel"><div class="t"><div><b>' + esc(s.pick) + '</b><span>' + esc(s.market + ' · ' + s.title) + '</span>' + (gone ? '<span style="color:var(--lose)">Started — remove to continue</span>' : '') + '</div>'
+      + '<span class="o">' + (s.k === 'f' ? dec(s.price) : 'SP') + '</span><button class="x" data-x="' + esc(s.id) + '" aria-label="Remove">×</button></div>'
+      + '<div class="stk"><label for="st' + esc(s.id) + '">Stake</label><span class="inp"><i>£</i><input id="st' + esc(s.id) + '" inputmode="decimal" placeholder="0.00" data-stake="' + esc(s.id) + '" value="' + esc(S.stakes[s.id] || '') + '"></span>'
+      + (s.k === 'r' && ewTerms(s.n, s.hcap).places ? '<label class="ew"><input type="checkbox" data-ew="' + esc(s.id) + '"' + (S.ew[s.id] ? ' checked' : '') + '>Each-way</label>' : '') + '</div>'
+      + '<div class="ret num" data-ret="' + esc(s.id) + '"></div></div>';
+  });
+  if (accaOK()) {
+    var racing = S.slip.some(function(s){ return s.k === 'r'; });
+    var nm = n === 2 ? 'Double' : n === 3 ? 'Treble' : n + '-fold accumulator';
+    h += '<div class="sel"><div class="t"><div><b>' + nm + '</b><span>All ' + n + ' selections to win</span></div><span class="o">' + (racing ? 'SP' : dec(S.slip.reduce(function(p, s){ return p * s.price; }, 1))) + '</span></div>'
+      + '<div class="stk"><label for="stAcca">Stake</label><span class="inp"><i>£</i><input id="stAcca" inputmode="decimal" placeholder="0.00" data-acca value="' + esc(S.acca) + '"></span></div><div class="ret num" id="accaRet"></div></div>';
+  } else if (n > 1) h += '<div class="ret" style="margin:0 2px 12px">Two picks from the same event can’t go in an accumulator.</div>';
+  $('slipBody').innerHTML = h;
+  renderTotals();
+}
+
+function place(){
+  var msg = $('msg'); msg.className = 'msg';
+  if (S.slip.some(function(s){ return started(s.start); })) { msg.textContent = 'One of your selections has started. Remove it first.'; return; }
+  var t = totals();
+  if (!t.stake) { msg.textContent = 'Enter a stake.'; return; }
+  if (t.stake > S.bal + 1e-9) { msg.textContent = 'Not enough balance — you have ' + gbp(S.bal) + '.'; return; }
+  var now = Date.now(), made = [];
+  var leg = function(s){ var l = {}; for (var k in s) l[k] = s[k]; return l; };
+  S.slip.forEach(function(s, i){
+    var st = stakeOf(S.stakes[s.id]); if (!st) return;
+    var ew = s.k === 'r' && !!S.ew[s.id] && ewTerms(s.n, s.hcap).places > 0;
+    made.push({ id: now + '-' + i, at: now, type: 'single', ew: ew, stake: st, cost: st * (ew ? 2 : 1), legs: [leg(s)], status: 'open', ret: 0 });
+  });
+  var a = accaOK() ? stakeOf(S.acca) : 0;
+  if (a) made.push({ id: now + '-a', at: now, type: 'acca', ew: false, stake: a, cost: a, legs: S.slip.map(leg), status: 'open', ret: 0 });
+  S.bets = made.concat(S.bets).slice(0, 200);
+  S.bal = Math.round((S.bal - t.stake) * 100) / 100;
+  S.slip = []; S.stakes = {}; S.ew = {}; S.acca = '';
+  save(); S.tab = 'bets'; render();
+}
+
+/* ---------- render: shell ---------- */
+function render(){
+  $('bal').textContent = gbp(S.bal);
+  var open = S.bets.filter(function(b){ return b.status === 'open'; }).length;
+  $('openCnt').hidden = !open; $('openCnt').textContent = open;
+  ['football', 'racing', 'bets'].forEach(function(t){ $(t).hidden = S.tab !== t; });
+  [].forEach.call(document.querySelectorAll('nav button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
+  if (S.tab === 'football') renderFootball(); else if (S.tab === 'racing') renderRacing(); else renderBets();
+  renderSlip();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target.closest('button,summary'); if (!t) { if (e.target.id === 'sheet') $('sheet').hidden = true; return; }
+  var d = t.dataset;
+  if (d.tab) { S.tab = d.tab; render(); window.scrollTo(0, 0); if (d.tab === 'bets') refresh(); }
+  else if (d.comp) { S.comp = d.comp; render(); }
+  else if (d.meet) { S.meet = d.meet; S.open = {}; render(); }
+  else if (d.more) { S.more[d.more] = !S.more[d.more]; render(); }
+  else if (d.f) { var p = d.f.split('|'), m = (S.football || []).filter(function(x){ return x.id === p[0]; })[0]; if (m) toggle(fSel(m, p[1])); }
+  else if (d.r) { var i = d.r.lastIndexOf('|'), race = (S.racing || []).filter(function(x){ return x.id === d.r.slice(0, i); })[0];
+    var x = race && race.runners.filter(function(y){ return y.hid === d.r.slice(i + 1); })[0]; if (x) toggle(rSel(race, x)); }
+  else if (d.x) { S.slip = S.slip.filter(function(s){ return s.id !== d.x; }); delete S.stakes[d.x]; delete S.ew[d.x]; save(); render(); }
+  else if ('reset' in d) { S.bal = START_BAL; S.bets = []; save(); render(); }
+  else if (t.id === 'openSlip') { $('msg').textContent = ''; $('sheet').hidden = false; }
+  else if (t.id === 'closeSlip') $('sheet').hidden = true;
+  else if (t.id === 'clearSlip') { S.slip = []; S.stakes = {}; S.ew = {}; S.acca = ''; save(); render(); }
+  else if (t.id === 'place') place();
+});
+document.addEventListener('toggle', function(e){ var r = e.target.dataset && e.target.dataset.race; if (r) S.open[r] = e.target.open; }, true);
+document.addEventListener('input', function(e){
+  var d = e.target.dataset; if (!d) return;
+  if (d.stake) S.stakes[d.stake] = e.target.value; else if ('acca' in d) S.acca = e.target.value; else return;
+  renderTotals();
+});
+document.addEventListener('change', function(e){ var d = e.target.dataset; if (d && d.ew) { S.ew[d.ew] = e.target.checked; renderTotals(); } });
+
+window.__tt = { S: S, ewTerms: ewTerms, applyResults: applyResults, render: render };
+render(); load(); refresh();
+setInterval(function(){ load(); refresh(); }, 120000);
+})();
+</script>
+</body>
+</html>
