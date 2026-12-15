@@ -34,6 +34,16 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
 
 `RACING_BASE` and `FOOTBALL_BASE` env vars override the two upstream hosts.
 
+- `book-sports.js` → other sports from The Odds API (the-odds-api.com), added 15 Dec 2026. Needs env var `ODDS_API_KEY` on the Vercel project; without it the endpoint answers `no-key` and the app simply shows no other sports. `?status=1` shows quota and in-season sports; `?scores=key,key` returns results.
+  - Only sports The Odds API publishes results for are used (NFL, NBA, NHL, MLB, Euroleague, college, NRL, AFL and some tennis). Cricket, boxing, MMA, darts and rugby union have no results feed there, so they cannot be settled and are left out.
+  - Two-way markets only; settled on the final score including overtime.
+  - Price used is the lower-middle price across UK bookmakers.
+  - **Quota:** 1 credit per sport per odds refresh, 2 per sport per results call. Defaults: 4 sports per refresh, cached 6 hours (`ODDS_SPORTS_MAX`, `ODDS_CACHE_SECS`); results cached 30 minutes. Check the plan's monthly allowance with `?status=1` and tune. The CDN cache is per region, so real usage can be a multiple of the arithmetic.
+
+**Football feed limits (not yet fixed):** `soccerboom/api/pool` drops matches 30 minutes before kick-off, covers eleven countries only and stops at 60 matches. On 15 Dec this hid 14 evening matches from 7:15pm. Fix by giving FIVEFOLD its own football endpoint when it moves to its own project.
+
+**Dealing:** today's events first; if fewer than five are left today the ticket is topped up from tomorrow. A ticket's series is the day it was bought.
+
 ## What is real and what is demo
 
 Real: events, prices, results, prize and rate logic, the pages and their wording.
@@ -93,7 +103,7 @@ Recommended shape when the third API arrives, so that sport number four, five an
 1. Add one server endpoint per provider that normalises to the common event shape above (`/api/ff-events?sport=tennis`), and one results endpoint that returns `{ eventId: { status, winner: selectionId, price } }`.
 2. Give every selection a fixed price at issue where the provider has one (as football does). Only use "price at the off" where the provider cannot give a reliable price in advance (as with racing SP).
 3. No per-sport tuning is needed any more: prizes come straight from each selection's odds.
-4. The mix (`deal()`) spreads picks round-robin across whatever sports have events that day. With three sports that becomes 2/2/1.
+4. The mix (`spread()`) deals round-robin across whatever sports have events. With three sports that is 2/2/1.
 5. Markets with more than one winner, handicaps or no draw need a `score()` that understands them. Keep to "one selection wins" markets.
 6. Every selection must carry decimal odds at issue; the prize is set from them.
 
