@@ -41,12 +41,23 @@ Demo only:
 - **Accounts.** The Account tab is per-device. No sign-in.
 - **Ticket issue.** Picks and the instant prize are drawn in the browser with `Math.random()`. A player could tamper with this. It must move to the server before real money.
 - **Settlement.** Done in the browser against `book-results`. Must move to the server.
-- **Free entry.** The page explains the route; nothing processes a postal entry yet.
+- **Free entry.** The page explains the route and the app spends free-entry credits, but nothing processes a real postal request yet.
+- **Series.** Counted per device. Real series need the server.
 - **Legal pages.** Drafts, each marked "Draft for legal review". Placeholders in square brackets: support email, privacy email, ICO registration number, withdrawal method.
 
 ## Game maths
 
-One entry = £2. A ticket carries 1–25 entries (prices £2, £5, £10, £20, £50); every prize is multiplied by the entries.
+One entry = £2. A ticket carries 1–25 entries (prices £2, £5, £10, £20, £50). No limit on tickets per player — Ryan wants players able to spend freely.
+
+**Series (the control mechanism, same idea as his instant-win games).** Entries are issued in series of 5,000 (`SERIES_SIZE`). When a series fills, the next opens straight away on the same events. For a full series (£10,000 of entries):
+
+- Instant prizes are an exact list (`DECK`), one per entry, drawn without replacement: 5 × £100, 20 × £25, 100 × £5, 300 × £1, 1,075 × 50p, 3,500 × 20p = **£3,037.50**.
+- Milestone prizes are paid from a fund of 50% of the series' entry value (`FUND_PCT`), floor £500 (`FUND_FLOOR`) = **£5,000**. If milestones won exceed the fund, all are reduced pro rata.
+- So the most a full series can pay is £8,037.50, leaving at least **£1,962.50 (19.6%)**. On a typical series, simulated milestones come to about £4,150, leaving about £2,800 (28%).
+- The £500 floor is the only uncovered risk: a small, part-sold series can pay more than it took. At most one series per day is part-sold.
+- Free entries take slots in the series and count towards the fund at £2 each, but bring in no money.
+
+These percentages are Claude's starting numbers, not Ryan's decision. Change `DECK`, `FUND_PCT`, `FUND_FLOOR` and `SERIES_SIZE` to set the margin.
 
 Milestones (points → prize per entry £1 / £2 / £5 / £10 / £25 / £100 / £250):
 
@@ -56,11 +67,11 @@ Milestones (points → prize per entry £1 / £2 / £5 / £10 / £25 / £100 / �
 
 A ticket whose five picks are all one sport uses that sport's ladder; anything else uses the all-sports ladder.
 
-Instant prize per entry: £100 (0.1%), £25 (0.9%), £5 (4%), £1 (10%), 50p (25%), 20p (60%) — average 87p.
+Simulated on the 15 Dec 2026 evening events (1–2 million tickets per type, guide price standing in for SP, win chance taken as the price with the overround removed): milestones pay about 83p (all sports), 80p (racing), 83p (football) per £2 entry. One evening's sample; re-run across many days before fixing the ladders. Real racing returns are likely lower than simulated because outsiders win less often than their price implies.
 
-Simulated on the 15 Dec 2026 evening events (1–2 million tickets per type, guide price standing in for SP, win chance taken as the price with the overround removed): milestones pay back about 83p (all sports), 80p (racing), 83p (football) per £2 entry. With the instant prize that is roughly £1.70 back per £2, about 85%. This is one evening's sample; re-run it across many days before fixing the ladders. Real racing returns are likely lower than simulated because outsiders win less often than their price implies.
+**Free entries are account credits.** A processed postal request adds one free entry (`ff_credits` in the demo) to the account. Credits are used automatically in place of £2 on the next ticket, stack up to 25 on one ticket, and can be used on any sports and any open series. The demo has an "Add a free entry (demo)" button standing in for the admin screen.
 
-No cap on points per pick or on daily payout. A £50 ticket's top milestone is £6,250 and its top instant prize is £2,500.
+In the demo, series and the fund only see the tickets on one device. On the server, a series must be a database row with its remaining deck, and ticket issue must take entries from it inside a transaction.
 
 ## How to add another sport (the third API)
 
@@ -108,14 +119,16 @@ The rules page describes the launch product. The demo does not yet do these:
 - Dead heats (rules: half odds; code: full SP for any horse shown in first place).
 - "Event already started when the ticket was issued → 10 points" (code never issues on a started event by its clock, but has no server check).
 - Spending limits and account closure.
+- A ticket that straddles two series is counted wholly in the first.
 
 ## Open questions for Ryan / his solicitor
 
 1. **Is it a free draw or betting?** Picks are random and there is a free route, which is the basis for treating it as a prize draw. But prizes turn on sports results, and letting players narrow to one sport moves a step towards choosing. Needs a legal view before real money. If it has to run as betting, it would sit under the TigerPlay licence instead.
-2. **Free entry and ticket price.** The draft treats £2 as one entry, a £50 ticket as 25 entries on the same picks, and a postcard as one entry, with same-day postcards combinable up to 25. That was designed so paid and free entries are treated alike. Needs checking.
-3. **Free entry economics.** At about 85% payout a £2 entry is worth about £1.70, which is more than a second-class stamp. Free postal entry is therefore profitable for the player and will be used heavily. Either lower the payout, or accept and budget for it. Capping free entries may undermine the free-route protection.
+2. **Free entry and ticket price.** £2 is one entry, a £50 ticket is 25 entries on the same picks, and a postal request is one free-entry credit that can be used and stacked exactly like paid entries. Designed so paid and free are treated alike. Needs checking.
+2a. **Pro-rata reduction of milestone prizes** when a series exceeds its fund: check this is acceptable and clearly enough disclosed.
+3. **Free entry economics.** A £2 entry is worth about £1.44 on average (61p instant + about 83p milestones), which is still more than a second-class stamp. Free postal entry is therefore profitable for the player and will be used heavily. Either lower the payout further, or accept and budget for it. Capping free entries may undermine the free-route protection.
 4. **Northern Ireland.** The drafts restrict entry to Great Britain. Confirm.
-5. **Uncapped prizes.** Decide the liability limit.
+5. **Margin.** Series now cap the payout; decide the actual numbers.
 6. **Brand name and domain.**
 7. **Registered office.** The legal pages use the Penarth PO Box as the contact address and give the company number only; add the registered office once it has been changed from Wenlock Road.
 
