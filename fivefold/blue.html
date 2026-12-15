@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>5 STAR — Five Picks, One Ticket</title>
+<title>5 SPORTS — Five Picks, One Ticket</title>
 <meta name="description" content="Five random picks from today's sport on one ticket. Every pick shows what it pays if it wins, plus an instant prize on every entry. Free entry route available.">
 <meta name="theme-color" content="#0a1f8f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2056%2056%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227%22%20fill%3D%22%230a1f8f%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2217%22%20fill%3D%22%23ff1f44%22/%3E%3Cpath%20d%3D%22M22.9%2019.6h10.5v3.9h-6.7l-.5%203.2c.7-.3%201.5-.4%202.3-.4%203.4%200%205.9%202.3%205.9%205.7%200%203.6-2.7%206-6.6%206-2.7%200-4.9-1.1-6.2-3l3-2.5c.7%201%201.8%201.6%203%201.6%201.4%200%202.4-.9%202.4-2.2s-1-2.1-2.5-2.1c-1.1%200-2%20.4-2.6%201.1l-3.4-.7z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <style>
-/* 5 STAR — design B: royal blue, red, white and gold. Frosted glass tiles, glossy balls, floating tab bar. */
+/* 5 SPORTS — design B: royal blue, red, white and gold. Frosted glass tiles, glossy balls, floating tab bar. */
 :root{
   --blue0:#050f4a; --blue1:#0a1f8f; --blue2:#1746e0; --sky:#39b8ff; --red:#ff1f44; --red2:#c4002b; --gold:#ffd21a; --gold2:#ff9d00; --pink:#ff4fa3; --mint:#2ee6a8;
   --ink:#fff; --mute:rgba(255,255,255,.72); --line:rgba(255,255,255,.26);
@@ -38,12 +38,12 @@ a{color:#fff}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(2,8,60,.42);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
 
 /* top */
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 4px}
+.top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,rgba(9,22,120,.86),rgba(9,22,120,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(2,8,60,.35)}
 .logo{display:flex;align-items:center;gap:10px;line-height:1;min-width:0}
-.logo .mark{flex:none;width:50px;height:50px;filter:drop-shadow(0 6px 12px rgba(255,31,68,.55))}
+.logo .mark{flex:none;width:48px;height:48px;filter:drop-shadow(0 6px 12px rgba(255,31,68,.55))}
 .logo .orbit{transform-origin:28px 28px;animation:orbit 16s linear infinite}
 @keyframes orbit{to{transform:rotate(360deg)}}
-.logo .word{font-weight:900;font-size:30px;letter-spacing:.01em;font-style:italic;text-shadow:0 2px 0 rgba(4,14,90,.5)}
+.logo .word{font-weight:900;font-size:27px;letter-spacing:.005em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 rgba(4,14,90,.5)}
 .logo .word b{font-weight:900;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
   background:radial-gradient(circle at 32% 26%,#ff97a8 0,var(--red) 42%,var(--red2) 100%);box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),0 5px 14px rgba(255,31,68,.6)}
 .bal{border-radius:999px;padding:9px 15px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--glass2);border:1px solid var(--line);
@@ -211,7 +211,7 @@ details.ev>summary::-webkit-details-marker{display:none}
 footer{color:var(--mute);font-size:12.5px;line-height:1.6;margin-top:30px;padding:18px 3px 0;border-top:1px solid rgba(255,255,255,.2)}
 footer b{color:#fff}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
-@media (max-width:359px){.logo .mark{width:42px;height:42px}.logo .word{font-size:24px}.cta{font-size:18px}.freebtn{font-size:17px}.step b{font-size:25px}.tabs button{font-size:11.5px}.opt{padding:10px 8px;font-size:14px}
+@media (max-width:359px){.logo .mark{width:40px;height:40px}.logo .word{font-size:21px}.cta{font-size:18px}.freebtn{font-size:17px}.step b{font-size:25px}.tabs button{font-size:11.5px}.opt{padding:10px 8px;font-size:14px}
   .money{min-width:52px}.money b{font-size:16px}.pick .ic,.ev .ic{width:34px;height:34px;font-size:16px}.stat b{font-size:22px}.could b{font-size:25px}}
 @media (prefers-reduced-motion:reduce){.cta::after,.pack.new,.balls i,.logo .orbit{animation:none}}
 
@@ -225,7 +225,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 <div class="wrap">
 
   <div class="top">
-    <div class="logo" role="img" aria-label="5 Star"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+    <div class="logo" role="img" aria-label="5 Sports"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
       <defs>
         <radialGradient id="lg-r" cx="34%" cy="26%" r="78%"><stop offset="0" stop-color="#ffb0bd"/><stop offset=".42" stop-color="#ff1f44"/><stop offset="1" stop-color="#a80024"/></radialGradient>
         <radialGradient id="lg-g" cx="34%" cy="26%" r="78%"><stop offset="0" stop-color="#fffbd6"/><stop offset=".5" stop-color="#ffd21a"/><stop offset="1" stop-color="#f08a00"/></radialGradient>
@@ -236,12 +236,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
         <linearGradient id="lg-5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9ee"/></linearGradient>
       </defs>
       <circle cx="28" cy="28" r="23.5" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.4" stroke-dasharray="2.2 4.2"/>
-      <g class="orbit"><polygon points="28.0,-0.4 29.5,3.1 33.3,3.5 30.4,6.0 31.3,9.7 28.0,7.8 24.7,9.7 25.6,6.0 22.7,3.5 26.5,3.1" fill="url(#lg-g)" stroke="#b86a00" stroke-width=".5" stroke-linejoin="round"/><polygon points="49.7,15.3 51.2,18.8 55.0,19.2 52.1,21.7 53.0,25.4 49.7,23.5 46.4,25.4 47.3,21.7 44.4,19.2 48.2,18.8" fill="url(#lg-g)" stroke="#b86a00" stroke-width=".5" stroke-linejoin="round"/><polygon points="41.4,40.9 42.9,44.4 46.7,44.8 43.8,47.3 44.7,51.0 41.4,49.1 38.1,51.0 39.0,47.3 36.1,44.8 39.9,44.4" fill="url(#lg-g)" stroke="#b86a00" stroke-width=".5" stroke-linejoin="round"/><polygon points="14.6,40.9 16.1,44.4 19.9,44.8 17.0,47.3 17.9,51.0 14.6,49.1 11.3,51.0 12.2,47.3 9.3,44.8 13.1,44.4" fill="url(#lg-g)" stroke="#b86a00" stroke-width=".5" stroke-linejoin="round"/><polygon points="6.3,15.3 7.8,18.8 11.6,19.2 8.7,21.7 9.6,25.4 6.3,23.5 3.0,25.4 3.9,21.7 1.0,19.2 4.8,18.8" fill="url(#lg-g)" stroke="#b86a00" stroke-width=".5" stroke-linejoin="round"/></g>
+      <g class="orbit"><circle cx="28" cy="4.8" r="4.4" fill="url(#lg-g)"/><circle cx="50.1" cy="20.8" r="4.4" fill="url(#lg-w)"/><circle cx="41.6" cy="46.8" r="4.4" fill="url(#lg-s)"/><circle cx="14.4" cy="46.8" r="4.4" fill="url(#lg-p)"/><circle cx="5.9" cy="20.8" r="4.4" fill="url(#lg-m)"/></g>
       <circle cx="28" cy="29" r="16.5" fill="rgba(0,5,60,.35)"/>
       <circle cx="28" cy="28" r="16.5" fill="url(#lg-r)"/>
       <ellipse cx="23.5" cy="19.5" rx="8" ry="4.4" fill="rgba(255,255,255,.55)" transform="rotate(-22 23.5 19.5)"/>
       <path d="M22.9 19.6h10.5v3.9h-6.7l-.5 3.2c.7-.3 1.5-.4 2.3-.4 3.4 0 5.9 2.3 5.9 5.7 0 3.6-2.7 6-6.6 6-2.7 0-4.9-1.1-6.2-3l3-2.5c.7 1 1.8 1.6 3 1.6 1.4 0 2.4-.9 2.4-2.2s-1-2.1-2.5-2.1c-1.1 0-2 .4-2.6 1.1l-3.4-.7z" fill="url(#lg-5)" stroke="#8f001f" stroke-width=".5"/>
-    </svg><span class="word"><b>STAR</b></span></div>
+    </svg><span class="word"><b>SPORTS</b></span></div>
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
@@ -280,7 +280,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
     <nav><a href="free-entry.html">Free entry</a><a href="rules.html">Rules</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="./">Try the dark design</a></nav>
     <b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.
     Picks are drawn at random; you cannot choose them. The cash prize on each pick is fixed when the ticket is issued. Football is settled on 90 minutes only.
-    Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ. 5 STAR is not connected with any lottery.
+    Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ. 5 SPORTS is not connected with any lottery.
   </footer>
 </div>
 
@@ -292,6 +292,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 </div>
 
 <script>window.FF_ICONS={"racing": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20.2V11a5 5 0 0110 0v9.2\" stroke-width=\"4.6\" stroke-linecap=\"butt\"/><g fill=\"#fff\" stroke=\"none\"><circle cx=\"7\" cy=\"17.2\" r=\".95\"/><circle cx=\"7\" cy=\"13.2\" r=\".95\"/><circle cx=\"8.6\" cy=\"8.3\" r=\".95\"/><circle cx=\"12\" cy=\"6.2\" r=\".95\"/><circle cx=\"15.4\" cy=\"8.3\" r=\".95\"/><circle cx=\"17\" cy=\"13.2\" r=\".95\"/><circle cx=\"17\" cy=\"17.2\" r=\".95\"/></g></svg>", "football": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z\" fill=\"currentColor\"/><path d=\"M12 7.6V2.9M16.2 10.6l4.5-1.5M14.6 15.5l2.8 3.8M9.4 15.5l-2.8 3.8M7.8 10.6L3.3 9.1\"/></svg>", "basketball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M2.7 12h18.6M12 2.7v18.6M5.4 5.4c3.2 3.4 3.2 9.8 0 13.2M18.6 5.4c-3.2 3.4-3.2 9.8 0 13.2\"/></svg>", "americanfootball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><path d=\"M2.4 12c3.2-6.6 16-6.6 19.2 0-3.2 6.6-16 6.6-19.2 0z\"/><path d=\"M8.2 12h7.6M10 10.2v3.6M12 10.2v3.6M14 10.2v3.6\" stroke-width=\"1.6\"/></g></svg>", "icehockey": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.2 3.2l6.9 12.4c.5.9 1.4 1.4 2.4 1.4h5.9v3.4h-6.2c-2.1 0-4-1.1-5-3L2.6 4.7z\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"6.2\" cy=\"19.3\" rx=\"3.4\" ry=\"1.7\" fill=\"currentColor\" stroke=\"none\"/></svg>", "baseball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M6.4 4.7c2.7 2.4 2.7 12.2 0 14.6M17.6 4.7c-2.7 2.4-2.7 12.2 0 14.6\" stroke-dasharray=\"1.3 1.9\"/></svg>", "rugby": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><ellipse cx=\"12\" cy=\"12\" rx=\"9.6\" ry=\"5.9\"/><path d=\"M6.6 7.3v9.4M17.4 7.3v9.4M9.4 12h5.2\"/></g></svg>", "tennis": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M3.3 8.6c5 .9 7.4 4.4 7.2 12.5M20.7 15.4c-5-.9-7.4-4.4-7.2-12.5\"/></svg>", "handball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 6.6l4.7 2.7v5.4L12 17.4l-4.7-2.7V9.3zM12 6.6V2.8M16.7 9.3l3.5-1.9M16.7 14.7l3.5 1.9M12 17.4v3.8M7.3 14.7l-3.5 1.9M7.3 9.3L3.8 7.4\"/></svg>", "other": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z\" fill=\"currentColor\"/></svg>"};</script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

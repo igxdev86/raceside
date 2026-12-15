@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>5 STAR — Five Picks, One Ticket</title>
+<title>5 SPORTS — Five Picks, One Ticket</title>
 <meta name="description" content="Five random picks from today's sport on one ticket. Every pick shows what it pays if it wins, plus an instant prize on every entry. Free entry route available.">
 <meta name="theme-color" content="#060a1c">
 <script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search);</script>
@@ -28,10 +28,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 
 /* top */
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 6px}
-.logo{font-family:var(--head);font-weight:900;font-style:italic;font-size:30px;line-height:1;letter-spacing:.01em;
-  background:linear-gradient(180deg,#fff 20%,#c9d6ff 55%,#7f9bff);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 10px rgba(43,91,255,.7))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+.logo{display:flex;align-items:center;gap:9px;line-height:1;min-width:0}
+.logo img{flex:none;width:46px;height:46px;filter:drop-shadow(0 4px 12px rgba(255,31,68,.6))}
+.logo span{font-family:var(--head);font-weight:900;font-style:italic;font-size:30px;letter-spacing:.01em;white-space:nowrap;filter:drop-shadow(0 3px 10px rgba(43,91,255,.7))}
+@media (max-width:359px){.logo img{width:38px;height:38px}.logo span{font-size:24px}}
 .logo b{background:linear-gradient(180deg,#f2ff9a,var(--lime) 50%,var(--lime2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bal{position:relative;overflow:hidden;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14.5px;white-space:nowrap;
   background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.35)}
@@ -192,7 +193,7 @@ details.ev>summary::-webkit-details-marker{display:none}
 .srow span:last-child{flex:none;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn2{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;color:#fff;margin:10px 8px 0 0;text-decoration:none}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
-@media (max-width:359px){.tabs button{font-size:14px}.opt{padding:10px 7px;font-size:14px}.stat b{font-size:23px}.tpts{font-size:22px}}
+@media (max-width:359px){.tabs button{font-size:12.5px;letter-spacing:0}.opt{padding:10px 7px;font-size:14px}.stat b{font-size:23px}.tpts{font-size:22px}}
 /* ---- v3: cash values ---- */
 .pick .sc{min-width:74px}
 .tpts{min-width:64px;font-size:23px}
@@ -235,7 +236,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 <div class="wrap">
 
   <div class="top">
-    <div class="logo">5<b>STAR</b></div>
+    <div class="logo" role="img" aria-label="5 Sports"><img src="logo.svg" alt="" width="46" height="46"><span><b>SPORTS</b></span></div>
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
@@ -284,6 +285,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   </footer>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

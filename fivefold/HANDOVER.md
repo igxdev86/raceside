@@ -1,12 +1,12 @@
-# 5 STAR — handover
+# 5 SPORTS — handover
 
-Written 15 December 2026 for the chat that moves 5 STAR to its own domain.
+Written 15 December 2026 for the chat that moves 5 SPORTS to its own domain.
 
 ## What it is
 
 A prize draw built on sports results. A ticket is five picks drawn at random from the day's events. Every pick shows a cash prize, fixed when the ticket is issued; if that pick wins, the prize is paid. Each entry also carries an instant prize from a fixed list. The player chooses which sports the ticket draws from and how much to spend (£2–£50 per ticket, no limit on tickets), never the picks.
 
-Working name 5 STAR (was HIGH5). Chosen by Claude, not yet confirmed by Ryan.
+Working name 5 SPORTS (was HIGH5). Chosen by Claude, not yet confirmed by Ryan.
 
 History in one line: leaderboard → points milestones → milestones with a capped fund → **cash prize per pick with a floating rate** (current, Ryan's idea, 15 Dec 2026).
 
@@ -43,7 +43,7 @@ Sister page, separate design: the Turf & Terrace demo sportsbook at https://race
   - **Football too:** every in-season `soccer_*` league with results is pulled in (three-way: home, draw, away) and shown under Football. The app drops a match that both football feeds carry (same kick-off hour and a matching team name). Unverified: whether The Odds API's football scores are 90-minute or include extra time in cup ties — check before real money.
   - **Quota:** the key had about 5 million credits on 15 Dec 2026, so limits were opened up: every usable in-season sport, refreshed every 5 minutes (`ODDS_SPORTS_MAX` default 80, `ODDS_CACHE_SECS` default 300); results cached 5 minutes. Roughly 1 credit per sport per refresh and 2 per sport per results call. Check with `?status=1`.
 
-**Football feed limits (not yet fixed):** `soccerboom/api/pool` drops matches 30 minutes before kick-off, covers eleven countries only and stops at 60 matches. On 15 Dec this hid 14 evening matches from 7:15pm. Fix by giving 5 STAR its own football endpoint when it moves to its own project.
+**Football feed limits (not yet fixed):** `soccerboom/api/pool` drops matches 30 minutes before kick-off, covers eleven countries only and stops at 60 matches. On 15 Dec this hid 14 evening matches from 7:15pm. Fix by giving 5 SPORTS its own football endpoint when it moves to its own project.
 
 **Dealing:** five events starting inside the player's chosen time window, spread across sports. A ticket's series is the day it was bought.
 
@@ -150,6 +150,6 @@ The rules page describes the launch product. The demo does not yet do these:
 
 ## Design note
 
-Ryan wants every site to look different. 5 STAR has two skins on the same `app.js` so he can choose: A is dark floodlit navy with glossy lime, gold and pink and italic condensed headlines; B is royal blue with red, white and gold, rounded type, frosted glass tiles, glossy balls and a floating bottom tab bar (he asked for "National Lottery colours" — it borrows the colour family only, uses none of their branding, and the footer says 5 STAR is not connected with any lottery). A new skin only needs the same element ids and class names. Turf & Terrace is cream and racing green. Do not reuse any of these looks for another site.
+Ryan wants every site to look different. 5 SPORTS has two skins on the same `app.js` so he can choose: A is dark floodlit navy with glossy lime, gold and pink and italic condensed headlines; B is royal blue with red, white and gold, rounded type, frosted glass tiles, glossy balls and a floating bottom tab bar (he asked for "National Lottery colours" — it borrows the colour family only, uses none of their branding, and the footer says 5 SPORTS is not connected with any lottery). A new skin only needs the same element ids and class names. Turf & Terrace is cream and racing green. Do not reuse any of these looks for another site.
 
 Time windows (replaced Today/Tomorrow on 15 Dec at Ryan's request): the player picks Next 30 mins, Next hour, Next 12 hours or Next 24 hours (`WINDOWS` in app.js). A ticket is drawn only from events starting inside the window and needs five of them; chips show the count. A ticket's series is still the day it was bought.
