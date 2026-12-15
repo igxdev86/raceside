@@ -13,14 +13,14 @@
    Adding a sport: add one adapter to SPORTS (feed, events, pick, want, score).
    ========================================================================== */
 var ENTRY = 2, START_BAL = 100, PRICES = [2, 5, 10, 20, 50];
-var BASE_RATE = 0.20;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 90p per entry.
+var BASE_RATE = 0.10;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 45p per entry. Set for a 50% margin (Ryan, 15 Dec).
 var MIN_RATE = 0.05;           // the rate offered to new tickets never goes below this
 var PICK_CAP = 50;             // most one pick can pay, per entry
 var WIN_CHANCE = 0.85;         // assumed chance of a pick winning = WIN_CHANCE / odds (used to estimate exposure)
 /* Series: entries are sold in fixed batches, like an instant-win game. */
 var SERIES_SIZE = 5000;                                   // entries per series
-var DECK = [[100, 5], [25, 20], [5, 100], [1, 300], [0.5, 1075], [0.2, 3500]];   // [instant prize £, how many in a series]
-var FUND_PCT = 0.5;                                       // share of a series' entry value set aside for pick prizes
+var DECK = [[100, 5], [25, 20], [5, 100], [1, 300], [0.5, 1075], [0.1, 3500]];   // [instant prize £, how many in a series]
+var FUND_PCT = 0.23;                                      // share of a series' entry value set aside for pick prizes
 
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
