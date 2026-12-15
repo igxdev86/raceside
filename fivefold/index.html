@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FIVEFOLD — Five Picks, One Ticket</title>
+<title>5 STAR — Five Picks, One Ticket</title>
 <meta name="description" content="Five random picks from today's sport on one ticket. Every pick shows what it pays if it wins, plus an instant prize on every entry. Free entry route available.">
 <meta name="theme-color" content="#060a1c">
 <script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search);</script>
@@ -223,13 +223,19 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 .costbar b{font-family:var(--head);font-style:italic;font-weight:900;font-size:26px;line-height:1}
 .costbar em{font-style:normal;font-size:12.5px;color:var(--mute);font-weight:600;margin-left:8px}
 @media (max-width:359px){.money{min-width:50px}.money b{font-size:19px}.promo b{font-size:18px}.freebtn{font-size:19px}.tpts{font-size:20px;min-width:56px}}
+.mi{font-style:normal}
+
+.stars{display:flex;gap:2px;margin-top:5px;font-size:13px;line-height:1}
+.stars i{font-style:normal;color:rgba(255,255,255,.28)}
+.stars i.on{color:#ffd21a;text-shadow:0 0 8px rgba(255,210,26,.8)}
+.stars i.off{color:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="top">
-    <div class="logo">FIVE<b>FOLD</b></div>
+    <div class="logo">5<b>STAR</b></div>
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
@@ -248,7 +254,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
     <div class="build">
       <div class="lab">What goes on your ticket</div>
       <div class="opts" id="modes"></div>
-      <div class="lab">Which day</div>
+      <div class="lab">How soon</div>
       <div class="opts" id="whens"></div>
       <div class="lab">Ticket price</div>
       <div class="opts" id="prices"></div>
@@ -278,6 +284,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   </footer>
 </div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 /* ============================================================================
-   FIVEFOLD
+   5 STAR
    A ticket = five random picks. One "entry" costs £2; a ticket can carry 1–25
    entries on the same five picks.
 
@@ -111,9 +111,17 @@ var SPORTS = {
   }
 };
 var KEYS = Object.keys(SPORTS);
+function sportKey(x){
+  var sk = x.sk || (x.ref && x.ref.sk) || '';
+  if (x.k === 'r') return 'racing';
+  if (x.k === 'f' || /^soccer/.test(sk)) return 'football';
+  var p = sk.split('_')[0];
+  return ({ rugbyleague: 'rugby', aussierules: 'rugby' })[p] || p || 'other';
+}
+function icon(key, emoji){ var m = window.FF_ICONS || {}; return m[key] || m.other || emoji; }
 
 /* ---------- state ---------- */
-var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: 'today',
+var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: '24h',
   bal: store.get('h5_bal', START_BAL), tickets: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
   credits: store.get('ff_credits', 0), series: store.get('ff_series', {}),
   events: null, last: {}, err: false, open: {}, openE: {}, fresh: null };
@@ -175,17 +183,18 @@ function rateNow(day){
 
 /* ---------- dealing ---------- */
 var TODAY = function(){ return dayKey(Date.now()); };
-// Everything a ticket could be drawn from: events today and tomorrow that have not started.
-function avail(mode){
-  var t = TODAY(), tm = dayKey(Date.now() + 864e5);
-  return (S.events || []).filter(function(e){ return (e.day === tm || (e.day === t && S.when !== 'tomorrow')) && !started(e.start) && (mode === 'all' || (e.cat || e.k) === mode); });
+// How soon the picks start. The player chooses a window; a ticket is drawn only from events starting inside it.
+var WINDOWS = [['30m', 'Next 30 mins', 30], ['1h', 'Next hour', 60], ['12h', 'Next 12 hours', 720], ['24h', 'Next 24 hours', 1440]];
+function windowMins(w){ var x = WINDOWS.filter(function(o){ return o[0] === (w || S.when); })[0] || WINDOWS[3]; return x[2]; }
+function windowName(w){ var x = WINDOWS.filter(function(o){ return o[0] === (w || S.when); })[0] || WINDOWS[3]; return x[1].toLowerCase(); }
+// Everything a ticket could be drawn from: events that have not started and start inside the window.
+function avail(mode, w){
+  var now = Date.now(), end = now + windowMins(w) * 60e3;
+  return (S.events || []).filter(function(e){ var t = new Date(e.start).getTime(); return t > now && t <= end && (mode === 'all' || (e.cat || e.k) === mode); });
 }
-function pool(day, mode){ return avail(mode).filter(function(e){ return e.day === day; }); }
-// What the chosen day itself has on offer (what the counts and the Events tab show).
-function listed(mode){ var d = S.when === 'tomorrow' ? dayKey(Date.now() + 864e5) : TODAY(); return avail(mode).filter(function(e){ return e.day === d; }); }
-function todayLeft(mode){ var t = TODAY(); return (S.events || []).filter(function(e){ return e.day === t && !started(e.start) && (mode === 'all' || (e.cat || e.k) === mode); }).length; }
+function listed(mode){ return avail(mode); }
 // The day a ticket bought now belongs to (its series), or null if five picks cannot be drawn.
-function dealDay(mode){ return avail(mode).length >= 5 && (S.when === 'tomorrow' || todayLeft(mode) > 0) ? TODAY() : null; }
+function dealDay(mode){ return avail(mode).length >= 5 ? TODAY() : null; }
 // Spread n picks across the sports in the list, one event at a time, never the same event twice.
 function spread(list, n){
   var by = {}, chosen = [];
@@ -198,18 +207,13 @@ function spread(list, n){
   }
   return chosen;
 }
-// Today's events first. If fewer than five are left today, use them all and top up from tomorrow.
-// If the player chose Tomorrow, avail() has already left today's events out.
 function deal(day, mode){
-  var all = avail(mode), t = TODAY();
-  var now = all.filter(function(e){ return e.day === t; }), later = all.filter(function(e){ return e.day !== t; });
-  var chosen = now.length >= 5 ? spread(now, 5) : now.concat(spread(later, 5 - now.length));
-  return chosen.map(function(e){ return SPORTS[e.k].pick(e, rnd(e.sels)); }).sort(function(a, b){ return a.start < b.start ? -1 : 1; });
+  return spread(avail(mode), 5).map(function(e){ return SPORTS[e.k].pick(e, rnd(e.sels)); }).sort(function(a, b){ return a.start < b.start ? -1 : 1; });
 }
 function buy(){
   var sub = $('sub'); sub.className = 'sub';
   var day = dealDay(S.mode);
-  if (!day) { sub.className = 'sub err'; sub.textContent = 'No tickets available for that choice right now — not enough events left.'; return; }
+  if (!day) { sub.className = 'sub err'; sub.textContent = 'Not enough events start in the ' + windowName() + ' for that choice. Try a longer window.'; return; }
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   if (S.bal < cost) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Add demo funds under Account.'; return; }
   var picks = deal(day, S.mode); if (picks.length < 5) return;
@@ -280,7 +284,6 @@ function load(){
       seen.push({ t: t, h: h, a: a }); return true;
     });
     if (ok) S.events = all.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
-    if (S.events && !S.whenSet && S.when === 'today' && !todayLeft('all')) S.when = 'tomorrow';      // nothing left today: start on Tomorrow
     S.err = !ok && !S.events; render();
   });
 }
@@ -290,18 +293,19 @@ function pickRow(p, t){
   var sp = { icon: p.icon || (SPORTS[p.k] || {}).icon || '★' }, n = entries(t), v = (p.val || 0) * n;
   var sc = p.res === 'won' ? '+' + gbp(p.paid) : p.res === 'lost' ? '£0' : p.res === 'void' ? '+' + gbp(p.paid || 0) : gbp(v);
   var lab = p.res === 'won' ? 'won' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : 'if it wins';
-  var when = (p.note ? p.note + ' · ' : (dayKey(new Date(p.start).getTime()) === dayKey(Date.now()) ? '' : 'Tomorrow · ') + (p.k === 'r' ? '' : fmtT.format(new Date(p.start)) + ' · ')) + p.title;
-  return '<div class="pick ' + (p.icon === '⚽' ? 'f' : p.k) + ' ' + (p.res || '') + '"><span class="ic gloss">' + sp.icon + '</span>'
+  var when = (p.note ? p.note + ' · ' : started(p.start) ? 'Under way · ' : 'Starts ' + startsIn(p.start) + ' · ') + p.title;
+  return '<div class="pick ' + (p.icon === '⚽' ? 'f' : p.k) + ' ' + (p.res || '') + '"><span class="ic gloss s-' + sportKey(p) + '">' + icon(sportKey(p), sp.icon) + '</span>'
     + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
 function bonusAlive(t){ return !t.old && t.picks.length === 5 && t.picks.every(function(p){ return !p.res || p.res === 'won'; }); }
+function stars(t){ return '<span class="stars" aria-label="' + t.picks.filter(function(p){ return p.res === 'won'; }).length + ' of 5 stars">' + t.picks.map(function(p){ return '<i class="' + (p.res === 'won' ? 'on' : p.res ? 'off' : '') + '">★</i>'; }).join('') + '</span>'; }
 function promo(t){
   if (t.old) return '';
   var n = t.picks.filter(function(p){ return p.res === 'won'; }).length, amt = cash(t.price);
-  if (t.bonus) return '<div class="promo hit"><i>★</i><div><b>All five won · ' + amt + ' back</b><span>Your entry fee has been paid back to your balance as a bonus.</span></div></div>';
-  if (!bonusAlive(t)) return '<div class="promo dead"><i>★</i><div><b>All-five bonus is off</b><span>It needed all five picks to win. Your other picks still pay.</span></div></div>';
-  return '<div class="promo"><i>★</i><div><b>All five win · get your ' + amt + ' back</b><span>' + (n ? n + ' of 5 won so far. Still on.' : 'Bonus on this ticket: land all five picks and we refund your entry fee on top of your prizes.') + '</span></div></div>';
+  if (t.bonus) return '<div class="promo hit"><i>★</i><div><b>5 stars · ' + amt + ' back</b><span>Your entry fee has been paid back to your balance as a bonus.</span></div></div>';
+  if (!bonusAlive(t)) return '<div class="promo dead"><i>★</i><div><b>5-star bonus is off</b><span>It needed all five picks to win. Your other picks still pay.</span></div></div>';
+  return '<div class="promo"><i>★</i><div><b>Go 5 star · get your ' + amt + ' back</b><span>' + (n ? n + ' of 5 stars so far. Still on.' : 'Bonus on this ticket: land all five picks and we refund your entry fee on top of your prizes.') + '</span></div></div>';
 }
 function couldBox(t){
   if (t.old) return '<div class="could' + (t.won ? '' : ' flat') + '"><b>' + (t.won ? 'Won ' + gbp(t.won) : 'No win') + '</b><span>Settled under the earlier points rules.</span></div>';
@@ -317,7 +321,7 @@ function ticketCard(t){
   var status = t.done ? (won ? 'Finished · won' : 'Finished · no win') : left + ' to run';
   var paid = t.cash != null && t.cash < t.price ? (t.cash ? gbp(t.cash) + ' paid + ' + t.free + ' free entr' + (t.free === 1 ? 'y' : 'ies') : 'Free entry') : '';
   return '<details class="pack' + (S.fresh === t.id ? ' new' : '') + '" data-t="' + esc(t.id) + '"' + (S.open[t.id] ? ' open' : '') + '><summary>'
-    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + status + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b></span>'
+    + '<span class="tsum"><small>' + esc(dayName(t.day)) + ' · ' + status + '</small><b>' + esc(String(t.name).replace('Your pack', 'Ticket')) + '</b>' + (t.old ? '' : stars(t)) + '</span>'
     + '<span class="money cost"><small>Cost</small><b>' + cash(t.price) + '</b></span>'
     + '<span class="money won"><small>Won</small><b>' + gbp(won) + '</b></span><span class="chev">›</span></summary><div class="tbody">'
     + '<div class="costbar"><span>This ticket cost</span><b class="num">' + gbp(t.price) + '<em>' + (m > 1 ? m + ' entries at £' + ENTRY : '1 entry') + (paid ? ' · ' + paid : '') + '</em></b></div>'
@@ -331,15 +335,14 @@ function ticketCard(t){
 function modeChips(attr){
   return [['all', 'All sports']].concat(KEYS.map(function(k){ return [k, SPORTS[k].name]; })).map(function(o){
     var n = listed(o[0]).length;
-    return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : SPORTS[o[0]].icon + ' ') + esc(o[1])
-      + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n + ' left' : S.when === 'tomorrow' ? 'none' : 'none left today') : '…') + '</small></button>'; }).join('');
+    return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : '<i class="mi">' + icon({ r: 'racing', f: 'football', o: 'basketball' }[o[0]] || 'other', SPORTS[o[0]].icon) + '</i> ') + esc(o[1])
+      + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
 }
 function whenChips(){
-  var t = TODAY(), tm = dayKey(Date.now() + 864e5), ev = (S.events || []).filter(function(e){ return !started(e.start); });
-  var n = { today: ev.filter(function(e){ return e.day === t; }).length, tomorrow: ev.filter(function(e){ return e.day === tm; }).length };
-  return [['today', 'Today'], ['tomorrow', 'Tomorrow']].map(function(o){
-    return '<button class="opt" data-when="' + o[0] + '" aria-pressed="' + (S.when === o[0]) + '"' + (S.events && !n[o[0]] ? ' disabled' : '') + '>' + o[1]
-      + '<small>' + (S.events ? (n[o[0]] ? n[o[0]] + ' events' : 'nothing left') : '…') + '</small></button>'; }).join('');
+  return WINDOWS.map(function(o){
+    var n = avail(S.mode, o[0]).length;
+    return '<button class="opt" data-when="' + o[0] + '" aria-pressed="' + (S.when === o[0]) + '">' + o[1]
+      + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
 }
 function priceChips(){ return PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join(''); }
 function renderPlay(){
@@ -356,20 +359,26 @@ function renderPlay(){
   $('buy').textContent = 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
   $('buy').disabled = !d || S.bal < cost;
   if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
-    : !d ? (S.when === 'today' && !todayLeft(S.mode) ? 'Nothing left today for that choice. Tap Tomorrow.' : 'No tickets available for that choice right now — not enough events left.') : S.bal < cost ? 'Not enough demo balance. Add demo funds under Account.'
-    : 'Picks drawn from ' + (S.when === 'tomorrow' ? 'tomorrow’s events' : todayLeft(S.mode) >= 5 ? 'today’s events' : 'the ' + todayLeft(S.mode) + ' left today, topped up with ' + (5 - todayLeft(S.mode)) + ' from tomorrow') + '. Prizes are fixed the moment you buy.';
+    : !d ? (avail(S.mode).length ? 'Only ' + avail(S.mode).length + ' event' + (avail(S.mode).length === 1 ? ' starts' : 's start') : 'Nothing starts') + ' in the ' + windowName() + ' for that choice. A ticket needs five — try a longer window.' : S.bal < cost ? 'Not enough demo balance. Add demo funds under Account.'
+    : 'All five picks start in the ' + windowName() + '. Prizes are fixed the moment you buy.';
+}
+function startsIn(iso){
+  var m = Math.round((new Date(iso).getTime() - Date.now()) / 60e3);
+  return m < 1 ? 'starting now' : m < 60 ? 'in ' + m + ' min' : m < 120 ? 'in 1 hr ' + (m - 60) + ' min' : 'in ' + Math.round(m / 60) + ' hrs';
 }
 function renderEvents(){
-  var d = TODAY(), list = listed(S.mode), m = S.price / ENTRY, rate = rateNow(d), last = '';
-  var h = '<div class="lab">Which day</div><div class="opts">' + whenChips() + '</div><div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
-    + '<p class="note" style="margin:0 2px 16px">These are the events your picks can be drawn from, with what each selection would pay on a £' + S.price + ' ticket bought now. ' + (S.when === 'tomorrow' ? 'You have chosen tomorrow, so only tomorrow’s events are used.' : 'These are today’s events. If fewer than five are left, a ticket is topped up from tomorrow.') + ' Your choices here are the same as on the Play tab.</p>';
+  var d = TODAY(), list = listed(S.mode), m = S.price / ENTRY, rate = rateNow(d);
+  var h = '<div class="lab">How soon</div><div class="opts">' + whenChips() + '</div><div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
+    + '<p class="note" style="margin:0 2px 16px">These are the events starting in the ' + windowName() + ', soonest first, with what each selection would pay on a £' + S.price + ' ticket bought now. Your picks are drawn from this list. Your choices here are the same as on the Play tab.</p>';
   if (!S.events) h += '<div class="state">Loading events…</div>';
-  else if (!list.length) h += '<div class="state"><b>' + (S.when === 'tomorrow' ? 'Nothing listed for tomorrow yet' : 'Nothing left today') + '</b>' + (S.when === 'tomorrow' ? 'New events appear as they are priced up.' : 'Tap Tomorrow to see what is coming.') + '</div>';
-  else list.forEach(function(e){
-    if (e.day !== last) { last = e.day; h += '<h2>' + esc(dayName(e.day)) + ' · ' + list.filter(function(x){ return x.day === e.day; }).length + ' events</h2>'; }
-    h += '<details class="ev ' + (e.cat || e.k) + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss">' + (e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(e.sub) + '</span></span><span class="chev">›</span></summary>'
-      + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + gbp(valueOf(s.price, rate) * m) + '</span></div>'; }).join('') + '</details>';
-  });
+  else if (!list.length) h += '<div class="state"><b>Nothing starts in the ' + windowName() + '</b>Try a longer window.</div>';
+  else {
+    h += '<h2>' + list.length + ' event' + (list.length === 1 ? '' : 's') + ' · ' + windowName() + '</h2>';
+    list.forEach(function(e){
+      h += '<details class="ev ' + (e.cat || e.k) + '" data-e="' + esc(e.id) + '"' + (S.openE[e.id] ? ' open' : '') + '><summary><span class="ic gloss s-' + sportKey(e) + '">' + icon(sportKey(e), e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(startsIn(e.start) + ' · ' + e.sub) + '</span></span><span class="chev">›</span></summary>'
+        + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + gbp(valueOf(s.price, rate) * m) + '</span></div>'; }).join('') + '</details>';
+    });
+  }
   $('events').innerHTML = h;
 }
 function renderAccount(){
