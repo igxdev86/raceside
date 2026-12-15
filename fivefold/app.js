@@ -222,12 +222,12 @@ function buy(){
   for (var i = 0; i < m; i++) inst += takeEntry(day);
   picks.forEach(function(p){ p.val = valueOf(p.odds, rate); });
   var t = { id: 'm' + Date.now() + '-' + n, day: day, at: Date.now(), name: 'Ticket #' + n, mine: true, price: S.price, cash: cost, free: free,
-    series: day + '#' + ser, mode: S.mode, rate: rate, picks: picks, inst: r2(inst), shown: false, won: 0, done: false };
+    series: day + '#' + ser, mode: S.mode, rate: rate, picks: picks, inst: r2(inst), shown: true, won: 0, done: false };
   S.tickets.unshift(t);
   S.credits -= free;
-  S.bal = r2(S.bal - cost);
-  S.fresh = t.id; S.open = {}; S.open[t.id] = true; S.tab = 'account';
-  save(); render(); window.scrollTo(0, 0);
+  S.bal = r2(S.bal - cost + t.inst);
+  S.fresh = t.id; S.open = {};
+  save(); render(); ticketModal(t);
 }
 
 /* ---------- settlement: each pick pays as soon as its result is in ---------- */
@@ -344,6 +344,28 @@ function celebrate(amount){
   el.onclick = function(){ el.remove(); };
   setTimeout(function(){ el.classList.add('out'); }, 1900);
   setTimeout(function(){ if (el.parentNode) el.remove(); }, 2300);
+}
+
+// The pop-up a new ticket opens in: instant prize first (ball pops, confetti), then the five picks deal in underneath.
+function ticketModal(t){
+  var old = document.querySelector('.tmodal'); if (old) old.remove();
+  var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t);
+  for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(60 + Math.random() * 120) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
+  var el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket');
+  el.innerHTML = '<div class="tsheet"><button class="tx-close" data-x="close" aria-label="Close">×</button>'
+    + '<div class="thead"><small>' + esc(t.name) + ' · cost ' + cash(t.price) + '</small></div>'
+    + '<div class="pw">' + bits + '<div class="pwball"><small>Instant prize' + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>added to your balance</em></div></div>'
+    + '<div class="tpicks"><h3>Your five picks</h3>' + '<div class="could"><b>Could win ' + gbp(potential(t)) + '</b><span>That is all five picks winning, including your ' + gbp(t.price) + ' entry fee back. Each pick pays on its own as soon as its result is in.</span></div>' + promo(t) + t.picks.map(function(p){ return pickRow(p, t); }).join('') + '</div>'
+    + '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>';
+  document.body.appendChild(el); document.documentElement.classList.add('modal-open');
+  var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
+  el.onclick = function(e){
+    var x = e.target.closest('[data-x]');
+    if (!x && e.target !== el) return;
+    shut();
+    if (x && x.dataset.x === 'mine') { S.tab = 'account'; S.open[t.id] = true; render(); window.scrollTo(0, 0); }
+    if (x && x.dataset.x === 'again') { S.tab = 'play'; render(); }
+  };
 }
 
 /* ---------- tabs ---------- */

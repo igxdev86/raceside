@@ -245,6 +245,29 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 .pw u:nth-child(3n){border-radius:50%}.pw u:nth-child(4n){width:7px;height:16px}
 @keyframes pwfly{0%{opacity:1;transform:rotate(var(--a)) translateY(-90px) scale(.4)}80%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-115px - var(--d))) rotate(200deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pwball,.pw u,.inst.pop,.stars i.on{animation:none}.pw u{display:none}}
+/* new-ticket pop-up */
+html.modal-open{overflow:hidden}
+.tmodal{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,40,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pwin .2s ease-out}
+.tsheet{position:relative;width:100%;max-width:600px;max-height:94vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#1b2fb8,#0d1870 60%,#0a1157);border:1px solid rgba(255,255,255,.22);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheetup .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheetup{from{transform:translateY(60%);opacity:0}}
+.tx-close{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:5}
+.thead{text-align:center;padding:4px 44px 0}
+.thead small{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.tsheet .pw{margin:26px auto 22px;width:190px;height:190px}
+.tsheet .pwball{width:190px;height:190px}
+.tsheet .pwball b{font-size:46px}
+.tsheet .pw u{animation-delay:.45s}
+.tsheet .pwball{animation-delay:.3s;animation-fill-mode:backwards}
+.tpicks{animation:picksin .5s ease-out 1.25s backwards}
+.tpicks h3{margin:0 0 10px;font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);text-align:center}
+.tpicks .pick{animation:picksin .4s ease-out backwards}
+.tpicks .pick:nth-of-type(1){animation-delay:1.45s}.tpicks .pick:nth-of-type(2){animation-delay:1.6s}.tpicks .pick:nth-of-type(3){animation-delay:1.75s}.tpicks .pick:nth-of-type(4){animation-delay:1.9s}.tpicks .pick:nth-of-type(5){animation-delay:2.05s}
+@keyframes picksin{from{opacity:0;transform:translateY(16px)}}
+.tbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;margin:16px -16px calc(-18px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#0a1157 30%)}
+.tbtns button{flex:1;border-radius:999px;padding:15px 10px;font:inherit;font-weight:900;font-size:16.5px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
+.tbtns .again{border:0;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 20px rgba(240,138,0,.4)}
+@media (prefers-reduced-motion:reduce){.tsheet,.tpicks,.tpicks .pick{animation:none}}
 </style>
 </head>
 <body>
@@ -318,6 +341,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 </div>
 
 <script>window.FF_ICONS={"racing": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" fill-rule=\"evenodd\" aria-hidden=\"true\"><path d=\"M10.1 1.6l2.3 2.5c4.9.5 8 4.3 8 9.6v8.7H8.6c.1-3.6 1.3-6 3.4-8.1-1.1.2-2.3 0-3.2-.5l-2.2 2.1c-.8.7-2 .7-2.7-.1l-.9-1c-.5-.6-.6-1.4-.2-2.1l4.5-7.4c.4-.7.9-1.2 1.5-1.7zM11 8.3a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z\"/><path d=\"M14.6 5.2c3 1.4 4.6 4.4 4.6 8.4v8.8\" fill=\"none\" stroke=\"#ffd21a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-dasharray=\"2.2 1.8\"/></svg>", "football": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z\" fill=\"currentColor\"/><path d=\"M12 7.6V2.9M16.2 10.6l4.5-1.5M14.6 15.5l2.8 3.8M9.4 15.5l-2.8 3.8M7.8 10.6L3.3 9.1\"/></svg>", "basketball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M2.7 12h18.6M12 2.7v18.6M5.4 5.4c3.2 3.4 3.2 9.8 0 13.2M18.6 5.4c-3.2 3.4-3.2 9.8 0 13.2\"/></svg>", "americanfootball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><path d=\"M2.4 12c3.2-6.6 16-6.6 19.2 0-3.2 6.6-16 6.6-19.2 0z\"/><path d=\"M8.2 12h7.6M10 10.2v3.6M12 10.2v3.6M14 10.2v3.6\" stroke-width=\"1.6\"/></g></svg>", "icehockey": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.2 3.2l6.9 12.4c.5.9 1.4 1.4 2.4 1.4h5.9v3.4h-6.2c-2.1 0-4-1.1-5-3L2.6 4.7z\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"6.2\" cy=\"19.3\" rx=\"3.4\" ry=\"1.7\" fill=\"currentColor\" stroke=\"none\"/></svg>", "baseball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M6.4 4.7c2.7 2.4 2.7 12.2 0 14.6M17.6 4.7c-2.7 2.4-2.7 12.2 0 14.6\" stroke-dasharray=\"1.3 1.9\"/></svg>", "rugby": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-38 12 12)\"><ellipse cx=\"12\" cy=\"12\" rx=\"9.6\" ry=\"5.9\"/><path d=\"M6.6 7.3v9.4M17.4 7.3v9.4M9.4 12h5.2\"/></g></svg>", "tennis": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M3.3 8.6c5 .9 7.4 4.4 7.2 12.5M20.7 15.4c-5-.9-7.4-4.4-7.2-12.5\"/></svg>", "handball": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M12 6.6l4.7 2.7v5.4L12 17.4l-4.7-2.7V9.3zM12 6.6V2.8M16.7 9.3l3.5-1.9M16.7 14.7l3.5 1.9M12 17.4v3.8M7.3 14.7l-3.5 1.9M7.3 9.3L3.8 7.4\"/></svg>", "other": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z\" fill=\"currentColor\"/></svg>"};</script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

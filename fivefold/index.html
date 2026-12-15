@@ -256,6 +256,29 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 .pw u:nth-child(3n){border-radius:50%}.pw u:nth-child(4n){width:7px;height:16px}
 @keyframes pwfly{0%{opacity:1;transform:rotate(var(--a)) translateY(-90px) scale(.4)}80%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-115px - var(--d))) rotate(200deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pwball,.pw u,.inst.pop,.stars i.on{animation:none}.pw u{display:none}}
+/* new-ticket pop-up */
+html.modal-open{overflow:hidden}
+.tmodal{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,40,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pwin .2s ease-out}
+.tsheet{position:relative;width:100%;max-width:600px;max-height:94vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#16204f,#0a0f2c 60%,#070a1f);border:1px solid rgba(255,255,255,.22);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheetup .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheetup{from{transform:translateY(60%);opacity:0}}
+.tx-close{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:5}
+.thead{text-align:center;padding:4px 44px 0}
+.thead small{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.tsheet .pw{margin:26px auto 22px;width:190px;height:190px}
+.tsheet .pwball{width:190px;height:190px}
+.tsheet .pwball b{font-size:46px}
+.tsheet .pw u{animation-delay:.45s}
+.tsheet .pwball{animation-delay:.3s;animation-fill-mode:backwards}
+.tpicks{animation:picksin .5s ease-out 1.25s backwards}
+.tpicks h3{margin:0 0 10px;font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);text-align:center}
+.tpicks .pick{animation:picksin .4s ease-out backwards}
+.tpicks .pick:nth-of-type(1){animation-delay:1.45s}.tpicks .pick:nth-of-type(2){animation-delay:1.6s}.tpicks .pick:nth-of-type(3){animation-delay:1.75s}.tpicks .pick:nth-of-type(4){animation-delay:1.9s}.tpicks .pick:nth-of-type(5){animation-delay:2.05s}
+@keyframes picksin{from{opacity:0;transform:translateY(16px)}}
+.tbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;margin:16px -16px calc(-18px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#070a1f 30%)}
+.tbtns button{flex:1;border-radius:999px;padding:15px 10px;font:inherit;font-weight:900;font-size:16.5px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
+.tbtns .again{border:0;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 20px rgba(240,138,0,.4)}
+@media (prefers-reduced-motion:reduce){.tsheet,.tpicks,.tpicks .pick{animation:none}}
 </style>
 </head>
 <body>
@@ -311,6 +334,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
   </footer>
 </div>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
