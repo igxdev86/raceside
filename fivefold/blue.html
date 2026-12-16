@@ -46,12 +46,18 @@ a{color:#fff}
 
 /* top */
 .top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,rgba(9,22,120,.86),rgba(9,22,120,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(2,8,60,.35)}
-.logo{display:flex;align-items:center;gap:10px;line-height:1;min-width:0;flex:none}
+.logo{display:flex;align-items:center;gap:1px;line-height:1;min-width:0;flex:none}
 .logo .mark{flex:none;width:48px;height:48px;filter:drop-shadow(0 6px 12px rgba(255,31,68,.55))}
 .logo .orbit{transform-origin:28px 28px;animation:orbit 16s linear infinite}
 @keyframes orbit{to{transform:rotate(360deg)}}
 .logo .word{font-weight:900;font-size:27px;letter-spacing:.005em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 rgba(4,14,90,.5)}
-.logo .word b{display:inline-block;padding:.06em .2em .12em .04em;margin-right:-.1em;font-weight:900;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
+.logo .word b{display:inline-flex;font-weight:900;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
+.logo .word b i{display:inline-block;font-style:italic;padding:.06em .18em .12em .02em;margin-right:-.16em;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  transform-origin:50% 85%;animation:lpop .65s cubic-bezier(.2,1.9,.4,1) backwards,lwave 5.5s ease-in-out infinite;animation-delay:calc(.15s + var(--i)*80ms),calc(2.2s + var(--i)*90ms)}
+.logo .word b i:last-child{margin-right:0}
+.logo .mark{animation:lpop .7s cubic-bezier(.2,1.9,.4,1) backwards}
+@keyframes lpop{from{transform:scale(0) rotate(-18deg);opacity:0}}
+@keyframes lwave{0%,14%,100%{transform:none}5%{transform:translateY(-24%) scale(1.16) rotate(-4deg)}10%{transform:translateY(3%) scale(.96)}}
   background:radial-gradient(circle at 32% 26%,#ff97a8 0,var(--red) 42%,var(--red2) 100%);box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),0 5px 14px rgba(255,31,68,.6)}
 .bal{border-radius:999px;padding:9px 15px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--glass2);border:1px solid var(--line);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -220,7 +226,7 @@ footer b{color:#fff}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 @media (max-width:359px){.logo .mark{width:40px;height:40px}.logo .word{font-size:21px}.cta{font-size:18px}.freebtn{font-size:17px}.step b{font-size:25px}.tabs button{font-size:11.5px}.opt{padding:10px 8px;font-size:14px}
   .money{min-width:52px}.money b{font-size:16px}.pick .ic,.ev .ic{width:34px;height:34px;font-size:16px}.stat b{font-size:22px}.could b{font-size:25px}}
-@media (prefers-reduced-motion:reduce){.cta::after,.pack.new,.balls i,.logo .orbit{animation:none}}
+@media (prefers-reduced-motion:reduce){.cta::after,.pack.new,.balls i,.logo .orbit,.logo .mark,.logo .word b i{animation:none}}
 
 .tsum>b{white-space:nowrap}
 @media (max-width:359px){.tsum>b{font-size:18px}.stars{font-size:16px}.worth{font-size:12.5px}}
@@ -342,7 +348,7 @@ html.modal-open{overflow:hidden}
       <circle cx="28" cy="28" r="16.5" fill="url(#lg-r)"/>
       <ellipse cx="23.5" cy="19.5" rx="8" ry="4.4" fill="rgba(255,255,255,.55)" transform="rotate(-22 23.5 19.5)"/>
       <path d="M22.9 19.6h10.5v3.9h-6.7l-.5 3.2c.7-.3 1.5-.4 2.3-.4 3.4 0 5.9 2.3 5.9 5.7 0 3.6-2.7 6-6.6 6-2.7 0-4.9-1.1-6.2-3l3-2.5c.7 1 1.8 1.6 3 1.6 1.4 0 2.4-.9 2.4-2.2s-1-2.1-2.5-2.1c-1.1 0-2 .4-2.6 1.1l-3.4-.7z" fill="url(#lg-5)" stroke="#8f001f" stroke-width=".5"/>
-    </svg><span class="word"><b>PICKS</b></span></div>
+    </svg><span class="word"><b><i style="--i:0">P</i><i style="--i:1">I</i><i style="--i:2">C</i><i style="--i:3">K</i><i style="--i:4">S</i></b></span></div>
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
