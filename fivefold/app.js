@@ -381,8 +381,14 @@ function modeChips(attr){
     return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : '<i class="mi">' + icon({ r: 'racing', f: 'football', o: 'basketball' }[o[0]] || 'other', SPORTS[o[0]].icon) + '</i> ') + esc(o[1])
       + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
 }
+// A time window is only offered when it can fill a ticket (5 events). The longest one is always offered.
+function windowOpen(o){ return !S.events || o[0] === WINDOWS[WINDOWS.length - 1][0] || avail(S.mode, o[0]).length >= 5; }
+function fixWhen(){
+  var cur = WINDOWS.filter(function(o){ return o[0] === S.when; })[0];
+  if (cur && !windowOpen(cur)) S.when = WINDOWS.filter(function(o){ return o[2] > cur[2] && windowOpen(o); })[0][0];   // the window emptied: move up to the next one that works
+}
 function whenChips(){
-  return WINDOWS.map(function(o){
+  return WINDOWS.filter(windowOpen).map(function(o){
     var n = avail(S.mode, o[0]).length;
     return '<button class="opt" data-when="' + o[0] + '" aria-pressed="' + (S.when === o[0]) + '">' + o[1]
       + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
@@ -453,7 +459,7 @@ function renderPrizes(){
     + '<a class="btn2" href="rules.html">Full rules</a><a class="btn2" href="free-entry.html">Free entry route</a>';
   $('prizes').innerHTML = h;
 }
-function render(){
+function render(){ fixWhen();
   $('bal').textContent = gbp(S.bal);
   ['play', 'events', 'account', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
