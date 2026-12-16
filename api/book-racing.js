@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   const complete = got[0] !== null && got[1] !== null;
   if (races.length && complete) {
     lastGood = { at: new Date().toISOString(), races };
-    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=900');   // serve the last good card at once while a fresh one is fetched
     return res.status(200).json({ ok: true, at: lastGood.at, races });
   }
   res.setHeader('Cache-Control', 'no-store');              // never let the CDN hold on to a bad answer

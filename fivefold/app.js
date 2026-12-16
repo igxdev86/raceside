@@ -266,26 +266,32 @@ function refresh(){
     apply(res);
   });
 }
+// Events show as soon as any one feed answers (racing can be slow), and the last good list is kept on the
+// device so a returning visitor sees events at once while fresh ones load.
+function merge(final){
+  var all = [], ok = false;
+  KEYS.forEach(function(k){ if (S.last[k]) { ok = true; all = all.concat(S.last[k]); } });
+  // the same football match can arrive from both feeds: keep the first, drop the copy
+  var seen = [], key = function(x){ return norm(x).replace(/^(fc|afc|cd|ca|sc|ac|as|ud|rc)/, '').slice(0, 5); };
+  all = all.filter(function(e){
+    if ((e.cat || e.k) !== 'f') return true;
+    var t = new Date(e.start).getTime(), h = key(e.home), a = key(e.away);
+    if (seen.some(function(s){ return Math.abs(s.t - t) < 36e5 && (s.h === h || s.a === a); })) return false;
+    seen.push({ t: t, h: h, a: a }); return true;
+  });
+  if (ok) S.events = all.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
+  S.err = !!final && !ok && !S.events;
+  if (ok || final) render();
+}
 function load(){
-  Promise.all(KEYS.map(function(k){
-    return fetch(SPORTS[k].feed).then(function(r){ return r.json(); }).then(function(j){ return j.ok ? SPORTS[k].events(j) : null; }).catch(function(){ return null; });
-  })).then(function(lists){
-    var all = [], ok = false;
-    lists.forEach(function(l, i){
-      var k = KEYS[i];
-      if (l && (l.length || !S.last[k])) S.last[k] = l;      // a failed or empty refresh never wipes what we had
-      if (S.last[k]) { ok = true; all = all.concat(S.last[k]); }
-    });
-    // the same football match can arrive from both feeds: keep the first, drop the copy
-    var seen = [], key = function(x){ return norm(x).replace(/^(fc|afc|cd|ca|sc|ac|as|ud|rc)/, '').slice(0, 5); };
-    all = all.filter(function(e){
-      if ((e.cat || e.k) !== 'f') return true;
-      var t = new Date(e.start).getTime(), h = key(e.home), a = key(e.away);
-      if (seen.some(function(s){ return Math.abs(s.t - t) < 36e5 && (s.h === h || s.a === a); })) return false;
-      seen.push({ t: t, h: h, a: a }); return true;
-    });
-    if (ok) S.events = all.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
-    S.err = !ok && !S.events; render();
+  var left = KEYS.length;
+  KEYS.forEach(function(k){
+    fetch(SPORTS[k].feed).then(function(r){ return r.json(); }).then(function(j){ return j.ok ? SPORTS[k].events(j) : null; }).catch(function(){ return null; })
+      .then(function(l){
+        if (l && (l.length || !S.last[k])) S.last[k] = l;      // a failed or empty refresh never wipes what we had
+        left--; merge(left === 0);
+        if (left === 0 && S.events) store.set('ff_feed', { at: Date.now(), last: S.last });
+      });
   });
 }
 
@@ -471,6 +477,8 @@ document.addEventListener('click', function(e){
 document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
 window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
-save(); render(); load(); refresh();
+save(); render();
+(function(){ var c = store.get('ff_feed', null); if (c && c.last && Date.now() - c.at < 6 * 36e5) { S.last = c.last; merge(false); } })();   // last good list first, so there is never an empty page
+load(); refresh();
 setInterval(function(){ load(); refresh(); }, 120000);
 })();
