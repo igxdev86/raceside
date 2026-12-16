@@ -314,9 +314,9 @@ function stars(t){ return '<span class="stars" aria-label="' + t.picks.filter(fu
 function promo(t){
   if (t.old) return '';
   var n = t.picks.filter(function(p){ return p.res === 'won'; }).length, amt = cash(t.price);
-  if (t.bonus) return '<div class="promo hit"><i>★</i><div><b>5 stars · ' + amt + ' back</b><span>Your entry fee has been paid back to your balance as a bonus.</span></div></div>';
-  if (!bonusAlive(t)) return '<div class="promo dead"><i>★</i><div><b>5-star bonus is off</b><span>It needed all five picks to win. Your other picks still pay.</span></div></div>';
-  return '<div class="promo"><i>★</i><div><b>Go 5 star · get your ' + amt + ' back</b><span>' + (n ? n + ' of 5 stars so far. Still on.' : 'Bonus on this ticket: land all five picks and we refund your entry fee on top of your prizes.') + '</span></div></div>';
+  if (t.bonus) return '<div class="promo hit"><i>★</i><div><b>All five won · ' + amt + ' back</b><span>Your entry fee has been paid back to your balance as a bonus.</span></div></div>';
+  if (!bonusAlive(t)) return '<div class="promo dead"><i>★</i><div><b>All-five bonus is off</b><span>It needed all five picks to win. Your other picks still pay.</span></div></div>';
+  return '<div class="promo"><i>★</i><div><b>All five win · get your ' + amt + ' back</b><span>' + (n ? n + ' of 5 won so far. Still on.' : 'Bonus on this ticket: land all five picks and we refund your entry fee on top of your prizes.') + '</span></div></div>';
 }
 function couldBox(t){
   if (t.old) return '<div class="could' + (t.won ? '' : ' flat') + '"><b>' + (t.won ? 'Won ' + gbp(t.won) : 'No win') + '</b><span>Settled under the earlier points rules.</span></div>';
@@ -359,12 +359,13 @@ function celebrate(amount){
 function ticketModal(t){
   var old = document.querySelector('.tmodal:not(.bmodal)'); if (old) old.remove();
   var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t);
-  for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(60 + Math.random() * 120) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
+  for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(30 + Math.random() * 90) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
   var el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket');
   el.innerHTML = '<div class="tsheet"><button class="tx-close" data-x="close" aria-label="Close">×</button>'
     + '<div class="thead"><small>' + esc(t.name) + ' · cost ' + cash(t.price) + '</small></div>'
-    + '<div class="pw">' + bits + '<div class="pwball"><small>Instant prize' + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>added to your balance</em></div></div>'
-    + '<div class="tpicks"><h3>Your five picks</h3>' + '<div class="could"><b>Could win ' + gbp(potential(t)) + '</b><span>That is all five picks winning, including your ' + gbp(t.price) + ' entry fee back. Each pick pays on its own as soon as its result is in.</span></div>' + promo(t) + t.picks.map(function(p){ return pickRow(p, t); }).join('') + '</div>'
+    + '<div class="tinst"><div class="pw">' + bits + '<div class="pwball">★</div></div><div class="ti"><small>Instant prize' + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>added to your balance</em></div></div>'
+    + '<div class="tpicks"><div class="tcould"><b>Could win ' + gbp(potential(t)) + '</b><span>if all five win · includes your ' + cash(t.price) + ' back</span></div>'
+    + t.picks.map(function(p){ return pickRow(p, t); }).join('') + '</div>'
     + '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>';
   document.body.appendChild(el); document.documentElement.classList.add('modal-open');
   var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
