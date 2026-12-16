@@ -279,6 +279,25 @@ html.modal-open{overflow:hidden}
 .tbtns button{flex:1;border-radius:999px;padding:15px 10px;font:inherit;font-weight:900;font-size:16.5px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
 .tbtns .again{border:0;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 20px rgba(240,138,0,.4)}
 @media (prefers-reduced-motion:reduce){.tsheet,.tpicks,.tpicks .pick{animation:none}}
+/* compact home + ticket builder sheet */
+#open{margin-top:6px}
+.freelink{display:block;text-align:center;margin:14px 0 4px;font-size:14px;font-weight:700;color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:3px}
+.bmodal[hidden]{display:none}
+.bsheet{padding-top:16px}
+.bsheet h2{margin:2px 48px 14px 2px;font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.bsheet .lab{margin:0 2px 6px;font-size:11px}
+.bsheet .opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:13px}
+.bsheet .opt{min-width:0;padding:9px 2px 8px;font-size:13.5px;line-height:1.15;border-radius:16px;white-space:normal;overflow:hidden}
+.bsheet .opt small{font-size:10.5px;margin-top:2px;white-space:nowrap}
+.bsheet .opt .mi{display:block;margin:0 auto 3px}
+.bsheet #prices .opt{font-size:16px;padding:11px 2px}
+.bsheet .promo{margin:2px 0 10px;padding:10px 12px}
+.bsheet .promo span{display:none}
+.bsheet .promo i{width:30px;height:30px;font-size:15px}
+.bsheet .eg{margin:0 0 12px;padding:9px 12px;font-size:13px;text-align:center}
+.bsheet .cta{padding:17px 16px;font-size:20px}
+.bsheet .sub{margin-top:9px;font-size:12.5px;text-align:center}
+@media (max-width:359px){.bsheet .opt{font-size:12.5px}.bsheet .opt small{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -289,7 +308,25 @@ html.modal-open{overflow:hidden}
     <div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>
   </div>
 
-  <div class="tabs" role="tablist" style="margin-top:14px">
+  <!-- ticket builder: opens from "Buy a ticket" -->
+<div class="tmodal bmodal" id="builder" role="dialog" aria-modal="true" aria-label="Build your ticket" hidden>
+  <div class="tsheet bsheet">
+    <button class="tx-close" data-b="close" aria-label="Close">×</button>
+    <h2>Build your ticket</h2>
+    <div class="lab">Sport</div>
+    <div class="opts" id="modes"></div>
+    <div class="lab">How soon</div>
+    <div class="opts" id="whens"></div>
+    <div class="lab">Ticket price</div>
+    <div class="opts" id="prices"></div>
+    <div class="promo"><i>★</i><div><b id="promoHead">All five win · entry fee back</b><span>Land all five picks and we refund what the ticket cost, on top of your prizes.</span></div></div>
+    <p class="eg" id="sumline"></p>
+    <button class="cta" id="buy">Get your ticket</button>
+    <div class="sub" id="sub"></div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" style="margin-top:14px">
     <button role="tab" data-tab="play" aria-selected="true">Play</button>
     <button role="tab" data-tab="events" aria-selected="false">Events</button>
     <button role="tab" data-tab="account" aria-selected="false">Account</button>
@@ -299,22 +336,10 @@ html.modal-open{overflow:hidden}
   <section id="play">
     <div class="hero">
       <h1>Five picks.<br><em>One ticket.</em></h1>
-      <p>You get five random picks from today’s sport. Each one shows exactly what it pays if it wins. Plus an instant prize on every entry.</p>
+      <p>Five random picks, a cash prize on each, and an instant prize on every entry.</p>
     </div>
-    <div class="build">
-      <div class="lab">Build your ticket</div>
-      <div class="opts" id="modes"></div>
-      <div class="lab">How soon</div>
-      <div class="opts" id="whens"></div>
-      <div class="lab">Ticket price</div>
-      <div class="opts" id="prices"></div>
-      <p class="eg" id="sumline"></p>
-      <div class="promo" style="margin:0 0 14px"><i>★</i><div><b id="promoHead">All five win · entry fee back</b><span>Land all five picks and we refund what the ticket cost, on top of your prizes.</span></div></div>
-      <button class="cta" id="buy">Get your ticket</button>
-      <div class="or">or</div>
-      <a class="freebtn" href="free-entry.html">Enter free by post<small>No purchase necessary. Same picks, same prizes.</small></a>
-      <div class="sub" id="sub"></div>
-    </div>
+    <button class="cta" id="open">Buy a ticket</button>
+    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>
     <div class="steps">
       <div class="step"><b>5</b><span>Random picks. You choose the sports, not the selections.</span></div>
       <div class="step"><b>£</b><span>Every pick shows its cash prize before a ball is kicked.</span></div>
@@ -334,6 +359,6 @@ html.modal-open{overflow:hidden}
   </footer>
 </div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

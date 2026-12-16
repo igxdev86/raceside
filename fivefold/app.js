@@ -230,7 +230,7 @@ function buy(){
   S.credits -= free;
   S.bal = r2(S.bal - cost + t.inst);
   S.fresh = t.id; S.open = {};
-  save(); render(); ticketModal(t);
+  save(); render(); builder(false); ticketModal(t);
 }
 
 /* ---------- settlement: each pick pays as soon as its result is in ---------- */
@@ -357,7 +357,7 @@ function celebrate(amount){
 
 // The pop-up a new ticket opens in: instant prize first (ball pops, confetti), then the five picks deal in underneath.
 function ticketModal(t){
-  var old = document.querySelector('.tmodal'); if (old) old.remove();
+  var old = document.querySelector('.tmodal:not(.bmodal)'); if (old) old.remove();
   var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t);
   for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(60 + Math.random() * 120) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
   var el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket');
@@ -373,7 +373,7 @@ function ticketModal(t){
     if (!x && e.target !== el) return;
     shut();
     if (x && x.dataset.x === 'mine') { S.tab = 'account'; S.open[t.id] = true; render(); window.scrollTo(0, 0); }
-    if (x && x.dataset.x === 'again') { S.tab = 'play'; render(); }
+    if (x && x.dataset.x === 'again') { S.tab = 'play'; render(); builder(true); }
   };
 }
 
@@ -403,9 +403,7 @@ function renderPlay(){
   $('whens').innerHTML = whenChips();
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   var d = dealDay(S.mode), sub = $('sub'), ser = d ? peekSeries(d) : null, rate = d ? rateNow(d) : BASE_RATE;
-  $('sumline').innerHTML = 'On a £' + S.price + ' ticket right now: a <b>2/1</b> winner pays <b>' + gbp(valueOf(3, rate) * m) + '</b>, a <b>7/2</b> winner <b>' + gbp(valueOf(4.5, rate) * m) + '</b>, a <b>10/1</b> winner <b>' + gbp(valueOf(11, rate) * m) + '</b>. '
-    + 'Each pick pays on its own, and your ticket gets ' + (m > 1 ? m + ' instant prizes of up to £100 each.' : 'an instant prize of up to £100.')
-    + (ser ? '<br><b>Series ' + ser.n + '</b> · ' + (SERIES_SIZE - ser.sold).toLocaleString('en-GB') + ' of ' + SERIES_SIZE.toLocaleString('en-GB') + ' entries left.' : '')
+  $('sumline').innerHTML = 'A <b>10/1</b> winner pays <b>' + gbp(valueOf(11, rate) * m) + '</b> · ' + (m > 1 ? m + ' instant prizes' : '1 instant prize') + ' up to £100'
     + (free ? '<br>Using <b>' + free + ' free entr' + (free === 1 ? 'y' : 'ies') + '</b> from your account.' : '');
   $('promoHead').textContent = 'All five win · get your £' + S.price + ' back';
   $('buy').textContent = 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
@@ -474,7 +472,9 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('button'); if (!t) return;
   var d = t.dataset;
   if (t.id === 'buy') buy();
-  else if (d.tab) { S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
+  else if (t.id === 'open') builder(true);
+  else if (d.b === 'close') builder(false);
+  else if (d.tab) { builder(false); S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
   else if (d.when) { S.when = d.when; S.whenSet = true; $('sub').className = 'sub'; render(); }
   else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
@@ -483,6 +483,13 @@ document.addEventListener('click', function(e){
   else if ('topup' in d) { S.bal = r2(S.bal + 100); save(); render(); }
   else if ('reset' in d) { S.tickets = []; save(); render(); }
 });
+// the ticket builder sheet: opened from "Buy a ticket", closed by its ×, the backdrop, a purchase or a tab change
+function builder(show){
+  var el = $('builder'); if (!el) return;
+  el.hidden = !show; document.documentElement.classList.toggle('modal-open', !!show);
+  if (show) { $('sub').className = 'sub'; renderPlay(); }
+}
+$('builder').addEventListener('click', function(e){ if (e.target === this) builder(false); });
 document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
 window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
