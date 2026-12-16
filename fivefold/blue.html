@@ -7,6 +7,13 @@
 <meta name="description" content="Five random picks from today's sport on one ticket. Every pick shows what it pays if it wins, plus an instant prize on every entry. Free entry route available.">
 <meta name="theme-color" content="#0a1f8f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2056%2056%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227%22%20fill%3D%22%230a1f8f%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2217%22%20fill%3D%22%23ff1f44%22/%3E%3Cpath%20d%3D%22M22.9%2019.6h10.5v3.9h-6.7l-.5%203.2c.7-.3%201.5-.4%202.3-.4%203.4%200%205.9%202.3%205.9%205.7%200%203.6-2.7%206-6.6%206-2.7%200-4.9-1.1-6.2-3l3-2.5c.7%201%201.8%201.6%203%201.6%201.4%200%202.4-.9%202.4-2.2s-1-2.1-2.5-2.1c-1.1%200-2%20.4-2.6%201.1l-3.4-.7z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<script>
+/* font try-out: add ?font=poppins | baloo | montserrat | rubik | outfit to the address (or ?font=default to go back). The choice sticks while the tab is open. */
+(function(){var F={poppins:'Poppins',baloo:'Baloo 2',montserrat:'Montserrat',rubik:'Rubik',outfit:'Outfit'},q=new URLSearchParams(location.search).get('font');
+try{if(q)sessionStorage.setItem('ff_font',q);else q=sessionStorage.getItem('ff_font');}catch(e){}
+if(!F[q])return;var l=document.createElement('link');l.rel='stylesheet';l.href='fonts/'+q+'.css';document.head.appendChild(l);
+document.documentElement.style.setProperty('--round',"'"+F[q]+"',system-ui,-apple-system,sans-serif");document.documentElement.setAttribute('data-font',q);})();
+</script>
 <style>
 /* 5 PICKS — design B: royal blue, red, white and gold. Frosted glass tiles, glossy balls, floating tab bar. */
 :root{
@@ -39,12 +46,12 @@ a{color:#fff}
 
 /* top */
 .top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,rgba(9,22,120,.86),rgba(9,22,120,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(2,8,60,.35)}
-.logo{display:flex;align-items:center;gap:10px;line-height:1;min-width:0}
+.logo{display:flex;align-items:center;gap:10px;line-height:1;min-width:0;flex:none}
 .logo .mark{flex:none;width:48px;height:48px;filter:drop-shadow(0 6px 12px rgba(255,31,68,.55))}
 .logo .orbit{transform-origin:28px 28px;animation:orbit 16s linear infinite}
 @keyframes orbit{to{transform:rotate(360deg)}}
 .logo .word{font-weight:900;font-size:27px;letter-spacing:.005em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 rgba(4,14,90,.5)}
-.logo .word b{font-weight:900;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
+.logo .word b{display:inline-block;padding:.06em .2em .12em .04em;margin-right:-.1em;font-weight:900;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
   background:radial-gradient(circle at 32% 26%,#ff97a8 0,var(--red) 42%,var(--red2) 100%);box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),0 5px 14px rgba(255,31,68,.6)}
 .bal{border-radius:999px;padding:9px 15px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--glass2);border:1px solid var(--line);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
