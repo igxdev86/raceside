@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 /* ============================================================================
-   5 SPORTS
+   5 PICKS
    A ticket = five random picks. One "entry" costs £2; a ticket can carry 1–25
    entries on the same five picks.
 
