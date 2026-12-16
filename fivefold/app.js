@@ -76,8 +76,11 @@ var SPORTS = {
     events: function(j){
       return (j.matches || []).map(function(m){
         return { id: m.id, k: 'f', home: m.home, away: m.away, day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
-          sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A }].filter(function(s){ return s.price > 1; }) };
-      }).filter(function(e){ return e.sels.length === 3; });
+          // match result, then the goals markets when the feed prices them. A ticket still takes only one pick from a match.
+          sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A },
+            { id: 'BY', label: 'Both teams to score', price: m.px.BY }, { id: 'BN', label: 'Both teams not to score', price: m.px.BN },
+            { id: 'O2.5', label: 'Over 2.5 goals', price: m.px['O2.5'] }, { id: 'U2.5', label: 'Under 2.5 goals', price: m.px['U2.5'] }].filter(function(s){ return s.price > 1; }) };
+      }).filter(function(e){ return ['H', 'D', 'A'].every(function(id){ return e.sels.some(function(s){ return s.id === id; }); }); });
     },
     pick: function(ev, s){ return { k: 'f', ev: ev.id, sel: s.id, odds: s.price, pick: s.label, title: ev.title, start: ev.start }; },
     want: function(p, q){ q.matches[p.ev] = 1; },
@@ -85,7 +88,7 @@ var SPORTS = {
       var m = (res.matches || []).filter(function(x){ return x.id === p.ev; })[0]; if (!m) return null;
       if (m.status === 'postponed' || m.status === 'cancelled') return { res: 'void', note: 'Postponed' };
       if (m.status !== 'finished' || m.h == null || m.a == null) return null;
-      var w = p.sel === 'H' ? m.h > m.a : p.sel === 'A' ? m.a > m.h : m.h === m.a;
+      var g = m.h + m.a, w = p.sel === 'H' ? m.h > m.a : p.sel === 'A' ? m.a > m.h : p.sel === 'BY' ? m.h > 0 && m.a > 0 : p.sel === 'BN' ? !(m.h > 0 && m.a > 0) : p.sel === 'O2.5' ? g > 2.5 : p.sel === 'U2.5' ? g < 2.5 : m.h === m.a;
       return { res: w ? 'won' : 'lost', note: 'Finished ' + m.h + '–' + m.a };
     }
   }
