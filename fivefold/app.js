@@ -51,7 +51,7 @@ var SPORTS = {
     name: 'Racing', icon: '🏇', feed: '/api/book-racing',
     events: function(j){
       return (j.races || []).map(function(r){
-        return { id: r.id, k: 'r', day: r.date, start: r.off, title: r.t + ' ' + r.course,
+        return { id: r.id, k: 'r', sport: 'Horse racing', league: r.course, day: r.date, start: r.off, title: r.t + ' ' + r.course,
           sub: [r.name, r.runners.length + ' runners'].filter(Boolean).join(' · '), ref: { date: r.date, course: r.course, t: r.t },
           sels: r.runners.filter(function(x){ return x.g > 1; }).map(function(x){ return { id: x.hid, label: (x.num ? x.num + '. ' : '') + x.h, price: x.g }; }) };
       }).filter(function(e){ return e.sels.length > 1; });
@@ -75,7 +75,7 @@ var SPORTS = {
     name: 'Football', icon: '⚽', feed: '/api/book-football',
     events: function(j){
       return (j.matches || []).map(function(m){
-        return { id: m.id, k: 'f', home: m.home, away: m.away, day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
+        return { id: m.id, k: 'f', sport: 'Football', league: m.comp, home: m.home, away: m.away, day: dayKey(new Date(m.ko).getTime()), start: m.ko, title: m.home + ' v ' + m.away, sub: fmtT.format(new Date(m.ko)) + ' · ' + m.comp,
           // match result, then the goals markets when the feed prices them. A ticket still takes only one pick from a match.
           sels: [{ id: 'H', label: m.home + ' to win', price: m.px.H }, { id: 'D', label: 'Draw', price: m.px.D }, { id: 'A', label: m.away + ' to win', price: m.px.A },
             { id: 'BY', label: 'Both teams to score', price: m.px.BY }, { id: 'BN', label: 'Both teams not to score', price: m.px.BN },
@@ -97,7 +97,7 @@ var SPORTS = {
     name: 'Other sports', icon: '🏀', feed: '/api/book-sports',
     events: function(j){
       return (j.events || []).map(function(e){
-        return { id: e.id, k: 'o', cat: e.cat === 'f' ? 'f' : 'o', home: e.home, away: e.away, day: dayKey(new Date(e.start).getTime()), start: e.start, title: e.home + ' v ' + e.away, icon: e.icon,
+        return { id: e.id, k: 'o', cat: e.cat === 'f' ? 'f' : 'o', sport: e.cat === 'f' ? 'Football' : e.sport || 'More sports', league: e.league, nodeal: e.deal === false, outright: !!e.outright, home: e.home, away: e.away, day: dayKey(new Date(e.start).getTime()), start: e.start, title: e.outright ? e.league : e.home + ' v ' + e.away, icon: e.icon,
           sub: fmtT.format(new Date(e.start)) + ' · ' + e.league, ref: { sk: e.sk, icon: e.icon },
           sels: e.sels.filter(function(x){ return x.price > 1; }) };
       }).filter(function(e){ return e.sels.length > 1; });
@@ -194,7 +194,7 @@ function windowName(w){ var x = WINDOWS.filter(function(o){ return o[0] === (w |
 // Everything a ticket could be drawn from: events that have not started and start inside the window.
 function avail(mode, w){
   var now = Date.now(), end = now + windowMins(w) * 60e3;
-  return (S.events || []).filter(function(e){ var t = new Date(e.start).getTime(); return t > now && t <= end && (mode === 'all' || (e.cat || e.k) === mode); });
+  return (S.events || []).filter(function(e){ var t = new Date(e.start).getTime(); return !e.nodeal && t > now && t <= end && (mode === 'all' || (e.cat || e.k) === mode); });   // nodeal = shown on the site but never drawn onto a ticket (no results feed for it)
 }
 function listed(mode){ return avail(mode); }
 // The day a ticket bought now belongs to (its series), or null if five picks cannot be drawn.
