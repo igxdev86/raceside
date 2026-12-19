@@ -216,11 +216,46 @@ window.FF_TICKET = 'Lucky Slip';
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
 '''
+# header balance: a glossy chip with a wallet icon that opens the account page (no "Demo" label)
+old_bal = '<div class="bal num"><small>Demo</small><span id="bal">£0.00</span></div>'
+assert h.count(old_bal) == 1
+h = h.replace(old_bal, '<a class="bal num balchip" href="account.html" aria-label="Balance. Open my account"><i class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h14.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2H16"/><path d="M20.5 11.5H16a2 2 0 0 0 0 4h4.5"/></svg></i><span id="bal">£0.00</span><i class="bplus" aria-hidden="true">+</i></a>')
+h = h.replace('</style>', """html .balchip{display:inline-flex;align-items:center;gap:7px;padding:5px 6px 5px 5px;text-decoration:none;color:#fff;font-weight:800;font-size:15px;line-height:1;white-space:nowrap;border:1px solid rgba(255,210,26,.75);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 55%,rgba(0,10,80,.25));box-shadow:0 6px 16px rgba(0,5,60,.45),0 0 14px rgba(255,210,26,.28),inset 0 1px 0 rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.balchip .bico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#3a2600;background:radial-gradient(circle at 35% 28%,#fff6c2,#ffd21a 55%,#ff9d00);box-shadow:inset 0 -2px 3px rgba(150,80,0,.35),0 1px 2px rgba(0,0,0,.3)}
+.balchip .bico svg{width:15px;height:15px}
+.balchip .bplus{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(180deg,#ff4d6a,#ff1f44 50%,#c4002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.balchip.bump{animation:balbump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes balbump{40%{transform:scale(1.12)}}
+@media (max-width:350px){html .balchip{font-size:13px;gap:5px;padding:4px 5px 4px 4px}.balchip .bico{width:22px;height:22px}.balchip .bplus{display:none}}
+@media (prefers-reduced-motion:reduce){.balchip.bump{animation:none}}
+</style>""", 1)
 # link to the real account page (sign in, add funds, saved cards), shown at the top of the account tab only
 acct = '<a class="acctbar" href="account.html"><span><b>Sign in or add funds</b><small>Your account, card payments and saved cards</small></span><i aria-hidden="true">›</i></a>'
 assert h.count('<section id="account" hidden></section>') == 1
 h = h.replace('<section id="account" hidden></section>', acct + '<section id="account" hidden></section>')
 h = h.replace('</style>', '.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}\n</style>', 1)
 k = h.index('<script src="app.js'); h = h[:k] + words + fab + h[k:]
+# admin test play: when an admin is signed in, the balance on this page is their account wallet
+wallet = """<script>
+(function(){
+  var tok; try { tok = localStorage.getItem('ls_token'); } catch (e) {}
+  var ff = window.__ff, chip = document.querySelector('.balchip'), last = null, busy = false;
+  var call = function(b){ b.token = tok; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
+  var shown = ff ? ff.S.bal : null;
+  setInterval(function(){ if (ff && ff.S.bal !== shown) { shown = ff.S.bal; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }, 400);
+  if (!tok || !ff) return;
+  call({ action: 'me' }).then(function(j){
+    if (!j.ok || !j.me.admin) return;
+    last = j.me.wallet_p; ff.S.bal = last / 100; ff.save(); ff.render();
+    setInterval(function(){
+      var now = Math.round(ff.S.bal * 100); if (busy || now === last) return;
+      var d = now - last; busy = true;
+      call({ action: 'adjust', delta_p: d, note: d < 0 ? 'slip' : 'prize' }).then(function(k){ if (k.ok) last += d; busy = false; }).catch(function(){ busy = false; });
+    }, 700);
+  }).catch(function(){});
+})();
+</script>
+"""
+k = h.index('</body>'); h = h[:k] + wallet + h[k:]
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
 print('lucky.html written')

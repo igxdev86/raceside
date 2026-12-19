@@ -217,8 +217,20 @@ async function act(b) {
     }
 
     /* ---------- admin ---------- */
+    if (act === 'adjust') {   // admin test play: the game page reports each balance change (slip bought, prize paid) so the wallet follows it. Admin accounts only.
+      if (!u.is_admin) return fail(res, 403, 'Admins only.');
+      const d = Math.round(Number(b.delta_p));
+      if (!d || Math.abs(d) > 500000) return fail(res, 400, 'Bad amount.');
+      await db('ls_ledger', { method: 'POST', body: { user_id: u.id, delta_p: d, reason: 'play', ref: String(b.note || '').slice(0, 40) || null } });
+      return res.status(200).json({ ok: true, wallet_p: await walletOf(u.id) });
+    }
     if (act === 'admin') {
       if (!u.is_admin) return fail(res, 403, 'Admins only.');
+      if (b.credit) {   // add (or take off) balance on any account
+        const amt = Math.round(Number(b.credit.amount) * 100), [to] = (await db('ls_users?email=eq.' + q(cleanEmail(b.credit.email)) + '&select=id')) || [];
+        if (!to || !amt || Math.abs(amt) > 1000000) return fail(res, 400, 'Enter an amount up to £10,000.');
+        await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: amt, reason: 'admin', ref: u.email.slice(0, 60) } });
+      }
       if (b.set === 'payments_live') await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'payments_live', value: b.value === 'on' ? 'on' : 'off' } });
       const [users, pays, ledger, set] = await Promise.all([
         db('ls_users?select=id,email,is_admin,created_at,last_seen&order=created_at.desc&limit=200'),

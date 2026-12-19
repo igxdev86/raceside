@@ -587,7 +587,7 @@ function builder(show){
 $('builder').addEventListener('click', function(e){ if (e.target === this) builder(false); });
 document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
-window.__ff = { S: S, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
+window.__ff = { S: S, render: render, save: save, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
 save(); render();
 (function(){ var c = store.get('ff_feed', null); if (c && c.last && Date.now() - c.at < 6 * 36e5) { S.last = c.last; merge(false); } })();   // last good list first, so there is never an empty page
 load(); refresh();
