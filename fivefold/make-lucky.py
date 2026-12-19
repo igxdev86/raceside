@@ -46,6 +46,14 @@ h = h.replace(m.group(0), '<span class="word"><b class="w1">' + letters('LUCKY',
 h = h.replace('aria-label="5 Picks"', 'aria-label="Lucky Slip"')
 css = '''
 /* LUCKY SLIP try-out */
+/* site text in the same family as the logo */
+:root{--round:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{letter-spacing:-.005em}
+.hero h1.lk{letter-spacing:-.03em}
+.cta{letter-spacing:-.01em}
+.od small{font-size:12px}.od b{font-size:15px}
+.bt h2{letter-spacing:-.02em}
+.tabs button{font-size:12.5px}
 @font-face{font-family:'LogoFont';font-style:italic;font-weight:900;font-display:swap;src:url(fonts/poppins-latin-900-italic.woff2) format('woff2')}
 .logo .word{font-family:'LogoFont',var(--round);font-size:26px;display:inline-flex;gap:0;letter-spacing:-.02em;text-shadow:none}
 .logo .word b{filter:drop-shadow(0 1.5px 0 #06104f) drop-shadow(0 3px 0 #06104f) drop-shadow(0 5px 6px rgba(0,5,60,.55))}
@@ -173,7 +181,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 @media (max-width:359px){.hcard h2{font-size:21px}.hbtns .cta,.hfree{font-size:13.5px}.hcard .heye{font-size:9.5px}.hsteps span{font-size:12.5px}.hsteps b{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.hcard,.hsteps li,.genfab{animation:none}}
 '''
-rep('</style>', css + '</style>')
+rep('</style>', css + '</style>\n<link rel="stylesheet" href="fonts/poppins.css">')
 # words: every piece of text the app writes is put through this, so the shared app.js needs no changes
 words = r'''<script>
 (function(){
