@@ -108,7 +108,8 @@ export default async function handler(req, res) {
             // a tournament: every runner with a price, shortest first. Shown only; a ticket cannot take one.
             if (names.length < 3 || new Date(ev.commence_time).getTime() < now - 6 * 24 * 36e5) continue;
             events.push(Object.assign({ id: ev.id, cat: 'o', deal: false, outright: true, start: ev.commence_time, home: base.league, away: '' }, base,
-              { sels: names.map((n) => ({ id: n, label: n, price: price(n) })).sort((a, b) => a.price - b.price).slice(0, 40) }));
+              // only runners most bookmakers price: one stray quote would otherwise put a wrong favourite at the top
+              { sels: names.filter((n) => px[n].length >= Math.max(1, Math.ceil(Math.max(...names.map((x) => px[x].length)) / 2))).map((n) => ({ id: n, label: n, price: price(n), books: px[n].length })).sort((a, b) => a.price - b.price).slice(0, 40) }));
             continue;
           }
           if (!px[ev.home_team] || !px[ev.away_team]) continue;
