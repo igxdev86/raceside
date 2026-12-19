@@ -129,7 +129,8 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_() || !KEY()) return fail(res, 503, 'Accounts are not connected yet.');
   try {
-    if (req.method === 'GET' && 'selftest' in (req.query || {})) { const [c, j] = await selftest(baseOf(req)); return res.status(c).json(j); }
+    // The self-check is not reachable from the web. To run it again, put this line back for one deploy:
+    // if (req.method === 'GET' && 'selftest' in (req.query || {})) { const [c, j] = await selftest(baseOf(req)); return res.status(c).json(j); }
     if (req.method === 'GET' && 'settle' in (req.query || {})) {   // the 5-minute cron
       const sec = process.env.CRON_SECRET; if (sec && req.headers.authorization !== 'Bearer ' + sec) return fail(res, 401, 'Not allowed.');
       return res.status(200).json(Object.assign({ ok: true }, await settle(baseOf(req))));
