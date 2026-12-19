@@ -427,6 +427,9 @@ function fracOdds(dec){
   return best[0] === best[1] ? 'Evs' : best[0] + '/' + best[1];
 }
 var TICKET = window.FF_TICKET || 'ticket';
+// What the price buttons show: the cash a selection pays on a £2 ticket (default), or fractional odds with ?odds=1 in the address.
+var SHOW_ODDS = /[?&]odds=1/.test(location.search);
+var cashShort = function(v){ return v < 1 ? Math.round(v * 100) + 'p' : gbp(v); };
 // Sports in the order a UK betting site lists them; anything else follows alphabetically.
 var SPORT_ORDER = ['Horse racing', 'Football', 'Cricket', 'Golf', 'Rugby union', 'Rugby league', 'Tennis', 'Boxing', 'MMA', 'Darts', 'Snooker', 'Basketball', 'American football', 'Ice hockey', 'Baseball', 'Handball', 'Aussie rules'];
 var sportOf = function(e){ return e.sport || (e.k === 'r' ? 'Horse racing' : (e.cat || e.k) === 'f' ? 'Football' : 'More sports'); };
@@ -436,9 +439,9 @@ function bookCard(e){
   if (kind === 'list') sels.sort(function(x, y){ return x.price - y.price; });
   var vis = open ? sels : sels.slice(0, show), more = sels.length - show;
   var short = function(s){ return s.id === 'H' ? e.home : s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
-  var when = e.outright ? 'Outright winner' : startsIn(e.start);
+  var when = e.outright ? 'Outright winner' : startsIn(e.start), rate = rateNow(TODAY());
   return '<div class="bev"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(when + (e.k === 'r' ? (e.sub ? ' · ' + e.sub : '') : e.league && !e.outright ? ' · ' + e.league : '')) + '</span></span></div>'
-    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + fracOdds(s.price) + '</b></button>'; }).join('') + '</div>'
+    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + (SHOW_ODDS ? fracOdds(s.price) : cashShort(valueOf(s.price, rate))) + '</b></button>'; }).join('') + '</div>'
     + (more > 0 ? '<button class="bmore" data-bmore="' + esc(e.id) + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') + '</div>';
 }
 function renderBook(){
@@ -471,7 +474,7 @@ function renderBook(){
       + '<button class="ball back" data-book="all">‹ All sports</button>';
   }
   var on = names.filter(function(n){ return by[n].some(function(e){ return !e.nodeal; }); });
-  h += '<p class="bnote">Guide prices, shown so you can see what is on. You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random'
+  h += '<p class="bnote">' + (SHOW_ODDS ? 'Guide prices, shown so you can see what is on.' : 'Each amount is the cash prize that selection pays on a £2 ' + esc(TICKET) + ' if it is drawn for you and wins.') + ' You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random'
     + (on.length ? ', currently from ' + on.join(', ').replace(/, ([^,]*)$/, ' and $1').toLowerCase() : '') + '. <a href="rules.html">Rules</a></p>';
   el.innerHTML = h;
 }
