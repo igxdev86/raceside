@@ -87,15 +87,16 @@ export default async function handler(req, res) {
     let quota = s.quota;
     // Three kinds of call: sports a ticket can use (results available), sports shown for information only, and outright markets.
     const jobs = s.keys.map((k) => ({ k, kind: 'deal' })).concat(s.extra.map((k) => ({ k, kind: 'show' })), s.outright.map((k) => ({ k, kind: 'out' }))).slice(0, max);
-    for (let i = 0; i < jobs.length; i += 14) {
-      await Promise.all(jobs.slice(i, i + 14).map(async ({ k, kind }) => {
+    // six at a time: the provider turns away bursts, and a turned-away call would drop that sport from the page
+    for (let i = 0; i < jobs.length; i += 6) {
+      await Promise.all(jobs.slice(i, i + 6).map(async ({ k, kind }) => {
         let r;
         const days = kind === 'deal' ? 2 : 7;
         const url = kind === 'out'
             ? `/v4/sports/${k}/odds/?regions=uk&markets=outrights&oddsFormat=decimal`
             : `/v4/sports/${k}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&commenceTimeFrom=${iso(now)}&commenceTimeTo=${iso(now + days * 24 * 36e5)}`;
         try {
-          try { r = await call(url); } catch (e1) { if (e1.status === 401 || e1.status === 422) throw e1; r = await call(url); }
+          try { r = await call(url); } catch (e1) { if (e1.status === 401 || e1.status === 422) throw e1; await new Promise((ok) => setTimeout(ok, 1200)); r = await call(url); }
         } catch (e) { quota = e.quota || quota; return; }
         quota = r.quota;
         if (!r.data || !r.data.length) return;                // empty responses are free
