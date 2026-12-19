@@ -445,6 +445,7 @@ function renderBook(){
   var el = $('book'); if (!el) return;
   var up = (S.events || []).filter(function(e){ return e.outright || !started(e.start); }), by = {};
   up.forEach(function(e){ var n = sportOf(e); (by[n] = by[n] || []).push(e); });
+  Object.keys(by).forEach(function(n){ by[n].sort(function(p, q){ return (p.outright ? 1 : 0) - (q.outright ? 1 : 0); }); });   // matches first, tournament winner markets after
   var names = Object.keys(by).sort(function(x, y){ var a = SPORT_ORDER.indexOf(x), b = SPORT_ORDER.indexOf(y); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b) || (x < y ? -1 : 1); });
   if (S.book !== 'all' && !by[S.book]) S.book = 'all';
   var ic = function(n){ return n === 'all' ? icon('other', '') : icon(sportKey(by[n][0]), ''); };
