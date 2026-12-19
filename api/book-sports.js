@@ -91,10 +91,11 @@ export default async function handler(req, res) {
       await Promise.all(jobs.slice(i, i + 14).map(async ({ k, kind }) => {
         let r;
         const days = kind === 'deal' ? 2 : 7;
-        try {
-          r = await call(kind === 'out'
+        const url = kind === 'out'
             ? `/v4/sports/${k}/odds/?regions=uk&markets=outrights&oddsFormat=decimal`
-            : `/v4/sports/${k}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&commenceTimeFrom=${iso(now)}&commenceTimeTo=${iso(now + days * 24 * 36e5)}`);
+            : `/v4/sports/${k}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&commenceTimeFrom=${iso(now)}&commenceTimeTo=${iso(now + days * 24 * 36e5)}`;
+        try {
+          try { r = await call(url); } catch (e1) { if (e1.status === 401 || e1.status === 422) throw e1; r = await call(url); }
         } catch (e) { quota = e.quota || quota; return; }
         quota = r.quota;
         if (!r.data || !r.data.length) return;                // empty responses are free
@@ -107,6 +108,8 @@ export default async function handler(req, res) {
           if (kind === 'out') {
             // a tournament: every runner with a price, shortest first. Shown only; a ticket cannot take one.
             if (names.length < 3 || new Date(ev.commence_time).getTime() < now - 6 * 24 * 36e5) continue;
+            // a real winner market adds up to a little over 100%. Far more means the feed has sent some other market: leave it out.
+            if (names.reduce((t, n) => t + 1 / price(n), 0) > 2.2) continue;
             events.push(Object.assign({ id: ev.id, cat: 'o', deal: false, outright: true, start: ev.commence_time, home: base.league, away: '' }, base,
               // only runners most bookmakers price: one stray quote would otherwise put a wrong favourite at the top
               { sels: names.filter((n) => px[n].length >= Math.max(1, Math.ceil(Math.max(...names.map((x) => px[x].length)) / 2))).map((n) => ({ id: n, label: n, price: price(n), books: px[n].length })).sort((a, b) => a.price - b.price).slice(0, 40) }));
