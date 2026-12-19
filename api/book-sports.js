@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         let r;
         const days = kind === 'deal' ? 2 : 7;
         const url = kind === 'out'
-            ? `/v4/sports/${k}/odds/?regions=uk&markets=outrights&oddsFormat=decimal`
+            ? `/v4/sports/${k}/odds/?regions=uk,us,eu&markets=outrights&oddsFormat=decimal`       // outrights are thinly priced in the UK feed, so take every region
             : `/v4/sports/${k}/odds/?regions=uk&markets=h2h&oddsFormat=decimal&commenceTimeFrom=${iso(now)}&commenceTimeTo=${iso(now + days * 24 * 36e5)}`;
         try {
           try { r = await call(url); } catch (e1) { if (e1.status === 401 || e1.status === 422) throw e1; await new Promise((ok) => setTimeout(ok, 1200)); r = await call(url); }
