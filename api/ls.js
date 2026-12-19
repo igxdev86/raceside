@@ -217,8 +217,10 @@ async function act(b) {
     }
 
     /* ---------- admin ---------- */
-    if (act === 'adjust') {   // admin test play: the game page reports each balance change (slip bought, prize paid) so the wallet follows it. Admin accounts only.
-      if (!u.is_admin) return fail(res, 403, 'Admins only.');
+    if (act === 'adjust') {   // test play: the game page reports each balance change (slip bought, prize paid) so the wallet follows it.
+      // Test phase: any signed-in account may do this, because wallets hold no real money until card payments are live for players.
+      // The moment they are live this is admin-only, and slips must be issued by the server before players can spend real money.
+      if (!u.is_admin && (await me(u)).pay.live) return fail(res, 403, 'Admins only.');
       const d = Math.round(Number(b.delta_p));
       if (!d || Math.abs(d) > 500000) return fail(res, 400, 'Bad amount.');
       await db('ls_ledger', { method: 'POST', body: { user_id: u.id, delta_p: d, reason: 'play', ref: String(b.note || '').slice(0, 40) || null } });

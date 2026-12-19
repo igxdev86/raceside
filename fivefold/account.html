@@ -182,7 +182,7 @@ footer p{margin:10px 0 0}
   function viewAccount(){
     var m = S.me;
     return '<h1>My account</h1><div class="who"><b>' + esc(m.email) + '</b>' + (m.admin ? '<span class="tag">Admin</span>' : '') + '</div>' +
-      '<section class="card"><h2>Wallet</h2><div class="wallet">' + gbp(m.wallet_p) + '</div><p>Money you have paid in by card. ' + (m.admin ? 'Admin test: slips you buy on this phone spend this balance and prizes pay into it.' : 'The game still runs on the play balance while we finish the build, so this is not spent yet.') + '</p></section>' +
+      '<section class="card"><h2>Wallet</h2><div class="wallet">' + gbp(m.wallet_p) + '</div><p>Money you have paid in by card. Slips you buy come off this balance and prizes are paid into it. Test build: no real money is taken or paid yet.</p></section>' +
       viewPay(m) + viewCards(m) + (m.admin ? viewAdmin() : '') +
       '<button class="btn ghost" data-a="out">Sign out</button>';
   }

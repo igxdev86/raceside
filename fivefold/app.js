@@ -12,7 +12,8 @@
 
    Adding a sport: add one adapter to SPORTS (feed, events, pick, want, score).
    ========================================================================== */
-var ENTRY = 2, START_BAL = 100, PRICES = [2, 5, 10, 20, 50];
+var ACCT = !!window.FF_ACCOUNT;   // page uses real sign-in accounts: no play balance, sign in to buy
+var ENTRY = 2, START_BAL = ACCT ? 0 : 100, PRICES = [2, 5, 10, 20, 50];
 var BASE_RATE = 0.10;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 45p per entry. Set for a 50% margin (Ryan, 15 Dec).
 var MIN_RATE = 0.05;           // the rate offered to new tickets never goes below this
 var PICK_CAP = 50;             // most one pick can pay, per entry
@@ -218,8 +219,9 @@ function buy(){
   var sub = $('sub'); sub.className = 'sub';
   var day = dealDay(S.mode);
   if (!day) { sub.className = 'sub err'; sub.textContent = 'Not enough events start in the ' + windowName() + ' for that choice. Try a longer window.'; return; }
+  if (ACCT && !S.signed) { location.href = 'account.html'; return; }
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
-  if (S.bal < cost) { sub.className = 'sub err'; sub.textContent = 'Not enough demo balance. Add demo funds under Account.'; return; }
+  if (S.bal < cost) { sub.className = 'sub err'; sub.textContent = (ACCT ? 'Not enough balance. Tap your balance at the top to add funds.' : 'Not enough demo balance. Add demo funds under Account.'); return; }
   var picks = deal(day, S.mode); if (picks.length < 5) return;
   var rate = rateNow(day), n = S.tickets.length + 1, ser = seriesOf(day).n, inst = 0;
   for (var i = 0; i < m; i++) inst += takeEntry(day);
@@ -408,10 +410,11 @@ function renderPlay(){
   $('sumline').innerHTML = 'A <b>10/1</b> winner pays <b>' + gbp(valueOf(11, rate) * m) + '</b> · ' + (m > 1 ? m + ' instant prizes' : '1 instant prize') + ' up to £100'
     + (free ? '<br>Using <b>' + free + ' free entr' + (free === 1 ? 'y' : 'ies') + '</b> from your account.' : '');
   $('promoHead').textContent = 'All five win · get your £' + S.price + ' back';
-  $('buy').textContent = 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
-  $('buy').disabled = !d || S.bal < cost;
-  if (!sub.classList.contains('err')) sub.textContent = S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
-    : !d ? (avail(S.mode).length ? 'Only ' + avail(S.mode).length + ' event' + (avail(S.mode).length === 1 ? ' starts' : 's start') : 'Nothing starts') + ' in the ' + windowName() + ' for that choice. A ticket needs five — try a longer window.' : S.bal < cost ? 'Not enough demo balance. Add demo funds under Account.'
+  var out = ACCT && !S.signed;
+  $('buy').textContent = out ? 'Sign in to get your ticket' : 'Get your ticket · ' + (cost ? '£' + cost : 'Free');
+  $('buy').disabled = !out && (!d || S.bal < cost);
+  if (!sub.classList.contains('err')) sub.textContent = out ? 'Sign in first. It takes a few seconds and there is no password.' : S.err ? 'Feeds are not answering — try again in a minute.' : !S.events ? 'Loading today’s events…'
+    : !d ? (avail(S.mode).length ? 'Only ' + avail(S.mode).length + ' event' + (avail(S.mode).length === 1 ? ' starts' : 's start') : 'Nothing starts') + ' in the ' + windowName() + ' for that choice. A ticket needs five — try a longer window.' : S.bal < cost ? (ACCT ? 'Not enough balance. Tap your balance at the top to add funds.' : 'Not enough demo balance. Add demo funds under Account.')
     : 'All five picks start in the ' + windowName() + '. Prizes are fixed the moment you buy.';
 }
 function startsIn(iso){
@@ -497,7 +500,7 @@ function howModal(e, s){
     + '<li><i>3</i><span><b>Watch them win</b>Every winning pick pays on its own as results come in. All five win and you get your entry fee back as well.</span></li>'
     + '</ol>'
     + '<div class="hbtns"><button class="cta" data-h="go">Generate my ' + esc(TICKET) + '</button><a class="hfree" href="free-entry.html">Enter free by post<small>No purchase necessary</small></a></div>'
-    + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one. This is a demo using play money. <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
+    + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one.' + (ACCT ? ' This is a test build: no real money is taken or paid yet.' : ' This is a demo using play money.') + ' <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
     + '</div>';
   document.body.appendChild(el); document.documentElement.classList.add('modal-open');
   var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
@@ -528,12 +531,12 @@ function renderAccount(){
   T.forEach(function(t){ spent += t.cash != null ? t.cash : t.price; won += (t.won || 0) + (t.shown ? t.inst || 0 : 0); });
   var h = '<div class="stats"><div class="stat"><small>Balance</small><b class="num">' + gbp(S.bal) + '</b></div><div class="stat"><small>Free entries</small><b class="num">' + S.credits + '</b></div>'
     + '<div class="stat"><small>Spent</small><b class="num">' + gbp(spent) + '</b></div><div class="stat"><small>Won</small><b class="num">' + gbp(won) + '</b></div></div>'
-    + '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-credit>Add a free entry (demo)</button><button class="btn2" data-reset>Clear my tickets</button>'
-    + '<p class="note">Free entries come from the <a href="free-entry.html">postal route</a>. Each one is worth one £2 entry and is used automatically on your next ticket. In this demo the button above stands in for us processing a postcard.</p>';
+    + (ACCT ? '' : '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-credit>Add a free entry (demo)</button>') + '<button class="btn2" data-reset>Clear my tickets</button>'
+    + '<p class="note">Free entries come from the <a href="free-entry.html">postal route</a>. Each one is worth one £2 entry and is used automatically on your next ticket.' + (ACCT ? '' : ' In this demo the button above stands in for us processing a postcard.') + '</p>';
   if (!T.length) h += '<div class="state" style="margin-top:22px"><b>No tickets yet</b>Get your first ticket on the Play tab.</div>';
   [['Open tickets', function(t){ return !t.done; }], ['Settled tickets', function(t){ return t.done; }]].forEach(function(g){
     var l = T.filter(g[1]); if (l.length) h += '<h2>' + g[0] + '</h2>' + l.map(ticketCard).join(''); });
-  h += '<p class="note">Demo account: tickets and balance are kept on this device only. Sign-in, deposits and withdrawals arrive with the full launch.</p>';
+  if (!ACCT) h += '<p class="note">Demo account: tickets and balance are kept on this device only. Sign-in, deposits and withdrawals arrive with the full launch.</p>';
   $('account').innerHTML = h;
 }
 function renderPrizes(){
