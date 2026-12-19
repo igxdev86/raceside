@@ -46,10 +46,14 @@ h = h.replace(m.group(0), '<span class="word"><b class="w1">' + letters('LUCKY',
 h = h.replace('aria-label="5 Picks"', 'aria-label="Lucky Slip"')
 css = '''
 /* LUCKY SLIP try-out */
-.logo .word{font-size:23px;display:inline-flex;gap:.22em}
+@font-face{font-family:'LogoFont';font-style:italic;font-weight:900;font-display:swap;src:url(fonts/poppins-latin-900-italic.woff2) format('woff2')}
+.logo .word{font-family:'LogoFont',var(--round);font-size:26px;display:inline-flex;gap:0;letter-spacing:-.02em;text-shadow:none}
+.logo .word b{filter:drop-shadow(0 1.5px 0 #06104f) drop-shadow(0 3px 0 #06104f) drop-shadow(0 5px 6px rgba(0,5,60,.55))}
+.logo .word b i{padding:.06em .13em .12em .02em;margin-right:-.115em;-webkit-text-stroke:.6px rgba(255,255,255,.001)}
+.logo .word b.w1 i:last-child{margin-right:-.115em}
 .logo .word b.w1 i{background:linear-gradient(180deg,#fff,#dfe8ff);-webkit-background-clip:text;background-clip:text}
 .hero h1.lk{font-size:clamp(31px,9.4vw,54px)}
-@media (max-width:359px){.logo .word{font-size:18px}}
+@media (max-width:359px){.logo .word{font-size:20px}}
 
 /* paper slips instead of balls */
 .logo{gap:5px}
