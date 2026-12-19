@@ -16,7 +16,7 @@ rep('<a href="./">Try the dark design</a>', '<a href="blue.html">See the other v
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
 rep('<div class="hero">', '<div class="hero"><div class="hbg" aria-hidden="true">' + ICONS['football'] + ICONS['racing'] + ICONS['basketball'] + '</div><span class="heye">A new way to win for sports fans</span>')
-rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
+rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<div class="hpw"><small>Slip price</small><div class="hprices" id="hprices" role="group" aria-label="Slip price"></div></div>\n    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
 rep('<div class="tabs"', '<button class="genfab" data-open hidden>Generate my Lucky Slip</button>\n<div class="tabs"')
 # logo: a paper betting slip (torn bottom edge, five selection lines, a gold lucky clover stamp) in place of the ball
 m = re.search(r'<svg class="mark".*?</svg>', h, re.S); assert m
@@ -102,6 +102,15 @@ css += r'''
 .hero .heye{margin:0 0 16px}
 .balls{margin-bottom:16px}
 html .balls i{width:clamp(38px,12vw,52px)}
+.hpw{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 2px}
+.hpw small{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.8;white-space:nowrap}
+.hprices{display:flex;gap:6px}
+.hprices button{min-width:0;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:900;font-size:13px;line-height:1;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 8px rgba(0,5,60,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .1s}
+.hprices button:active{transform:scale(.93)}
+.hprices button[aria-pressed=true]{color:#3b2400;border-color:#ffe98a;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 14px rgba(255,210,26,.7),0 3px 8px rgba(120,60,0,.4)}
+@media (max-width:359px){.hpw small{display:none}.hprices button{padding:6px 10px}}
+.freelink{margin-top:12px}
 .bnav{display:flex;gap:8px;overflow-x:auto;margin:24px -16px 14px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .bnav::-webkit-scrollbar{display:none}
 .bnav button{flex:none;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}

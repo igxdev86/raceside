@@ -401,6 +401,7 @@ function priceChips(){ return PRICES.map(function(p){ return '<button class="opt
 function renderPlay(){
   $('modes').innerHTML = modeChips('data-mode');
   $('prices').innerHTML = priceChips();
+  if ($('hprices')) $('hprices').innerHTML = PRICES.map(function(p){ return '<button data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('');   // the small chips under the main button
   $('whens').innerHTML = whenChips();
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   var d = dealDay(S.mode), sub = $('sub'), ser = d ? peekSeries(d) : null, rate = d ? rateNow(d) : BASE_RATE;
@@ -441,7 +442,7 @@ function bookCard(e){
   var short = function(s){ return s.id === 'H' ? e.home : s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
   var when = e.outright ? 'Outright winner' : startsIn(e.start), rate = rateNow(TODAY());
   return '<div class="bev"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(when + (e.k === 'r' ? (e.sub ? ' · ' + e.sub : '') : e.league && !e.outright ? ' · ' + e.league : '')) + '</span></span></div>'
-    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + (SHOW_ODDS ? fracOdds(s.price) : cashShort(valueOf(s.price, rate))) + '</b></button>'; }).join('') + '</div>'
+    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + (SHOW_ODDS ? fracOdds(s.price) : cashShort(valueOf(s.price, rate) * S.price / ENTRY)) + '</b></button>'; }).join('') + '</div>'
     + (more > 0 ? '<button class="bmore" data-bmore="' + esc(e.id) + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') + '</div>';
 }
 function renderBook(){
@@ -474,7 +475,7 @@ function renderBook(){
       + '<button class="ball back" data-book="all">‹ All sports</button>';
   }
   var on = names.filter(function(n){ return by[n].some(function(e){ return !e.nodeal; }); });
-  h += '<p class="bnote">' + (SHOW_ODDS ? 'Guide prices, shown so you can see what is on.' : 'Each amount is the cash prize that selection pays on a £2 ' + esc(TICKET) + ' if it is drawn for you and wins.') + ' You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random'
+  h += '<p class="bnote">' + (SHOW_ODDS ? 'Guide prices, shown so you can see what is on.' : 'Each amount is the cash prize that selection pays on a £' + S.price + ' ' + esc(TICKET) + ' if it is drawn for you and wins.') + ' You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random'
     + (on.length ? ', currently from ' + on.join(', ').replace(/, ([^,]*)$/, ' and $1').toLowerCase() : '') + '. <a href="rules.html">Rules</a></p>';
   el.innerHTML = h;
 }
@@ -489,7 +490,7 @@ function howModal(e, s){
     + '<small class="heye">A new way to win for sports fans</small>'
     + '<h2>You don’t place bets here.<br><em>You get a ' + esc(TICKET) + '.</em></h2>'
     + (s ? '<div class="hsel"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span><b>' + esc(s.label) + '</b>'
-        + (e.nodeal ? esc(sportOf(e)) + ' is shown here so you can see what is on. It is not drawn onto a ' + esc(TICKET) + ' yet.' : 'If this lands on your ' + esc(TICKET) + ', it pays <b class="gold">' + gbp(valueOf(s.price, rate)) + '</b> on a £2 ' + esc(TICKET) + ' when it wins.') + '</span></div>' : '')
+        + (e.nodeal ? esc(sportOf(e)) + ' is shown here so you can see what is on. It is not drawn onto a ' + esc(TICKET) + ' yet.' : 'If this lands on your ' + esc(TICKET) + ', it pays <b class="gold">' + gbp(valueOf(s.price, rate) * S.price / ENTRY) + '</b> on a £' + S.price + ' ' + esc(TICKET) + ' when it wins.') + '</span></div>' : '')
     + '<ol class="hsteps">'
     + '<li><i>1</i><span><b>Get your ' + esc(TICKET) + '</b>From £2. Choose your sports and how soon they start.</span></li>'
     + '<li><i>2</i><span><b>Reveal it</b>An instant prize on every entry, from 10p up to £100, then five picks drawn at random, each showing its cash prize.</span></li>'
