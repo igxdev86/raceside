@@ -40,6 +40,7 @@ async function inSeason() {
   data.forEach((s) => {
     if (!s.active) return;
     group[s.key] = s.group; live[s.key] = s.title;
+    if (/^politics/.test(s.key)) return;                      // sport only
     if (s.has_outrights) outright.push(s.key);                // tournament winner markets (golf and the like)
     else if (!usable(s.key)) extra.push(s.key);               // sports we can show but cannot settle yet (no results feed): cricket, boxing, MMA…
   });

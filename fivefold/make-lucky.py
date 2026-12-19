@@ -11,7 +11,7 @@ rep("Five random picks from today's sport on one ticket. Every pick shows what i
 rep('<h1>Five picks.<br><em>One ticket.</em></h1>', '<h1 class="lk">Five selections.<br><em>One Lucky Slip.</em></h1>')
 rep('<button class="cta" id="open">Buy a ticket</button>', '<button class="cta" id="open">Generate my Lucky Slip</button>')
 rep('<span>Random picks. You choose the sports, not the selections.</span>', '<span>Random selections. You choose the sports, we draw the rest.</span>')
-rep('<a href="./">Try the dark design</a>', '<a href="blue.html">See it as 5 PICKS</a>')
+rep('<a href="./">Try the dark design</a>', '<a href="blue.html">See the other version</a>')
 # sportsbook-style home
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
@@ -70,6 +70,7 @@ html .pick .ic,html .ev .ic,html .ic{--st:#39b8ff;width:34px;height:42px;border-
 html .ic::before,html .ic::after{content:none}
 html .ic svg{width:64%;height:auto}
 html .ic.s-racing{--st:#ffd21a}html .ic.s-football{--st:#2ee6a8}html .ic.s-basketball{--st:#ff8a1f}html .ic.s-americanfootball{--st:#ff1f44}html .ic.s-icehockey{--st:#39b8ff}
+html .ic.s-cricket{--st:#7ad33b}html .ic.s-golf{--st:#12b886}html .ic.s-combat{--st:#ff1f44}html .ic.s-other{--st:#ffd21a}
 html .ic.s-baseball{--st:#ff4fa3}html .ic.s-rugby{--st:#08a56f}html .ic.s-tennis{--st:#c6f21a}html .ic.s-handball{--st:#9a5cff}
 html .tpicks .pick .ic{width:30px;height:37px}
 html .tsheet .tinst .pwball{border-radius:8px 8px 0 0;width:52px;height:64px;box-shadow:none;-webkit-clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%);clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%);background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00)}
@@ -94,6 +95,18 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .bnav button{flex:none;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
 .bnav button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#dfe8ff);color:#0a1f8f;border-color:#fff;box-shadow:0 6px 16px rgba(0,5,60,.35)}
 .bnav .mi{width:18px;height:18px;vertical-align:0}.bnav .mi svg{width:18px;height:18px}
+.bnav button small{font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.18)}
+.bnav button[aria-pressed=true] small{background:rgba(10,31,143,.14)}
+.bsec.soon{background:linear-gradient(160deg,rgba(255,210,26,.22),rgba(255,255,255,.05));border-color:rgba(255,210,26,.5)}
+.bcomp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 4px 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.bcomp:first-of-type{border-top:0;margin-top:6px;padding-top:4px}
+.bcomp b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffd21a}
+.bcomp small{flex:none;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.16)}
+.azg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.azb{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(6,14,90,.55);color:#fff;font:inherit;cursor:pointer}
+.azb b{max-width:100%;font-size:12.5px;font-weight:800;line-height:1.15;text-align:center}
+.azb small{font-size:11px;font-weight:900;opacity:.75}
+.ball.back{margin:0 0 14px}
 .bsec{position:relative;overflow:hidden;margin:0 0 16px;padding:15px 12px 12px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px rgba(0,5,60,.3)}
 .bsec .wm{position:absolute;right:-30px;top:-34px;width:180px;height:180px;color:#fff;opacity:.09;rotate:-14deg;pointer-events:none}
 .bsec .wm svg{width:100%;height:100%}

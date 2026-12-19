@@ -119,7 +119,7 @@ function sportKey(x){
   if (x.k === 'r') return 'racing';
   if (x.k === 'f' || /^soccer/.test(sk)) return 'football';
   var p = sk.split('_')[0];
-  return ({ rugbyleague: 'rugby', aussierules: 'rugby' })[p] || p || 'other';
+  return ({ rugbyleague: 'rugby', rugbyunion: 'rugby', aussierules: 'rugby', boxing: 'combat', mma: 'combat' })[p] || p || 'other';
 }
 function icon(key, emoji){ var m = window.FF_ICONS || {}; return m[key] || m.other || emoji; }
 
@@ -426,35 +426,52 @@ function fracOdds(dec){
   LADDER.forEach(function(f){ var g = Math.abs(Math.log(x / (f[0] / f[1]))); if (g < gap) { gap = g; best = f; } });
   return best[0] === best[1] ? 'Evs' : best[0] + '/' + best[1];
 }
-var BOOKS = [['all', 'All sports', 'other'], ['r', 'Racing', 'racing'], ['f', 'Football', 'football'], ['o', 'More sports', 'basketball']];
 var TICKET = window.FF_TICKET || 'ticket';
+// Sports in the order a UK betting site lists them; anything else follows alphabetically.
+var SPORT_ORDER = ['Horse racing', 'Football', 'Cricket', 'Golf', 'Rugby union', 'Rugby league', 'Tennis', 'Boxing', 'MMA', 'Darts', 'Snooker', 'Basketball', 'American football', 'Ice hockey', 'Baseball', 'Handball', 'Aussie rules'];
+var sportOf = function(e){ return e.sport || (e.k === 'r' ? 'Horse racing' : (e.cat || e.k) === 'f' ? 'Football' : 'More sports'); };
 function bookCard(e){
-  var key = sportKey(e), cat = e.cat || e.k, sels = e.sels.slice(), open = !!S.bookOpen[e.id], show = cat === 'r' ? 4 : cat === 'f' ? 3 : 2;
-  if (cat === 'r') sels.sort(function(x, y){ return x.price - y.price; });
+  var key = sportKey(e), sels = e.sels.slice(), open = !!S.bookOpen[e.id];
+  var kind = e.k === 'r' || e.outright ? 'list' : sels.length >= 3 ? 'three' : 'two', show = kind === 'list' ? 4 : kind === 'three' ? 3 : 2;
+  if (kind === 'list') sels.sort(function(x, y){ return x.price - y.price; });
   var vis = open ? sels : sels.slice(0, show), more = sels.length - show;
-  var short = function(s){ return cat === 'f' && s.id === 'H' ? e.home : cat === 'f' && s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
-  return '<div class="bev ' + cat + '"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(startsIn(e.start) + (e.sub ? ' · ' + e.sub : '')) + '</span></span></div>'
-    + '<div class="ods n' + Math.min(vis.length, cat === 'r' ? 2 : show) + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + fracOdds(s.price) + '</b></button>'; }).join('') + '</div>'
+  var short = function(s){ return s.id === 'H' ? e.home : s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
+  var when = e.outright ? 'Outright winner' : startsIn(e.start);
+  return '<div class="bev"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(when + (e.k === 'r' ? (e.sub ? ' · ' + e.sub : '') : e.league && !e.outright ? ' · ' + e.league : '')) + '</span></span></div>'
+    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + fracOdds(s.price) + '</b></button>'; }).join('') + '</div>'
     + (more > 0 ? '<button class="bmore" data-bmore="' + esc(e.id) + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') + '</div>';
 }
 function renderBook(){
   var el = $('book'); if (!el) return;
-  var nav = '<div class="bnav">' + BOOKS.map(function(b){ return '<button data-book="' + b[0] + '" aria-pressed="' + (S.book === b[0]) + '"><i class="mi">' + icon(b[2], '') + '</i>' + b[1] + '</button>'; }).join('') + '</div>';
+  var up = (S.events || []).filter(function(e){ return e.outright || !started(e.start); }), by = {};
+  up.forEach(function(e){ var n = sportOf(e); (by[n] = by[n] || []).push(e); });
+  var names = Object.keys(by).sort(function(x, y){ var a = SPORT_ORDER.indexOf(x), b = SPORT_ORDER.indexOf(y); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b) || (x < y ? -1 : 1); });
+  if (S.book !== 'all' && !by[S.book]) S.book = 'all';
+  var ic = function(n){ return n === 'all' ? icon('other', '') : icon(sportKey(by[n][0]), ''); };
+  var nav = '<div class="bnav">' + ['all'].concat(names).map(function(n){ return '<button data-book="' + esc(n) + '" aria-pressed="' + (S.book === n) + '"><i class="mi">' + ic(n) + '</i>' + (n === 'all' ? 'All sports' : esc(n)) + (n === 'all' ? '' : '<small>' + by[n].length + '</small>') + '</button>'; }).join('') + '</div>';
   if (!S.events) { el.innerHTML = nav + '<div class="state">Loading events…</div>'; return; }
-  var up = S.events.filter(function(e){ return !started(e.start); }), h = nav;
-  var sec = function(cat, title, key, n){
-    var list = up.filter(function(e){ return (e.cat || e.k) === cat; });
-    if (!list.length) return '';
-    return '<section class="bsec"><span class="wm" aria-hidden="true">' + icon(key, '') + '</span><div class="bt"><h2>' + title + '</h2><small>' + list.length + ' coming up</small></div>'
-      + list.slice(0, n).map(bookCard).join('')
-      + (list.length > n && S.book === 'all' ? '<button class="ball" data-book="' + cat + '">See all ' + list.length + ' ›</button>' : '') + '</section>';
-  };
-  var one = S.book !== 'all';
-  if (!one || S.book === 'r') h += sec('r', 'Horse racing', 'racing', one ? 14 : 3);
-  if (!one || S.book === 'f') h += sec('f', 'Football', 'football', one ? 14 : 4);
-  if (!one || S.book === 'o') h += sec('o', 'More sports', 'basketball', one ? 14 : 3);
-  if (h === nav) h += '<div class="state"><b>Nothing coming up here</b>Try another sport.</div>';
-  h += '<p class="bnote">Guide prices, shown so you can see what is on. You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random. <a href="rules.html">Rules</a></p>';
+  var h = nav, head = function(title, n, key){ return '<span class="wm" aria-hidden="true">' + icon(key, '') + '</span><div class="bt"><h2>' + esc(title) + '</h2><small>' + n + ' coming up</small></div>'; };
+  if (S.book === 'all') {
+    var soon = up.filter(function(e){ return !e.outright; }).slice(0, 4);
+    if (soon.length) h += '<section class="bsec soon">' + head('Starting soon', soon.length, 'other').replace(soon.length + ' coming up', 'Next off') + soon.map(bookCard).join('') + '</section>';
+    names.forEach(function(n){
+      var list = by[n], top = n === 'Football' ? 3 : 2;
+      h += '<section class="bsec">' + head(n, list.length, sportKey(list[0])) + list.slice(0, top).map(bookCard).join('')
+        + (list.length > top ? '<button class="ball" data-book="' + esc(n) + '">See all ' + list.length + ' in ' + esc(n) + ' ›</button>' : '') + '</section>';
+    });
+    h += '<section class="bsec az"><div class="bt"><h2>A–Z sports</h2><small>' + names.length + ' sports</small></div><div class="azg">'
+      + names.slice().sort().map(function(n){ return '<button class="azb" data-book="' + esc(n) + '"><span class="ic gloss s-' + sportKey(by[n][0]) + '">' + ic(n) + '</span><b>' + esc(n) + '</b><small>' + by[n].length + '</small></button>'; }).join('') + '</div></section>';
+  } else {
+    // one sport: every event, under its competition (or, for racing, its meeting)
+    var list = by[S.book].slice(0, 60), comps = [], seen = {};
+    list.forEach(function(e){ var c = e.league || S.book; if (!seen[c]) { seen[c] = []; comps.push(c); } seen[c].push(e); });
+    h += '<section class="bsec">' + head(S.book, by[S.book].length, sportKey(list[0]))
+      + comps.map(function(c){ return '<div class="bcomp"><b>' + esc(c) + '</b><small>' + seen[c].length + '</small></div>' + seen[c].map(bookCard).join(''); }).join('') + '</section>'
+      + '<button class="ball back" data-book="all">‹ All sports</button>';
+  }
+  var on = names.filter(function(n){ return by[n].some(function(e){ return !e.nodeal; }); });
+  h += '<p class="bnote">Guide prices, shown so you can see what is on. You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random'
+    + (on.length ? ', currently from ' + on.join(', ').replace(/, ([^,]*)$/, ' and $1').toLowerCase() : '') + '. <a href="rules.html">Rules</a></p>';
   el.innerHTML = h;
 }
 // The pop-up behind every price: explains that this is not a betting site and how a ticket works, with the free route alongside.
@@ -467,7 +484,8 @@ function howModal(e, s){
     + '<button class="tx-close" data-h="close" aria-label="Close">×</button>'
     + '<small class="heye">A new way to win for sports fans</small>'
     + '<h2>You don’t place bets here.<br><em>You get a ' + esc(TICKET) + '.</em></h2>'
-    + (s ? '<div class="hsel"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span><b>' + esc(s.label) + '</b>If this lands on your ' + esc(TICKET) + ', it pays <b class="gold">' + gbp(valueOf(s.price, rate)) + '</b> on a £2 ' + esc(TICKET) + ' when it wins.</span></div>' : '')
+    + (s ? '<div class="hsel"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span><b>' + esc(s.label) + '</b>'
+        + (e.nodeal ? esc(sportOf(e)) + ' is shown here so you can see what is on. It is not drawn onto a ' + esc(TICKET) + ' yet.' : 'If this lands on your ' + esc(TICKET) + ', it pays <b class="gold">' + gbp(valueOf(s.price, rate)) + '</b> on a £2 ' + esc(TICKET) + ' when it wins.') + '</span></div>' : '')
     + '<ol class="hsteps">'
     + '<li><i>1</i><span><b>Get your ' + esc(TICKET) + '</b>From £2. Choose your sports and how soon they start.</span></li>'
     + '<li><i>2</i><span><b>Reveal it</b>An instant prize on every entry, from 10p up to £100, then five picks drawn at random, each showing its cash prize.</span></li>'
@@ -543,7 +561,7 @@ document.addEventListener('click', function(e){
   if (t.id === 'buy') buy();
   else if (t.id === 'open' || 'open' in d) builder(true);
   else if (d.od) { var be = (S.events || []).filter(function(x){ return x.id === d.od; })[0]; howModal(be, be && be.sels.filter(function(x){ return String(x.id) === d.sel; })[0]); }
-  else if (d.book) { S.book = d.book; S.bookOpen = {}; render(); if (t.className === 'ball') { var bk = $('book'); if (bk) window.scrollTo(0, bk.getBoundingClientRect().top + window.pageYOffset - 80); } }
+  else if (d.book) { S.book = d.book; S.bookOpen = {}; render(); var bk = $('book'); if (bk && !/bnav/.test(t.parentNode.className)) window.scrollTo(0, bk.getBoundingClientRect().top + window.pageYOffset - 84); var cur = bk && bk.querySelector('.bnav [aria-pressed=true]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   else if (d.bmore) { S.bookOpen[d.bmore] = !S.bookOpen[d.bmore]; renderBook(); }
   else if (d.b === 'close') builder(false);
   else if (d.tab) { builder(false); S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
