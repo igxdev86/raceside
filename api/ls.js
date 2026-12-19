@@ -10,11 +10,15 @@
 //          Env: NOCHEX_ENTITY_ID, NOCHEX_BEARER, optional NOCHEX_TEST=1 (test system). Without them the page says
 //          card payments are not switched on. Card numbers never touch this server: the widget posts them to Nochex.
 //          "Save this card" asks Nochex to keep the card and gives us a token (registration id) plus brand, last 4 and expiry.
-// WALLET   ls_ledger is the money record: a paid deposit adds one row (unique per payment, so it can never be credited twice).
-//          The game itself still runs on the play balance in the browser; the wallet is not spent by it yet.
+// WALLET   ls_ledger is the money record: every deposit, slip bought, instant prize, selection paid and bonus is one row. Balance = the sum.
+// SLIPS    Issued by the server only. The server reads the event feeds itself, draws five selections at random, and the database
+//          function ls_buy does the rest in one step (balance check, free entries, instant prizes from the series, saving, wallet).
+//          Settlement: ls_settle_pick pays each selection once, from the results feeds. Runs every 5 minutes (cron) and when a
+//          player with a due selection opens the site. The page never tells the server a price, a selection or a result.
 import crypto from 'crypto';
+import { loadEvents, deal, scorePicks, WINDOWS } from '../lib/lsgame.js';
 
-export const config = { maxDuration: 20 };
+export const config = { maxDuration: 45 };
 const URL_ = () => (process.env.SUPABASE_URL || '').replace(/\/$/, ''), KEY = () => process.env.SUPABASE_SERVICE_KEY || '';
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const rnd = (n) => crypto.randomBytes(n).toString('hex');
@@ -43,7 +47,7 @@ const validEmail = (e) => /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/.t
 
 async function userFrom(token) {
   if (!token || !/^[a-f0-9]{48}$/.test(token)) return null;
-  const s = await db('ls_sessions?token_hash=eq.' + sha(token) + '&select=user_id,created_at,ls_users(id,email,is_admin)');
+  const s = await db('ls_sessions?token_hash=eq.' + sha(token) + '&select=user_id,created_at,ls_users(id,email,is_admin,credits)');
   if (!s || !s.length || !s[0].ls_users) return null;
   if (Date.now() - new Date(s[0].created_at).getTime() > 30 * 864e5) return null;
   db('ls_users?id=eq.' + s[0].user_id, { method: 'PATCH', body: { last_seen: new Date().toISOString() } }).catch(() => {});
@@ -65,15 +69,37 @@ async function me(u) {
     db('ls_settings?select=key,value'),
   ]);
   const live = (set || []).some((s) => s.key === 'payments_live' && s.value === 'on');
-  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, cards: cards || [], pay: { ready: cardsOn(), live: cardsOn() && live && mailOn(), test: TEST() } };   // never live for players while codes are shown on screen
+  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, credits: u.credits || 0, cards: cards || [], pay: { ready: cardsOn(), live: cardsOn() && live && mailOn(), test: TEST() } };   // never live for players while codes are shown on screen
 }
 
+
+/* ---------- slips ---------- */
+const rpc = (fn, body) => db('rpc/' + fn, { method: 'POST', body });
+async function slipsOf(userId) {
+  const rows = (await db('ls_slips?user_id=eq.' + userId + '&select=id,created_at,day,series_n,price_p,cash_p,free,mode,rate,inst_p,won_p,bonus_p,done,ls_picks(idx,odds,val_p,res,note,paid_p,data)&order=id.desc&limit=200')) || [];
+  return rows.map((s, i) => ({                       // the shape the page already draws
+    id: 's' + s.id, day: s.day, at: Date.parse(s.created_at), name: 'Ticket #' + (rows.length - i), mine: true, price: s.price_p / 100, cash: s.cash_p / 100, free: s.free,
+    series: s.day + '#' + s.series_n, mode: s.mode, rate: +s.rate, inst: s.inst_p / 100, shown: true, won: s.won_p / 100, done: s.done, bonus: s.bonus_p ? s.bonus_p / 100 : undefined,
+    picks: (s.ls_picks || []).sort((a, b) => a.idx - b.idx).map((p) => Object.assign({}, p.data, { odds: +p.odds, val: p.val_p / 100, res: p.res || undefined, note: p.note || undefined, paid: p.res ? p.paid_p / 100 : undefined })),
+  }));
+}
+// Settle every selection whose event has started and whose result is in. Safe to run as often as you like: each selection is paid once.
+async function settle(base, userId) {
+  const due = (await db('ls_picks?res=is.null&start=lt.' + q(new Date().toISOString()) + '&select=id,data,ls_slips!inner(user_id)&order=start.asc&limit=400' + (userId ? '&ls_slips.user_id=eq.' + userId : ''))) || [];
+  if (!due.length) return { due: 0, settled: 0 };
+  const done = await scorePicks(base, due.map((d) => d.data));
+  let n = 0;
+  for (const r of done) { try { if (await rpc('ls_settle_pick', { p_pick: due[r.i].id, p_res: r.res, p_note: r.note || '' })) n++; } catch (e) { console.error('ls settle', due[r.i].id, e.message); } }
+  return { due: due.length, settled: n };
+}
+const baseOf = (req) => 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
+
 // Self-check: only runs while ls_settings.selftest = 'on'. Walks a throwaway account through sign-in, read, sign-out and removes it.
-async function selftest() {
+async function selftest(base) {
   const [s] = (await db('ls_settings?key=eq.selftest&select=value')) || [];
   if (!s || s.value !== 'on') return [404, { ok: false, error: 'Not found.' }];
   const out = {}, email = 'selftest-' + rnd(4) + '@example.invalid';
-  const step = async (name, body) => { const [code, j] = await act(body); out[name] = code + (j.error ? ' ' + j.error : ''); return j; };
+  const step = async (name, body) => { const [code, j] = await act(body, base); out[name] = code + (j.error ? ' ' + j.error : ''); return j; };
   try {
     const a = await step('otp_start', { action: 'otp_start', email });
     await step('otp_wrong', { action: 'otp_verify', email, code: a.code === '000000' ? '111111' : '000000' });
@@ -82,6 +108,15 @@ async function selftest() {
     out.me = m.me ? JSON.stringify(m.me) : null;
     await step('admin_refused', { action: 'admin', token: v.token });
     await step('pay_refused', { action: 'pay_start', token: v.token, amount: 10 });
+    await step('buy_no_money', { action: 'slip_buy', token: v.token, price: 2, mode: 'all', when: '24h' });
+    const [tu] = await db('ls_users?email=eq.' + q(email) + '&select=id');
+    await db('ls_ledger', { method: 'POST', body: { user_id: tu.id, delta_p: 1000, reason: 'admin', ref: 'selftest' } });
+    await step('buy_bad_price', { action: 'slip_buy', token: v.token, price: 5, mode: 'all', when: '24h' });
+    const bs = await step('buy', { action: 'slip_buy', token: v.token, price: 4, mode: 'all', when: '24h' });
+    if (bs.slips) { const t = bs.slips[0]; out.slip = JSON.stringify({ price: t.price, cash: t.cash, rate: t.rate, inst: t.inst, wallet_after_p: bs.me.wallet_p, picks: t.picks.map((p) => p.k + ' ' + p.pick + ' @' + p.odds + ' = ' + p.val + ' ' + p.start) }); }
+    const st = await step('state', { action: 'state', token: v.token }); out.state = st.ok ? 'rate ' + st.rate + ', slips ' + (st.slips || []).length : null;
+    out.settle = JSON.stringify(await settle(base, tu.id));
+    await db('ls_ledger?user_id=eq.' + tu.id, { method: 'DELETE' });
     await step('logout', { action: 'logout', token: v.token });
     await step('me_after_logout', { action: 'me', token: v.token });
   } catch (e) { out.crash = String(e.message).slice(0, 200); }
@@ -94,10 +129,14 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_() || !KEY()) return fail(res, 503, 'Accounts are not connected yet.');
   try {
-    if (req.method === 'GET' && 'selftest' in (req.query || {})) { const [c, j] = await selftest(); return res.status(c).json(j); }
+    if (req.method === 'GET' && 'selftest' in (req.query || {})) { const [c, j] = await selftest(baseOf(req)); return res.status(c).json(j); }
+    if (req.method === 'GET' && 'settle' in (req.query || {})) {   // the 5-minute cron
+      const sec = process.env.CRON_SECRET; if (sec && req.headers.authorization !== 'Bearer ' + sec) return fail(res, 401, 'Not allowed.');
+      return res.status(200).json(Object.assign({ ok: true }, await settle(baseOf(req))));
+    }
     if (req.method !== 'POST') return fail(res, 405, 'POST only');
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-    const [code, j] = await act(b);
+    const [code, j] = await act(b, baseOf(req));
     return res.status(code).json(j);
   } catch (e) {
     console.error('ls', e && e.message);
@@ -105,7 +144,7 @@ export default async function handler(req, res) {
   }
 }
 
-async function act(b) {
+async function act(b, base) {
   const res = { status: (c) => ({ json: (j) => [c, j] }) };   // same call shape as before, but returns [status, body]
   const act = String(b.action || '');
   {
@@ -140,7 +179,7 @@ async function act(b) {
         return fail(res, 400, 'That code is not right.');
       }
       await db('ls_otps?email=eq.' + q(email), { method: 'DELETE' });
-      let [u] = (await db('ls_users?email=eq.' + q(email) + '&select=id,email,is_admin')) || [];
+      let [u] = (await db('ls_users?email=eq.' + q(email) + '&select=id,email,is_admin,credits')) || [];
       if (u && u.is_admin && !mailOn()) return fail(res, 403, 'This is an admin account. Use your secure admin link to sign in.');
       if (!u) [u] = await db('ls_users', { method: 'POST', prefer: 'return=representation', body: { email } });
       const token = await newSession(u.id);
@@ -158,9 +197,40 @@ async function act(b) {
       return res.status(200).json({ ok: true, token, me: await me(u) });
     }
 
+    if (act === 'state') {   // what the game page needs: today's prize rate for everyone; balance and slips for a signed-in player
+      const su = await userFrom(b.token), rate = +(await rpc('ls_rate_now', {}));
+      if (!su) return res.status(200).json({ ok: true, rate });
+      let slips = await slipsOf(su.id);
+      const now = Date.now(), dueNow = slips.some((t) => !t.done && t.picks.some((p) => !p.res && new Date(p.start).getTime() < now));
+      if (dueNow) {          // results may be in: settle this player's selections, at most once every 45 seconds
+        const [ls] = (await db('ls_settings?key=eq.settle_' + su.id + '&select=value')) || [];
+        if (!ls || now - Number(ls.value) > 45e3) {
+          await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'settle_' + su.id, value: String(now) } });
+          const r = await settle(base, su.id).catch(() => ({ settled: 0 }));
+          if (r.settled) slips = await slipsOf(su.id);
+        }
+      }
+      return res.status(200).json({ ok: true, rate, me: await me(su), slips });
+    }
+
     /* ---------- everything below needs a signed-in user ---------- */
     const u = await userFrom(b.token);
     if (!u) return fail(res, 401, 'Sign in first.');
+
+    if (act === 'slip_buy') {
+      const price = Math.round(Number(b.price) * 100), mode = ['all', 'r', 'f', 'o'].includes(b.mode) ? b.mode : 'all', when = WINDOWS[b.when] ? b.when : '24h';
+      if (![200, 400, 1000, 2000, 5000].includes(price)) return fail(res, 400, 'Choose a slip price of £2, £4, £10, £20 or £50.');
+      const picks = deal(await loadEvents(base), mode, when);
+      if (!picks) return fail(res, 409, 'Not enough events start in that window right now. Try a longer one.');
+      let id;
+      try { id = await rpc('ls_buy', { p_user: u.id, p_price_p: price, p_mode: mode, p_picks: picks }); }
+      catch (e) {
+        if (/LS_LOW/.test(e.message)) return fail(res, 402, 'Not enough balance. Tap your balance at the top to add funds.');
+        if (/LS_PICKS/.test(e.message)) return fail(res, 409, 'An event started while your slip was being drawn. Nothing was charged. Try again.');
+        console.error('ls buy', e.message); return fail(res, 500, 'Your slip could not be issued. Nothing was charged. Try again.');
+      }
+      return res.status(200).json({ ok: true, slip: 's' + id, rate: +(await rpc('ls_rate_now', {})), me: await me(u), slips: await slipsOf(u.id) });
+    }
     if (act === 'me') return res.status(200).json({ ok: true, me: await me(u) });
     if (act === 'logout') { await db('ls_sessions?token_hash=eq.' + sha(b.token), { method: 'DELETE' }); return res.status(200).json({ ok: true }); }
 
@@ -217,15 +287,6 @@ async function act(b) {
     }
 
     /* ---------- admin ---------- */
-    if (act === 'adjust') {   // test play: the game page reports each balance change (slip bought, prize paid) so the wallet follows it.
-      // Test phase: any signed-in account may do this, because wallets hold no real money until card payments are live for players.
-      // The moment they are live this is admin-only, and slips must be issued by the server before players can spend real money.
-      if (!u.is_admin && (await me(u)).pay.live) return fail(res, 403, 'Admins only.');
-      const d = Math.round(Number(b.delta_p));
-      if (!d || Math.abs(d) > 500000) return fail(res, 400, 'Bad amount.');
-      await db('ls_ledger', { method: 'POST', body: { user_id: u.id, delta_p: d, reason: 'play', ref: String(b.note || '').slice(0, 40) || null } });
-      return res.status(200).json({ ok: true, wallet_p: await walletOf(u.id) });
-    }
     if (act === 'admin') {
       if (!u.is_admin) return fail(res, 403, 'Admins only.');
       if (b.credit) {   // add (or take off) balance on any account
@@ -233,16 +294,22 @@ async function act(b) {
         if (!to || !amt || Math.abs(amt) > 1000000) return fail(res, 400, 'Enter an amount up to £10,000.');
         await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: amt, reason: 'admin', ref: u.email.slice(0, 60) } });
       }
+      if (b.entries) {  // free entries, e.g. for a valid postal entry. Each is worth one £2 entry and is used on the player's next slip.
+        const n = Math.round(Number(b.entries.n)), [to] = (await db('ls_users?email=eq.' + q(cleanEmail(b.entries.email)) + '&select=id,credits')) || [];
+        if (!to || !(n >= 1 && n <= 100)) return fail(res, 400, 'Enter 1 to 100 free entries.');
+        await db('ls_users?id=eq.' + to.id, { method: 'PATCH', body: { credits: to.credits + n } });
+        await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: 0, reason: 'free_entry', ref: (n + ' by ' + u.email).slice(0, 60) } });
+      }
       if (b.set === 'payments_live') await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'payments_live', value: b.value === 'on' ? 'on' : 'off' } });
       const [users, pays, ledger, set] = await Promise.all([
-        db('ls_users?select=id,email,is_admin,created_at,last_seen&order=created_at.desc&limit=200'),
+        db('ls_users?select=id,email,is_admin,credits,created_at,last_seen&order=created_at.desc&limit=200'),
         db('ls_payments?select=ref,amount_p,status,created_at,note,ls_users(email)&order=id.desc&limit=50'),
         db('ls_ledger?select=user_id,delta_p'),
         db('ls_settings?select=key,value'),
       ]);
       const bal = {}; (ledger || []).forEach((r) => { bal[r.user_id] = (bal[r.user_id] || 0) + r.delta_p; });
       return res.status(200).json({ ok: true, admin: {
-        users: (users || []).map((x) => ({ email: x.email, admin: x.is_admin, joined: x.created_at, seen: x.last_seen, wallet_p: bal[x.id] || 0 })),
+        users: (users || []).map((x) => ({ email: x.email, admin: x.is_admin, joined: x.created_at, seen: x.last_seen, wallet_p: bal[x.id] || 0, credits: x.credits || 0 })),
         payments: (pays || []).map((x) => ({ ref: x.ref, amount_p: x.amount_p, status: x.status, at: x.created_at, note: x.note, email: x.ls_users && x.ls_users.email })),
         totals: { users: (users || []).length, paid_p: (pays || []).filter((x) => x.status === 'paid').reduce((a, x) => a + x.amount_p, 0), wallets_p: Object.values(bal).reduce((a, x) => a + x, 0) },
         cards: { ready: cardsOn(), test: TEST(), live: (set || []).some((s) => s.key === 'payments_live' && s.value === 'on') }, email: mailOn() ? 'email' : 'screen',

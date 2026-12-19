@@ -97,7 +97,7 @@ footer p{margin:10px 0 0}
   <main id="app" aria-live="polite"></main>
 
   <footer>
-    <a href="rules.html">Rules</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="free-entry.html">Free entry</a>
+    <a href="ls-rules.html">Rules</a><a href="ls-terms.html">Terms</a><a href="ls-privacy.html">Privacy</a><a href="ls-free-entry.html">Free entry</a>
     <p>18+ only. No purchase necessary: you can always enter free by post.</p>
   </footer>
 </div>
@@ -172,7 +172,7 @@ footer p{margin:10px 0 0}
       '<div class="state"><i class="dot ' + mailState[0] + '"></i><span>' + mailState[1] + '</span></div>';
     if (a.cards.ready) h += '<button class="btn ghost" data-live="' + (a.cards.live ? 'off' : 'on') + '">' + (a.cards.live ? 'Switch card payments OFF for players' : 'Switch card payments ON for players') + '</button>';
     h += '<h3>Accounts</h3><ul class="rows">' + a.users.map(function(u){
-      return '<li><span><b>' + esc(u.email) + '</b>' + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add</button></span></li>';
+      return '<li><span><b>' + esc(u.email) + '</b>' + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + ' · free entries ' + (u.credits || 0) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add £</button><button class="sm" data-entries="' + esc(u.email) + '">Free entry</button></span></li>';
     }).join('') + '</ul>';
     h += '<h3>Card payments</h3>' + (a.payments.length ? '<ul class="rows">' + a.payments.map(function(p){
       return '<li><span><b>' + gbp(p.amount_p) + ' · ' + esc(p.status) + '</b><small>' + esc(p.email || '') + ' · ' + when(p.at) + (p.note ? ' · ' + esc(p.note) : '') + '</small></span><small>' + esc(p.ref) + '</small></li>';
@@ -182,7 +182,7 @@ footer p{margin:10px 0 0}
   function viewAccount(){
     var m = S.me;
     return '<h1>My account</h1><div class="who"><b>' + esc(m.email) + '</b>' + (m.admin ? '<span class="tag">Admin</span>' : '') + '</div>' +
-      '<section class="card"><h2>Wallet</h2><div class="wallet">' + gbp(m.wallet_p) + '</div><p>Money you have paid in by card. Slips you buy come off this balance and prizes are paid into it. Test build: no real money is taken or paid yet.</p></section>' +
+      '<section class="card"><h2>Wallet</h2><div class="wallet">' + gbp(m.wallet_p) + '</div><p>Slips you buy come off this balance and prizes are paid straight into it.' + (m.credits ? ' You also have <b>' + m.credits + ' free entr' + (m.credits === 1 ? 'y' : 'ies') + '</b>, used automatically on your next slip.' : '') + '</p></section>' +
       viewPay(m) + viewCards(m) + (m.admin ? viewAdmin() : '') +
       '<button class="btn ghost" data-a="out">Sign out</button>';
   }
@@ -246,6 +246,7 @@ footer p{margin:10px 0 0}
     else if (d.a === 'paycancel') { S.paying = null; location.reload(); }
     else if (d.delcard) { if (confirm('Remove this saved card?')) api({ action: 'card_delete', id: +d.delcard }).then(function(j){ if (j.ok) S.me = j.me; else S.msg = { text: j.error }; draw(); }); }
     else if (d.credit) { var amt = prompt('Add how much to ' + d.credit + '? (pounds, e.g. 50)'); if (amt && +amt) api({ action: 'admin', credit: { email: d.credit, amount: +amt } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
+    else if (d.entries) { var n = prompt('How many free entries for ' + d.entries + '? (each is one £2 entry)', '1'); if (n && +n) api({ action: 'admin', entries: { email: d.entries, n: +n } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.live) { if (d.live === 'off' || confirm('Let players pay by card?')) loadAdmin({ set: 'payments_live', value: d.live }); }
   });
   app.addEventListener('change', function(e){ if (e.target.id === 'save') S.save = e.target.checked; });

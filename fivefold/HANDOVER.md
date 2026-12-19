@@ -62,7 +62,7 @@ Demo only:
 
 ## Game maths
 
-One entry = £2. A ticket carries 1–25 entries (prices £2, £5, £10, £20, £50). No limit on tickets per player — Ryan wants players able to spend freely.
+One entry = £2. A ticket carries 1–25 entries (prices £2, £4, £10, £20, £50 — whole entries only). No limit on tickets per player — Ryan wants players able to spend freely.
 
 **Pick prizes.** Prize per entry = decimal odds at issue × rate, capped at £50 (`PICK_CAP`). Standard rate 10p (`BASE_RATE`). A ticket pays each winning pick separately, as soon as the result is in. A void pick pays as odds 1.0.
 

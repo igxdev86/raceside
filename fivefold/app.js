@@ -13,7 +13,7 @@
    Adding a sport: add one adapter to SPORTS (feed, events, pick, want, score).
    ========================================================================== */
 var ACCT = !!window.FF_ACCOUNT;   // page uses real sign-in accounts: no play balance, sign in to buy
-var ENTRY = 2, START_BAL = ACCT ? 0 : 100, PRICES = [2, 5, 10, 20, 50];
+var ENTRY = 2, START_BAL = ACCT ? 0 : 100, PRICES = [2, 4, 10, 20, 50];   // whole entries only (1, 2, 5, 10, 25): every entry carries one instant prize
 var BASE_RATE = 0.10;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 45p per entry. Set for a 50% margin (Ryan, 15 Dec).
 var MIN_RATE = 0.05;           // the rate offered to new tickets never goes below this
 var PICK_CAP = 50;             // most one pick can pay, per entry
@@ -130,8 +130,10 @@ var S = { book: 'all', bookOpen: {}, tab: 'play', mode: store.get('ff_mode', 'al
   credits: store.get('ff_credits', 0), series: store.get('ff_series', {}),
   events: null, last: {}, err: false, open: {}, openE: {}, fresh: null };
 if (PRICES.indexOf(S.price) < 0) S.price = 2;
+if (ACCT) { S.tickets = []; S.credits = 0; S.bal = 0; S.signed = false; }   // account pages: balance and slips come from the server, never from this device
 if (S.mode !== 'all' && !SPORTS[S.mode]) S.mode = 'all';
-var save = function(){ store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); store.set('ff_credits', S.credits); store.set('ff_series', S.series); };
+var save = function(){ if (ACCT) { store.set('ff_mode', S.mode); store.set('ff_price', S.price); return; }   // account pages keep nothing about money on the device
+  store.set('h5_bal', S.bal); store.set('h5_packs', S.tickets); store.set('ff_mode', S.mode); store.set('ff_price', S.price); store.set('ff_credits', S.credits); store.set('ff_series', S.series); };
 var entries = function(t){ return (t.price || ENTRY) / ENTRY; };
 var total = function(t){ return r2((t.won || 0) + (t.shown ? t.inst || 0 : 0)); };              // everything this ticket has won so far, instant prize included
 var valueOf = function(odds, rate){ return Math.min(PICK_CAP, r2(odds * rate)); };      // £ per entry
@@ -177,6 +179,7 @@ function exposure(key){
 // The rate a ticket bought right now would get. Full rate while the series is inside its fund;
 // if results have run against us, new tickets get a lower rate until the series is back on track.
 function rateNow(day){
+  if (ACCT) return S.srvRate || BASE_RATE;                            // account pages: the server sets the rate
   var s = peekSeries(day), key = day + '#' + s.n;
   var over = exposure(key) - FUND_PCT * s.sold * ENTRY;                 // > 0 means ahead of the fund
   var room = FUND_PCT * (SERIES_SIZE - s.sold) * ENTRY;                 // fund still to come from unsold entries
@@ -219,7 +222,19 @@ function buy(){
   var sub = $('sub'); sub.className = 'sub';
   var day = dealDay(S.mode);
   if (!day) { sub.className = 'sub err'; sub.textContent = 'Not enough events start in the ' + windowName() + ' for that choice. Try a longer window.'; return; }
-  if (ACCT && !S.signed) { location.href = 'account.html'; return; }
+  if (ACCT) {                                                           // account pages: the server draws, prices and saves the slip
+    if (!S.signed) { location.href = 'account.html'; return; }
+    if (S.busy) return;
+    S.busy = true; $('buy').disabled = true; sub.textContent = 'Drawing your ' + TICKET.toLowerCase() + '…';
+    srv({ action: 'slip_buy', price: S.price, mode: S.mode, when: S.when }).then(function(j){
+      S.busy = false;
+      if (!j.ok) { renderPlay(); sub.className = 'sub err'; sub.textContent = j.error || 'Something went wrong. Nothing was charged.'; return; }
+      sync(j);
+      var t = S.tickets.filter(function(x){ return x.id === j.slip; })[0]; if (!t) return;
+      S.fresh = t.id; S.open = {}; render(); builder(false); ticketModal(t);
+    }).catch(function(){ S.busy = false; renderPlay(); sub.className = 'sub err'; sub.textContent = 'No connection. Check your signal, then look in My account before trying again.'; });
+    return;
+  }
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   if (S.bal < cost) { sub.className = 'sub err'; sub.textContent = (ACCT ? 'Not enough balance. Tap your balance at the top to add funds.' : 'Not enough demo balance. Add demo funds under Account.'); return; }
   var picks = deal(day, S.mode); if (picks.length < 5) return;
@@ -257,7 +272,24 @@ function apply(res){
   });
   if (changed) { save(); render(); }
 }
+/* ---------- account pages: the server holds the balance, the slips and the results ---------- */
+var TOKEN = null; try { TOKEN = ACCT ? localStorage.getItem('ls_token') : null; } catch (e) {}
+function srv(body){ if (TOKEN) body.token = TOKEN; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); }); }
+function sync(j){
+  if (j.rate) S.srvRate = j.rate;
+  if (j.me) { S.signed = true; S.bal = j.me.wallet_p / 100; S.credits = j.me.credits || 0; store.set('ls_bal', S.bal); }
+  if (j.slips) S.tickets = j.slips;
+  render();
+}
+function pull(){
+  return srv({ action: 'state' }).then(function(j){
+    if (!j.ok) return;
+    if (!j.me) { S.signed = false; S.bal = 0; S.tickets = []; if (TOKEN) { TOKEN = null; try { localStorage.removeItem('ls_token'); } catch (e) {} } }
+    sync(j);
+  }).catch(function(){});
+}
 function refresh(){
+  if (ACCT) { pull(); return; }
   var q = { dates: {}, matches: {}, sports: {} }, any = false;
   S.tickets.forEach(function(t){ if (t.done) return; t.picks.forEach(function(p){
     if (p.res || !started(p.start) || !SPORTS[p.k]) return; SPORTS[p.k].want(p, q); any = true; }); });
@@ -445,7 +477,7 @@ function bookCard(e){
   var short = function(s){ return s.id === 'H' ? e.home : s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
   var when = e.outright ? 'Outright winner' : startsIn(e.start), rate = rateNow(TODAY());
   return '<div class="bev"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(when + (e.k === 'r' ? (e.sub ? ' · ' + e.sub : '') : e.league && !e.outright ? ' · ' + e.league : '')) + '</span></span></div>'
-    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + (SHOW_ODDS ? fracOdds(s.price) : cashShort(valueOf(s.price, rate) * S.price / ENTRY)) + '</b></button>'; }).join('') + '</div>'
+    + '<div class="ods ' + (kind === 'three' && !open ? 'n3' : 'n2') + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + ((SHOW_ODDS || e.nodeal) ? fracOdds(s.price) : cashShort(valueOf(s.price, rate) * S.price / ENTRY)) + '</b></button>'; }).join('') + '</div>'
     + (more > 0 ? '<button class="bmore" data-bmore="' + esc(e.id) + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') + '</div>';
 }
 function renderBook(){
@@ -557,6 +589,7 @@ function renderPrizes(){
 }
 function render(){ fixWhen();
   $('bal').textContent = gbp(S.bal);
+  if (ACCT) { var chip = document.querySelector('.balchip'); if (chip) chip.classList.toggle('out', !S.signed); }
   ['play', 'events', 'account', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
   if (S.tab === 'play') { renderPlay(); renderBook(); } else if (S.tab === 'events') renderEvents(); else if (S.tab === 'account') renderAccount(); else renderPrizes();
@@ -590,9 +623,12 @@ function builder(show){
 $('builder').addEventListener('click', function(e){ if (e.target === this) builder(false); });
 document.addEventListener('toggle', function(e){ var ds = e.target.dataset || {}; if (ds.t) S.open[ds.t] = e.target.open; if (ds.e) S.openE[ds.e] = e.target.open; }, true);
 
-window.__ff = { S: S, render: render, save: save, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
+if (ACCT && TOKEN) { S.signed = true; S.bal = store.get('ls_bal', 0); }   // show the last known balance while the server answers
+window.__ff = { S: S, render: render, save: save, pull: pull, SPORTS: SPORTS, apply: apply, deal: deal, dealDay: dealDay, rateNow: rateNow, exposure: exposure };
 save(); render();
 (function(){ var c = store.get('ff_feed', null); if (c && c.last && Date.now() - c.at < 6 * 36e5) { S.last = c.last; merge(false); } })();   // last good list first, so there is never an empty page
 load(); refresh();
 setInterval(function(){ load(); refresh(); }, 120000);
+if (ACCT) { setInterval(function(){ if (!document.hidden && S.signed && S.tickets.some(function(t){ return !t.done && t.picks.some(function(p){ return !p.res && started(p.start); }); })) pull(); }, 50000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) pull(); }); }
 })();

@@ -11,7 +11,7 @@ rep("Five random picks from today's sport on one ticket. Every pick shows what i
 rep('<h1>Five picks.<br><em>One ticket.</em></h1>', '<h1 class="lk">Five selections.<br><em>One Lucky Slip.</em></h1>')
 rep('<button class="cta" id="open">Buy a ticket</button>', '<button class="cta" id="open">Generate my Lucky Slip</button>')
 rep('<span>Random picks. You choose the sports, not the selections.</span>', '<span>Random selections. You choose the sports, we draw the rest.</span>')
-rep('<a href="./">Try the dark design</a>', '<a href="blue.html">See the other version</a>')
+rep('<a href="./">Try the dark design</a>', '')   # a customer site does not link to the other designs
 # sportsbook-style home
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
@@ -200,6 +200,7 @@ words = r'''<script>
   var walk = function(n){
     if (n.nodeType === 3) { var v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
     if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+    if (n.nodeName === 'A') { var hr = n.getAttribute('href') || ''; if (/^(rules|terms|privacy|free-entry)\.html/.test(hr)) n.setAttribute('href', 'ls-' + hr); }
     for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   };
   walk(document.body);
@@ -233,38 +234,47 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
 @media (prefers-reduced-motion:reduce){.balchip.bump{animation:none}}
 </style>""", 1)
 # link to the real account page (sign in, add funds, saved cards), shown at the top of the account tab only
-acct = '<a class="acctbar" href="account.html"><span><b>Sign in or add funds</b><small>Your account, card payments and saved cards</small></span><i aria-hidden="true">›</i></a>'
+acct = '<a class="acctbar" href="account.html"><span><b>My account</b><small>Sign in, add funds and saved cards</small></span><i aria-hidden="true">›</i></a>'
 assert h.count('<section id="account" hidden></section>') == 1
 h = h.replace('<section id="account" hidden></section>', acct + '<section id="account" hidden></section>')
 h = h.replace('</style>', '.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}\n</style>', 1)
 k = h.index('<script src="app.js'); h = h[:k] + words + fab + h[k:]
-# admin test play: when an admin is signed in, the balance on this page is their account wallet
+# balance chip bounce
 wallet = """<script>
-(function(){
-  var tok; try { tok = localStorage.getItem('ls_token'); } catch (e) {}
-  var ff = window.__ff, chip = document.querySelector('.balchip'), last = null, busy = false, stop = false;
-  if (!ff) return;
-  var call = function(b){ b.token = tok; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
-  var signedOut = function(){ chip.classList.add('out'); ff.S.signed = false; ff.S.bal = 0; ff.save(); ff.render(); };
-  var shown = ff.S.bal;
-  setInterval(function(){ if (ff.S.bal !== shown) { shown = ff.S.bal; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }, 400);
-  if (!tok) return signedOut();
-  chip.classList.remove('out'); ff.S.signed = true; ff.render();          /* show the last known balance straight away */
-  call({ action: 'me' }).then(function(j){
-    if (!j.ok) { try { localStorage.removeItem('ls_token'); } catch (e) {} return signedOut(); }
-    last = j.me.wallet_p; ff.S.bal = last / 100; ff.save(); ff.render();
-    setInterval(function(){
-      var now = Math.round(ff.S.bal * 100); if (busy || stop || now === last) return;
-      var d = now - last; busy = true;
-      call({ action: 'adjust', delta_p: d, note: d < 0 ? 'slip' : 'prize' }).then(function(k){ if (k.ok) last += d; else stop = true; busy = false; }).catch(function(){ busy = false; });
-    }, 700);
-  }).catch(function(){});
-})();
+/* the balance chip gives a little bounce when the balance changes (balance, slips and results all come from the server: see app.js) */
+(function(){ var ff = window.__ff, chip = document.querySelector('.balchip'); if (!ff || !chip) return; var shown = ff.S.bal;
+  setInterval(function(){ if (ff.S.bal !== shown) { shown = ff.S.bal; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }, 400); })();
 </script>
 """
 k = h.index('</body>'); h = h[:k] + wallet + h[k:]
 foot = '<b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.'
 assert h.count(foot) == 1
 h = h.replace(foot, '<b>18+.</b> Test build: no real money is taken or paid yet.')
+
+# LUCKY SLIP copies of the legal pages (ls-rules.html etc.), made from the 5 PICKS drafts with the wording swapped
+import re
+LEGAL = ['rules', 'terms', 'privacy', 'free-entry']
+def swap_words(t):
+    def keep(m, to):
+        w = m.group(0); return to.upper() if w.isupper() else to.capitalize() if w[0].isupper() else to
+    t = t.replace('5 PICKS', 'LUCKY SLIP').replace('5 Picks', 'Lucky Slip')
+    for a, b in ((r'\btickets\b', 'slips'), (r'\bticket\b', 'slip'), (r'\bpicks\b', 'selections'), (r'\bpick\b', 'selection')):
+        t = re.sub(a, lambda m, b=b: keep(m, b), t, flags=re.I)
+    return t
+for f in LEGAL:
+    src = open(os.path.join(d, f + '.html')).read()
+    logo = '<img src="logo.svg" alt="" width="40" height="40"><b>PICKS</b>'
+    assert src.count(logo) == 1, f
+    src = src.replace(logo, '<b style="font-style:italic;font-weight:900;font-size:24px;letter-spacing:-.02em;color:#fff">LUCKY<span style="color:#ffd21a">SLIP</span></b>')
+    parts = re.split(r'(<style[\s\S]*?</style>|<script[\s\S]*?</script>|<[^>]+>)', src)      # only text between tags is reworded
+    out = ''.join(p if p.startswith('<') else swap_words(p) for p in parts)
+    for g in LEGAL: out = out.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
+    out = out.replace('href="./"', 'href="lucky.html"').replace('aria-label="5 Picks"', 'aria-label="Lucky Slip"')
+    demo = 'LUCKY SLIP is currently a demo running on a play balance.'
+    assert out.count(demo) == 1, f
+    out = out.replace(demo, 'LUCKY SLIP is in a test phase and card payments are switched off.')
+    open(os.path.join(d, 'ls-' + f + '.html'), 'w').write(out)
+print('legal copies written')
+for g in LEGAL: h = h.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
 print('lucky.html written')

@@ -518,7 +518,7 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
     </div>
     <button class="cta" id="open">Generate my Lucky Slip</button>
     <div class="hpw"><small>Slip price</small><div class="hprices" id="hprices" role="group" aria-label="Slip price"></div></div>
-    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>
+    <a class="freelink" href="ls-free-entry.html">or enter free by post · no purchase necessary</a>
     <div id="book"></div>
     <div class="steps">
       <div class="step"><b>5</b><span>Random selections. You choose the sports, we draw the rest.</span></div>
@@ -528,11 +528,11 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
   </section>
 
   <section id="events" hidden></section>
-  <a class="acctbar" href="account.html"><span><b>Sign in or add funds</b><small>Your account, card payments and saved cards</small></span><i aria-hidden="true">›</i></a><section id="account" hidden></section>
+  <a class="acctbar" href="account.html"><span><b>My account</b><small>Sign in, add funds and saved cards</small></span><i aria-hidden="true">›</i></a><section id="account" hidden></section>
   <section id="prizes" hidden></section>
 
   <footer>
-    <nav><a href="free-entry.html">Free entry</a><a href="rules.html">Rules</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="blue.html">See the other version</a></nav>
+    <nav><a href="ls-free-entry.html">Free entry</a><a href="ls-rules.html">Rules</a><a href="ls-terms.html">Terms</a><a href="ls-privacy.html">Privacy</a></nav>
     <b>18+.</b> Test build: no real money is taken or paid yet.
     Picks are drawn at random; you cannot choose them. The cash prize on each pick is fixed when the ticket is issued. Football is settled on 90 minutes only.
     Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ. 5 PICKS is not connected with any lottery.
@@ -574,6 +574,7 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
   var walk = function(n){
     if (n.nodeType === 3) { var v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
     if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+    if (n.nodeName === 'A') { var hr = n.getAttribute('href') || ''; if (/^(rules|terms|privacy|free-entry)\.html/.test(hr)) n.setAttribute('href', 'ls-' + hr); }
     for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   };
   walk(document.body);
@@ -588,28 +589,11 @@ window.FF_TICKET = 'Lucky Slip'; window.FF_ACCOUNT = true;
   var t = function(){ f.hidden = p.hidden || o.getBoundingClientRect().bottom > 60 || document.documentElement.classList.contains('modal-open'); };
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 <script>
-(function(){
-  var tok; try { tok = localStorage.getItem('ls_token'); } catch (e) {}
-  var ff = window.__ff, chip = document.querySelector('.balchip'), last = null, busy = false, stop = false;
-  if (!ff) return;
-  var call = function(b){ b.token = tok; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
-  var signedOut = function(){ chip.classList.add('out'); ff.S.signed = false; ff.S.bal = 0; ff.save(); ff.render(); };
-  var shown = ff.S.bal;
-  setInterval(function(){ if (ff.S.bal !== shown) { shown = ff.S.bal; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }, 400);
-  if (!tok) return signedOut();
-  chip.classList.remove('out'); ff.S.signed = true; ff.render();          /* show the last known balance straight away */
-  call({ action: 'me' }).then(function(j){
-    if (!j.ok) { try { localStorage.removeItem('ls_token'); } catch (e) {} return signedOut(); }
-    last = j.me.wallet_p; ff.S.bal = last / 100; ff.save(); ff.render();
-    setInterval(function(){
-      var now = Math.round(ff.S.bal * 100); if (busy || stop || now === last) return;
-      var d = now - last; busy = true;
-      call({ action: 'adjust', delta_p: d, note: d < 0 ? 'slip' : 'prize' }).then(function(k){ if (k.ok) last += d; else stop = true; busy = false; }).catch(function(){ busy = false; });
-    }, 700);
-  }).catch(function(){});
-})();
+/* the balance chip gives a little bounce when the balance changes (balance, slips and results all come from the server: see app.js) */
+(function(){ var ff = window.__ff, chip = document.querySelector('.balchip'); if (!ff || !chip) return; var shown = ff.S.bal;
+  setInterval(function(){ if (ff.S.bal !== shown) { shown = ff.S.bal; chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }, 400); })();
 </script>
 </body>
 </html>
