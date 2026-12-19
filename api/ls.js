@@ -10,6 +10,9 @@
 //          Env: NOCHEX_ENTITY_ID, NOCHEX_BEARER, optional NOCHEX_TEST=1 (test system). Without them the page says
 //          card payments are not switched on. Card numbers never touch this server: the widget posts them to Nochex.
 //          "Save this card" asks Nochex to keep the card and gives us a token (registration id) plus brand, last 4 and expiry.
+// DETAILS  Players give their full name and date of birth themselves (18+). No document checks. Needed before buying or withdrawing.
+// CASH OUT Withdrawals are requests an admin pays by hand (bank transfer). ls_withdraw takes the money off the balance at once;
+//          ls_withdraw_close marks it paid, or rejects it and puts the money back. Players can use it once sign-in codes are emailed.
 // WALLET   ls_ledger is the money record: every deposit, slip bought, instant prize, selection paid and bonus is one row. Balance = the sum.
 // SLIPS    Issued by the server only. The server reads the event feeds itself, draws five selections at random, and the database
 //          function ls_buy does the rest in one step (balance check, free entries, instant prizes from the series, saving, wallet).
@@ -47,7 +50,7 @@ const validEmail = (e) => /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/.t
 
 async function userFrom(token) {
   if (!token || !/^[a-f0-9]{48}$/.test(token)) return null;
-  const s = await db('ls_sessions?token_hash=eq.' + sha(token) + '&select=user_id,created_at,ls_users(id,email,is_admin,credits)');
+  const s = await db('ls_sessions?token_hash=eq.' + sha(token) + '&select=user_id,created_at,ls_users(id,email,is_admin,credits,full_name,dob)');
   if (!s || !s.length || !s[0].ls_users) return null;
   if (Date.now() - new Date(s[0].created_at).getTime() > 30 * 864e5) return null;
   db('ls_users?id=eq.' + s[0].user_id, { method: 'PATCH', body: { last_seen: new Date().toISOString() } }).catch(() => {});
@@ -63,13 +66,15 @@ async function walletOf(userId) {
   return (rows || []).reduce((a, r) => a + r.delta_p, 0);
 }
 async function me(u) {
-  const [wallet, cards, set] = await Promise.all([
+  const [wallet, cards, set, wd] = await Promise.all([
     walletOf(u.id),
     db('ls_cards?user_id=eq.' + u.id + '&select=id,brand,last4,exp&order=id.desc'),
     db('ls_settings?select=key,value'),
+    db('ls_withdrawals?user_id=eq.' + u.id + '&select=id,amount_p,status,created_at,acct_no&order=id.desc&limit=10'),
   ]);
   const live = (set || []).some((s) => s.key === 'payments_live' && s.value === 'on');
-  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, credits: u.credits || 0, cards: cards || [], pay: { ready: cardsOn(), live: cardsOn() && live && mailOn(), test: TEST() } };   // never live for players while codes are shown on screen
+  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, credits: u.credits || 0, details: u.full_name && u.dob ? { name: u.full_name } : null,
+    withdrawals: (wd || []).map((w) => ({ id: w.id, amount_p: w.amount_p, status: w.status, at: w.created_at, last4: String(w.acct_no).slice(-4) })), withdraw_open: !!u.is_admin || mailOn(), cards: cards || [], pay: { ready: cardsOn(), live: cardsOn() && live && mailOn(), test: TEST() } };   // never live for players while codes are shown on screen
 }
 
 
@@ -180,7 +185,7 @@ async function act(b, base) {
         return fail(res, 400, 'That code is not right.');
       }
       await db('ls_otps?email=eq.' + q(email), { method: 'DELETE' });
-      let [u] = (await db('ls_users?email=eq.' + q(email) + '&select=id,email,is_admin,credits')) || [];
+      let [u] = (await db('ls_users?email=eq.' + q(email) + '&select=id,email,is_admin,credits,full_name,dob')) || [];
       if (u && u.is_admin && !mailOn()) return fail(res, 403, 'This is an admin account. Use your secure admin link to sign in.');
       if (!u) [u] = await db('ls_users', { method: 'POST', prefer: 'return=representation', body: { email } });
       const token = await newSession(u.id);
@@ -218,7 +223,39 @@ async function act(b, base) {
     const u = await userFrom(b.token);
     if (!u) return fail(res, 401, 'Sign in first.');
 
+    if (act === 'details') {   // self-declared: full name and date of birth. No document checks. Must be 18 or over.
+      const name = String(b.name || '').replace(/\s+/g, ' ').trim(), dob = String(b.dob || '');
+      if (name.length < 3 || name.length > 80 || !/\s/.test(name)) return fail(res, 400, 'Enter your full name, first and last.');
+      const d = new Date(dob + 'T00:00:00Z');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || isNaN(d) || d.toISOString().slice(0, 10) !== dob || d.getUTCFullYear() < 1900) return fail(res, 400, 'Enter your date of birth.');
+      const t = new Date(), age = t.getUTCFullYear() - d.getUTCFullYear() - (t.getUTCMonth() < d.getUTCMonth() || (t.getUTCMonth() === d.getUTCMonth() && t.getUTCDate() < d.getUTCDate()) ? 1 : 0);
+      if (age < 18) return fail(res, 403, 'You must be 18 or over to play.');
+      if (!b.confirm) return fail(res, 400, 'Tick the box to confirm your details are true.');
+      if (u.full_name && u.dob) return fail(res, 409, 'Your details are already saved. Contact us to change them.');
+      await db('ls_users?id=eq.' + u.id, { method: 'PATCH', body: { full_name: name, dob, details_at: new Date().toISOString() } });
+      u.full_name = name; u.dob = dob;
+      return res.status(200).json({ ok: true, me: await me(u) });
+    }
+    if (act === 'withdraw') {  // a request an admin pays by hand. The money leaves the balance now and comes back if the request is rejected.
+      if (!u.full_name || !u.dob) return fail(res, 428, 'Add your details first.');
+      if (!u.is_admin && !mailOn()) return fail(res, 503, 'Withdrawals are not switched on yet.');
+      const amt = Math.round(Number(b.amount) * 100), nm = String(b.acct_name || '').replace(/\s+/g, ' ').trim(), sort = String(b.sort_code || '').replace(/\D/g, ''), acct = String(b.acct_no || '').replace(/\D/g, '');
+      if (!(amt >= 1000)) return fail(res, 400, 'The smallest withdrawal is £10.');
+      if (nm.length < 3 || nm.length > 80) return fail(res, 400, 'Enter the name on the bank account.');
+      if (sort.length !== 6) return fail(res, 400, 'A sort code has 6 digits.');
+      if (acct.length !== 8) return fail(res, 400, 'An account number has 8 digits.');
+      try { await rpc('ls_withdraw', { p_user: u.id, p_amount_p: amt, p_name: nm, p_sort: sort, p_acct: acct }); }
+      catch (e) {
+        if (/LS_LOW/.test(e.message)) return fail(res, 402, 'That is more than your balance.');
+        if (/LS_OPEN/.test(e.message)) return fail(res, 409, 'You already have a withdrawal waiting. You can ask again once it has been paid.');
+        if (/LS_MIN/.test(e.message)) return fail(res, 400, 'The smallest withdrawal is £10.');
+        console.error('ls withdraw', e.message); return fail(res, 500, 'Your request could not be saved. Nothing has left your balance. Try again.');
+      }
+      return res.status(200).json({ ok: true, me: await me(u) });
+    }
+
     if (act === 'slip_buy') {
+      if (!u.full_name || !u.dob) return fail(res, 428, 'Add your details first. Tap your balance at the top.');
       const price = Math.round(Number(b.price) * 100), mode = ['all', 'r', 'f', 'o'].includes(b.mode) ? b.mode : 'all', when = WINDOWS[b.when] ? b.when : '24h';
       if (![200, 400, 1000, 2000, 5000].includes(price)) return fail(res, 400, 'Choose a slip price of £2, £4, £10, £20 or £50.');
       const picks = deal(await loadEvents(base), mode, when);
@@ -295,6 +332,10 @@ async function act(b, base) {
         if (!to || !amt || Math.abs(amt) > 1000000) return fail(res, 400, 'Enter an amount up to £10,000.');
         await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: amt, reason: 'admin', ref: u.email.slice(0, 60) } });
       }
+      if (b.withdrawal) {   // close a withdrawal request: 'paid' after you have sent the money, 'rejected' to put it back on the balance
+        const ok = await rpc('ls_withdraw_close', { p_id: Number(b.withdrawal.id), p_status: b.withdrawal.status === 'paid' ? 'paid' : 'rejected', p_by: u.email, p_note: String(b.withdrawal.note || '') });
+        if (!ok) return fail(res, 409, 'That request has already been dealt with.');
+      }
       if (b.entries) {  // free entries, e.g. for a valid postal entry. Each is worth one £2 entry and is used on the player's next slip.
         const n = Math.round(Number(b.entries.n)), [to] = (await db('ls_users?email=eq.' + q(cleanEmail(b.entries.email)) + '&select=id,credits')) || [];
         if (!to || !(n >= 1 && n <= 100)) return fail(res, 400, 'Enter 1 to 100 free entries.');
@@ -302,17 +343,22 @@ async function act(b, base) {
         await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: 0, reason: 'free_entry', ref: (n + ' by ' + u.email).slice(0, 60) } });
       }
       if (b.set === 'payments_live') await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'payments_live', value: b.value === 'on' ? 'on' : 'off' } });
-      const [users, pays, ledger, set] = await Promise.all([
-        db('ls_users?select=id,email,is_admin,credits,created_at,last_seen&order=created_at.desc&limit=200'),
+      const [users, pays, ledger, set, wds] = await Promise.all([
+        db('ls_users?select=id,email,is_admin,credits,full_name,dob,created_at,last_seen&order=created_at.desc&limit=200'),
         db('ls_payments?select=ref,amount_p,status,created_at,note,ls_users(email)&order=id.desc&limit=50'),
-        db('ls_ledger?select=user_id,delta_p'),
+        db('ls_ledger?select=user_id,delta_p,reason'),
         db('ls_settings?select=key,value'),
+        db('ls_withdrawals?select=id,amount_p,acct_name,sort_code,acct_no,status,created_at,done_at,note,ls_users(email,full_name,dob)&order=id.desc&limit=100'),
       ]);
+      const by = {}; (ledger || []).forEach((r) => { by[r.reason] = (by[r.reason] || 0) + r.delta_p; });
       const bal = {}; (ledger || []).forEach((r) => { bal[r.user_id] = (bal[r.user_id] || 0) + r.delta_p; });
       return res.status(200).json({ ok: true, admin: {
-        users: (users || []).map((x) => ({ email: x.email, admin: x.is_admin, joined: x.created_at, seen: x.last_seen, wallet_p: bal[x.id] || 0, credits: x.credits || 0 })),
+        users: (users || []).map((x) => ({ name: x.full_name || null, dob: x.dob || null, email: x.email, admin: x.is_admin, joined: x.created_at, seen: x.last_seen, wallet_p: bal[x.id] || 0, credits: x.credits || 0 })),
         payments: (pays || []).map((x) => ({ ref: x.ref, amount_p: x.amount_p, status: x.status, at: x.created_at, note: x.note, email: x.ls_users && x.ls_users.email })),
-        totals: { users: (users || []).length, paid_p: (pays || []).filter((x) => x.status === 'paid').reduce((a, x) => a + x.amount_p, 0), wallets_p: Object.values(bal).reduce((a, x) => a + x, 0) },
+        totals: { users: (users || []).length, paid_p: (pays || []).filter((x) => x.status === 'paid').reduce((a, x) => a + x.amount_p, 0), wallets_p: Object.values(bal).reduce((a, x) => a + x, 0),
+          slips_p: -(by.slip || 0), prizes_p: (by.instant || 0) + (by.pick || 0) + (by.bonus || 0), withdrawn_p: -((by.withdrawal || 0) + (by.withdrawal_back || 0)) },
+        withdrawals: (wds || []).map((w) => ({ id: w.id, amount_p: w.amount_p, acct_name: w.acct_name, sort_code: w.sort_code, acct_no: w.acct_no, status: w.status, at: w.created_at, done: w.done_at, note: w.note,
+          email: w.ls_users && w.ls_users.email, name: w.ls_users && w.ls_users.full_name, dob: w.ls_users && w.ls_users.dob })),
         cards: { ready: cardsOn(), test: TEST(), live: (set || []).some((s) => s.key === 'payments_live' && s.value === 'on') }, email: mailOn() ? 'email' : 'screen',
       } });
     }

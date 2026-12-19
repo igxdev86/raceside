@@ -29,8 +29,21 @@ h1{font-size:26px;font-weight:900;font-style:italic;letter-spacing:-.02em;margin
 .card p{margin:0 0 12px;font-size:14px;color:var(--mute)}
 .card p:last-child{margin-bottom:0}
 label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
-input[type=email],input[type=text]{width:100%;height:52px;padding:0 14px;font-size:16px;background:rgba(0,0,30,.35);border:1px solid var(--line);outline:0;border-radius:0}
+input[type=email],input[type=text],input[type=date]{width:100%;height:52px;padding:0 14px;font-size:16px;background:rgba(0,0,30,.35);border:1px solid var(--line);outline:0;border-radius:0}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,26,.25)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
+.field{margin:0 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .field{min-width:0}
+.bank{background:rgba(0,0,30,.3);border:1px solid var(--line);padding:10px 12px;margin:8px 0 10px;font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums;word-break:break-word}
+.bank b{font-weight:800}
+.pill{display:inline-block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;padding:3px 7px;background:rgba(255,255,255,.14);border:1px solid var(--line)}
+.pill.requested{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.pill.paid{background:rgba(46,230,168,.25);border-color:var(--mint)}
+.wd{padding:14px 0;border-top:1px solid var(--line)}
+.wd:first-of-type{border-top:0;padding-top:0}
+.wd .acts{display:flex;gap:8px;margin-top:4px}
+.wd .acts .sm{flex:1;min-height:44px}
 #code{letter-spacing:.4em;font-weight:800;font-size:22px;text-align:center}
 .btn{display:block;width:100%;min-height:52px;margin-top:14px;padding:12px 16px;border:0;cursor:pointer;font-weight:900;font-size:16px;text-transform:uppercase;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#ff4d6a,var(--red) 45%,var(--red2));box-shadow:0 10px 24px rgba(255,31,68,.4),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line);box-shadow:none;font-size:14px;min-height:46px}
@@ -67,6 +80,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,26,.25)}
 .sm{min-height:38px;padding:0 12px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-weight:800;font-size:13px;cursor:pointer}
 .sm.go{background:var(--gold);color:#1a1200;border-color:var(--gold)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.stats b{overflow:hidden;text-overflow:ellipsis}
 .stats div{background:rgba(0,0,30,.3);border:1px solid var(--line);padding:10px 8px;text-align:center}
 .stats b{display:block;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
 .stats small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
@@ -83,7 +97,7 @@ footer a{margin:0 6px;white-space:nowrap}
 footer p{margin:10px 0 0}
 [hidden]{display:none!important}
 .stats div{min-width:0}
-@media (max-width:350px){.stats b{font-size:15px}.stats small{font-size:10px;letter-spacing:0}.word{font-size:22px}.wallet{font-size:34px}.codebox strong{font-size:28px}}
+@media (max-width:350px){.stats b{font-size:14px}.stats small{font-size:10px;letter-spacing:0}.word{font-size:22px}.wallet{font-size:34px}.codebox strong{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.codebox{animation:none}}
 </style>
 </head>
@@ -106,11 +120,12 @@ footer p{margin:10px 0 0}
 (function(){
   'use strict';
   var $ = function(s){ return document.querySelector(s); }, app = $('#app');
-  var S = { token: null, me: null, step: 'email', email: '', code: null, sent: null, amount: 20, save: true, admin: null, msg: null, busy: false, paying: null };
+  var S = { f: {}, wmsg: null, dmsg: null, token: null, me: null, step: 'email', email: '', code: null, sent: null, amount: 20, save: true, admin: null, msg: null, busy: false, paying: null };
   try { S.token = localStorage.getItem('ls_token'); } catch (e) {}
   var qs = new URLSearchParams(location.search);
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var gbp = function(p){ return '£' + (p / 100).toFixed(2); };
+  var gbps = function(p){ return Math.abs(p) >= 100000 ? '£' + Math.round(p / 100).toLocaleString('en-GB') : gbp(p); };   // short form for the small stat boxes
   var when = function(t){ if (!t) return 'never'; var d = new Date(t); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
 
   function api(body){
@@ -159,6 +174,15 @@ footer p{margin:10px 0 0}
         (canPay ? '<button class="sm go" data-usecard="' + c.id + '">Pay ' + gbp(S.amount * 100) + '</button>' : '') + '<button class="sm" data-delcard="' + c.id + '">Remove</button></span></li>';
     }).join('') + '</ul></section>';
   }
+  function viewAdminWd(a){
+    var open = a.withdrawals.filter(function(w){ return w.status === 'requested'; }), done = a.withdrawals.filter(function(w){ return w.status !== 'requested'; }).slice(0, 15);
+    var card = function(w, acts){ return '<div class="wd"><b>' + gbp(w.amount_p) + '</b> <i class="pill ' + esc(w.status) + '" style="font-style:normal">' + (w.status === 'requested' ? 'To pay' : w.status === 'paid' ? 'Paid' : 'Rejected') + '</i>' +
+      '<div class="bank"><b>' + esc(w.acct_name) + '</b><br>Sort code ' + esc(String(w.sort_code).replace(/(\d\d)(\d\d)(\d\d)/, '$1-$2-$3')) + '<br>Account ' + esc(w.acct_no) + '</div>' +
+      '<small style="display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere">' + esc(w.email || '') + ' · ' + esc(w.name || 'no name') + (w.dob ? ' · born ' + esc(w.dob) : '') + ' · asked ' + when(w.at) + (w.done ? ' · closed ' + when(w.done) : '') + '</small>' +
+      (acts ? '<div class="acts"><button class="sm go" data-wd="' + w.id + '" data-st="paid">Mark paid</button><button class="sm" data-wd="' + w.id + '" data-st="rejected">Reject</button></div>' : '') + '</div>'; };
+    return '<h3>Withdrawals to pay (' + open.length + ')</h3>' + (open.length ? open.map(function(w){ return card(w, true); }).join('') : '<p>None waiting.</p>') +
+      (done.length ? '<h3>Closed withdrawals</h3>' + done.map(function(w){ return card(w, false); }).join('') : '');
+  }
   function viewAdmin(){
     var a = S.admin;
     if (!a) return '<section class="card"><h2>Admin</h2><p>Loading…</p></section>';
@@ -167,23 +191,50 @@ footer p{margin:10px 0 0}
       : ['', 'Card payments: connected' + (a.cards.test ? ' to the test system' : '') + ', OFF for players. You can test as admin.'];
     var mailState = a.email === 'email' ? ['on', 'Sign-in codes: sent by email.'] : ['', 'Sign-in codes: shown on screen. Fine for building, not for launch: anyone can sign in as any email address. Set up email before taking real money.'];
     var h = '<section class="card"><h2>Admin</h2>' +
-      '<div class="stats"><div><b>' + a.totals.users + '</b><small>Accounts</small></div><div><b>' + gbp(a.totals.paid_p) + '</b><small>Paid in</small></div><div><b>' + gbp(a.totals.wallets_p) + '</b><small>In wallets</small></div></div>' +
+      '<div class="stats"><div><b>' + a.totals.users + '</b><small>Accounts</small></div><div><b>' + gbps(a.totals.paid_p) + '</b><small>Paid in</small></div><div><b>' + gbps(a.totals.wallets_p) + '</b><small>In wallets</small></div>' +
+      '<div><b>' + gbps(a.totals.slips_p) + '</b><small>Slips sold</small></div><div><b>' + gbps(a.totals.prizes_p) + '</b><small>Prizes paid</small></div><div><b>' + gbps(a.totals.withdrawn_p) + '</b><small>Withdrawn</small></div></div>' +
+      viewAdminWd(a) +
       '<div class="state"><i class="dot ' + cardState[0] + '"></i><span>' + cardState[1] + '</span></div>' +
       '<div class="state"><i class="dot ' + mailState[0] + '"></i><span>' + mailState[1] + '</span></div>';
     if (a.cards.ready) h += '<button class="btn ghost" data-live="' + (a.cards.live ? 'off' : 'on') + '">' + (a.cards.live ? 'Switch card payments OFF for players' : 'Switch card payments ON for players') + '</button>';
     h += '<h3>Accounts</h3><ul class="rows">' + a.users.map(function(u){
-      return '<li><span><b>' + esc(u.email) + '</b>' + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + ' · free entries ' + (u.credits || 0) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add £</button><button class="sm" data-entries="' + esc(u.email) + '">Free entry</button></span></li>';
+      return '<li><span><b>' + esc(u.email) + '</b>' + (u.name ? '<small>' + esc(u.name) + (u.dob ? ' · born ' + esc(u.dob) : '') + '</small>' : '<small>No details yet</small>') + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + ' · free entries ' + (u.credits || 0) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add £</button><button class="sm" data-entries="' + esc(u.email) + '">Free entry</button></span></li>';
     }).join('') + '</ul>';
     h += '<h3>Card payments</h3>' + (a.payments.length ? '<ul class="rows">' + a.payments.map(function(p){
       return '<li><span><b>' + gbp(p.amount_p) + ' · ' + esc(p.status) + '</b><small>' + esc(p.email || '') + ' · ' + when(p.at) + (p.note ? ' · ' + esc(p.note) : '') + '</small></span><small>' + esc(p.ref) + '</small></li>';
     }).join('') + '</ul>' : '<p>None yet.</p>');
     return h + '</section>';
   }
+  var fv = function(k){ return esc(S.f[k] || ''); };
+  var note = function(o){ return o ? '<div class="msg' + (o.ok ? ' ok' : '') + '" role="status">' + esc(o.text) + '</div>' : ''; };
+  function viewDetails(m){
+    if (m.details) return '';
+    return '<form class="card" data-f="details"><h2>Your details</h2><p>We need these once, before you buy a slip or withdraw. You must be 18 or over and live in Great Britain.</p>' +
+      '<div class="field"><label for="dname">Full name</label><input id="dname" data-k="name" type="text" autocomplete="name" required maxlength="80" value="' + fv('name') + '"></div>' +
+      '<div class="field"><label for="ddob">Date of birth</label><input id="ddob" data-k="dob" type="date" autocomplete="bday" required max="' + new Date().toISOString().slice(0, 10) + '" value="' + fv('dob') + '"></div>' +
+      '<label class="tick"><input type="checkbox" id="dconfirm"' + (S.f.confirm ? ' checked' : '') + '><span>I am 18 or over, I live in Great Britain and these details are true<small>Prizes and withdrawals can be refused if they are not.</small></span></label>' +
+      '<button class="btn"' + (S.busy ? ' disabled' : '') + '>Save my details</button>' + note(S.dmsg) + '</form>';
+  }
+  function viewWithdraw(m){
+    var h = '<section class="card"><h2>Withdraw</h2>', open = (m.withdrawals || []).filter(function(w){ return w.status === 'requested'; })[0];
+    var hist = (m.withdrawals || []).length ? '<h3>Your withdrawals</h3><ul class="rows">' + m.withdrawals.map(function(w){
+      return '<li><span><b>' + gbp(w.amount_p) + '</b><small>' + when(w.at) + ' · account ending ' + esc(w.last4) + '</small></span><i class="pill ' + esc(w.status) + '" style="font-style:normal">' + (w.status === 'requested' ? 'Waiting' : w.status === 'paid' ? 'Paid' : 'Returned') + '</i></li>'; }).join('') + '</ul>' : '';
+    if (!m.withdraw_open) return h + '<p>Withdrawals are being set up and are not switched on yet.</p>' + hist + '</section>';
+    if (!m.details) return h + '<p>Add your details above first.</p>' + hist + '</section>';
+    if (open) return h + '<p>Your request for <b>' + gbp(open.amount_p) + '</b> is waiting. We pay by bank transfer, usually within 3 working days. You can ask again once it has been paid.</p>' + note(S.wmsg) + hist + '</section>';
+    if (m.wallet_p < 1000) return h + '<p>You can withdraw once your balance is £10 or more. We pay by bank transfer to a UK account in your own name.</p>' + note(S.wmsg) + hist + '</section>';
+    return '<form class="card" data-f="withdraw"><h2>Withdraw</h2><p>We pay by bank transfer to a UK account in your own name, usually within 3 working days. Smallest amount £10.</p>' +
+      '<div class="field"><label for="wamt">Amount (£), up to ' + gbp(m.wallet_p) + '</label><input id="wamt" data-k="amount" type="text" inputmode="decimal" required value="' + fv('amount') + '"></div>' +
+      '<div class="field"><label for="wname">Name on the account</label><input id="wname" data-k="acct_name" type="text" autocomplete="name" required maxlength="80" value="' + esc(S.f.acct_name != null ? S.f.acct_name : m.details.name) + '"></div>' +
+      '<div class="two"><div class="field"><label for="wsort">Sort code</label><input id="wsort" data-k="sort_code" type="text" inputmode="numeric" required maxlength="8" placeholder="00-00-00" value="' + fv('sort_code') + '"></div>' +
+      '<div class="field"><label for="wacct">Account number</label><input id="wacct" data-k="acct_no" type="text" inputmode="numeric" required maxlength="8" placeholder="8 digits" value="' + fv('acct_no') + '"></div></div>' +
+      '<button class="btn"' + (S.busy ? ' disabled' : '') + '>Request withdrawal</button>' + note(S.wmsg) + '<p class="note">The amount leaves your balance when you ask. If we cannot pay it, it goes back on your balance.</p>' + hist + '</form>';
+  }
   function viewAccount(){
     var m = S.me;
     return '<h1>My account</h1><div class="who"><b>' + esc(m.email) + '</b>' + (m.admin ? '<span class="tag">Admin</span>' : '') + '</div>' +
       '<section class="card"><h2>Wallet</h2><div class="wallet">' + gbp(m.wallet_p) + '</div><p>Slips you buy come off this balance and prizes are paid straight into it.' + (m.credits ? ' You also have <b>' + m.credits + ' free entr' + (m.credits === 1 ? 'y' : 'ies') + '</b>, used automatically on your next slip.' : '') + '</p></section>' +
-      viewPay(m) + viewCards(m) + (m.admin ? viewAdmin() : '') +
+      viewDetails(m) + viewPay(m) + viewCards(m) + viewWithdraw(m) + (m.admin ? viewAdmin() : '') +
       '<button class="btn ghost" data-a="out">Sign out</button>';
   }
   function draw(){
@@ -224,7 +275,20 @@ footer p{margin:10px 0 0}
   /* ---------- events ---------- */
   app.addEventListener('submit', function(e){
     e.preventDefault(); if (S.busy) return;
-    var f = e.target.getAttribute('data-f'); S.busy = true; S.msg = null;
+    var f = e.target.getAttribute('data-f');
+    if (f === 'details' || f === 'withdraw') {
+      if (f === 'withdraw' && !confirm('Request a withdrawal of £' + (S.f.amount || '') + '?')) return;
+      S.busy = true; S.dmsg = S.wmsg = null; draw();
+      var body2 = f === 'details' ? { action: 'details', name: S.f.name, dob: S.f.dob, confirm: !!S.f.confirm }
+        : { action: 'withdraw', amount: String(S.f.amount || '').replace(/[£,\s]/g, ''), acct_name: S.f.acct_name != null ? S.f.acct_name : S.me.details.name, sort_code: S.f.sort_code, acct_no: S.f.acct_no };
+      return api(body2).then(function(j){
+        S.busy = false;
+        if (!j.ok) { S[f === 'details' ? 'dmsg' : 'wmsg'] = { text: j.error }; return draw(); }
+        S.me = j.me; if (f === 'withdraw') { S.f.amount = ''; S.wmsg = { ok: true, text: 'Request received. We will pay it by bank transfer.' }; }
+        draw(); if (S.me.admin) loadAdmin();
+      });
+    }
+    S.busy = true; S.msg = null;
     if (f === 'email' || f === 'link') S.email = $('#email').value.trim();
     var body = f === 'email' ? { action: 'otp_start', email: S.email } : f === 'link' ? { action: 'link', t: qs.get('admin'), email: S.email } : { action: 'otp_verify', email: S.email, code: $('#code').value };
     draw();
@@ -247,9 +311,11 @@ footer p{margin:10px 0 0}
     else if (d.delcard) { if (confirm('Remove this saved card?')) api({ action: 'card_delete', id: +d.delcard }).then(function(j){ if (j.ok) S.me = j.me; else S.msg = { text: j.error }; draw(); }); }
     else if (d.credit) { var amt = prompt('Add how much to ' + d.credit + '? (pounds, e.g. 50)'); if (amt && +amt) api({ action: 'admin', credit: { email: d.credit, amount: +amt } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.entries) { var n = prompt('How many free entries for ' + d.entries + '? (each is one £2 entry)', '1'); if (n && +n) api({ action: 'admin', entries: { email: d.entries, n: +n } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
+    else if (d.wd) { var paid = d.st === 'paid'; if (confirm(paid ? 'Only mark this paid AFTER you have sent the money. Mark as paid?' : 'Reject this request and put the money back on the player\'s balance?')) api({ action: 'admin', withdrawal: { id: +d.wd, status: d.st } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); loadAdmin(); } }); }
     else if (d.live) { if (d.live === 'off' || confirm('Let players pay by card?')) loadAdmin({ set: 'payments_live', value: d.live }); }
   });
-  app.addEventListener('change', function(e){ if (e.target.id === 'save') S.save = e.target.checked; });
+  app.addEventListener('change', function(e){ if (e.target.id === 'save') S.save = e.target.checked; if (e.target.id === 'dconfirm') S.f.confirm = e.target.checked; });
+  app.addEventListener('input', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) S.f[k] = e.target.value; });
 
   /* ---------- start ---------- */
   if (qs.get('admin')) { S.step = 'link'; S.me = null; draw(); }
