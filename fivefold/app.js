@@ -531,7 +531,7 @@ function renderAccount(){
   T.forEach(function(t){ spent += t.cash != null ? t.cash : t.price; won += (t.won || 0) + (t.shown ? t.inst || 0 : 0); });
   var h = '<div class="stats"><div class="stat"><small>Balance</small><b class="num">' + gbp(S.bal) + '</b></div><div class="stat"><small>Free entries</small><b class="num">' + S.credits + '</b></div>'
     + '<div class="stat"><small>Spent</small><b class="num">' + gbp(spent) + '</b></div><div class="stat"><small>Won</small><b class="num">' + gbp(won) + '</b></div></div>'
-    + (ACCT ? '' : '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-credit>Add a free entry (demo)</button><button class="btn2" data-reset>Clear my tickets</button>') + '
+    + (ACCT ? '' : '<button class="btn2" data-topup>Add £100 demo funds</button><button class="btn2" data-credit>Add a free entry (demo)</button><button class="btn2" data-reset>Clear my tickets</button>')
     + '<p class="note">Free entries come from the <a href="free-entry.html">postal route</a>. Each one is worth one £2 entry and is used automatically on your next ticket.' + (ACCT ? '' : ' In this demo the button above stands in for us processing a postcard.') + '</p>';
   if (!T.length) h += '<div class="state" style="margin-top:22px"><b>No tickets yet</b>Get your first ticket on the Play tab.</div>';
   [['Open tickets', function(t){ return !t.done; }], ['Settled tickets', function(t){ return t.done; }]].forEach(function(g){
