@@ -216,6 +216,11 @@ window.FF_TICKET = 'Lucky Slip';
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
 '''
+# link to the real account page (sign in, add funds, saved cards), shown at the top of the account tab only
+acct = '<a class="acctbar" href="account.html"><span><b>Sign in or add funds</b><small>Your account, card payments and saved cards</small></span><i aria-hidden="true">›</i></a>'
+assert h.count('<section id="account" hidden></section>') == 1
+h = h.replace('<section id="account" hidden></section>', acct + '<section id="account" hidden></section>')
+h = h.replace('</style>', '.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}\n</style>', 1)
 k = h.index('<script src="app.js'); h = h[:k] + words + fab + h[k:]
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
 print('lucky.html written')

@@ -470,6 +470,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .hsmall a{color:#fff}
 @media (max-width:359px){.hcard h2{font-size:21px}.hbtns .cta,.hfree{font-size:13.5px}.hcard .heye{font-size:9.5px}.hsteps span{font-size:12.5px}.hsteps b{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.hcard,.hsteps li,.genfab{animation:none}}
+.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}
 </style>
 <link rel="stylesheet" href="fonts/poppins.css">
 </head>
@@ -516,7 +517,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
   </section>
 
   <section id="events" hidden></section>
-  <section id="account" hidden></section>
+  <a class="acctbar" href="account.html"><span><b>Sign in or add funds</b><small>Your account, card payments and saved cards</small></span><i aria-hidden="true">›</i></a><section id="account" hidden></section>
   <section id="prizes" hidden></section>
 
   <footer>
