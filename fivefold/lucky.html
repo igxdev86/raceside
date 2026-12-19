@@ -358,6 +358,84 @@ html .tsheet .tinst .pwball{border-radius:8px 8px 0 0;width:52px;height:64px;box
 html .tsheet .tinst .pwball::after{content:none}
 html .tsheet .tinst .pw{width:52px;height:64px;filter:drop-shadow(0 0 14px rgba(255,210,26,.8))}
 @media (prefers-reduced-motion:reduce){.logo .mark .stamp{animation:none}}
+
+/* ---- sportsbook-style home ---- */
+.hero{position:relative;z-index:0}
+.hbg{position:absolute;inset:-12px -16px -40px;overflow:hidden;pointer-events:none;z-index:-1}
+.hbg svg{position:absolute;color:#fff;opacity:.07}
+.hbg svg:nth-child(1){width:210px;height:210px;left:-70px;top:-24px;rotate:-18deg}
+.hbg svg:nth-child(2){width:170px;height:170px;right:-46px;top:70px;rotate:12deg}
+.hbg svg:nth-child(3){width:140px;height:140px;left:34%;top:210px;opacity:.05}
+.heye{display:inline-block;padding:7px 14px;border-radius:999px;background:rgba(255,210,26,.16);border:1px solid rgba(255,210,26,.6);color:#ffd21a;font-size:11.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.hero .heye{margin:0 0 16px}
+.balls{margin-bottom:16px}
+html .balls i{width:clamp(38px,12vw,52px)}
+.bnav{display:flex;gap:8px;overflow-x:auto;margin:24px -16px 14px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bnav::-webkit-scrollbar{display:none}
+.bnav button{flex:none;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.bnav button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#dfe8ff);color:#0a1f8f;border-color:#fff;box-shadow:0 6px 16px rgba(0,5,60,.35)}
+.bnav .mi{width:18px;height:18px;vertical-align:0}.bnav .mi svg{width:18px;height:18px}
+.bsec{position:relative;overflow:hidden;margin:0 0 16px;padding:15px 12px 12px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px rgba(0,5,60,.3)}
+.bsec .wm{position:absolute;right:-30px;top:-34px;width:180px;height:180px;color:#fff;opacity:.09;rotate:-14deg;pointer-events:none}
+.bsec .wm svg{width:100%;height:100%}
+.bt{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 4px}
+.bt h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.01em}
+.bt small{font-size:11.5px;font-weight:900;opacity:.8;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.bev{position:relative;padding:11px;margin-top:8px;border-radius:18px;background:rgba(6,14,90,.58);border:1px solid rgba(255,255,255,.14)}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bh .tx{display:block;min-width:0;flex:1}
+.bh .tx b{display:block;font-size:15px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bh .tx span{display:block;font-size:12.5px;opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ods{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ods.n2,.ods.n1{grid-template-columns:repeat(2,minmax(0,1fr))}
+.od{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));color:#fff;font:inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform .08s}
+.od:active{transform:scale(.96)}
+.od small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:700;opacity:.92}
+.od b{flex:none;font-size:15.5px;font-weight:900;color:#ffd21a;font-variant-numeric:tabular-nums}
+.ods.n3 .od{flex-direction:column;gap:2px;padding:8px 6px}
+.ods.n3 .od small{max-width:100%}
+.bmore,.ball{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);background:none;color:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;opacity:.9}
+.ball{border-style:solid;background:rgba(255,255,255,.1);padding:12px;border-radius:14px;font-size:14.5px}
+.bnote{font-size:12.5px;line-height:1.45;opacity:.82;margin:4px 4px 22px}
+.bnote a{color:#fff}
+.genfab{position:fixed;z-index:25;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom));padding:13px 22px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:15.5px;color:#fff;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(180deg,#ff5a76,#ff1f44 50%,#c8002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px rgba(255,31,68,.55),0 0 0 3px rgba(255,255,255,.14);animation:picksin .3s ease-out}
+.genfab[hidden]{display:none}
+/* ---- how-it-works pop-up ---- */
+.hmodal{position:fixed;inset:0;z-index:160;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(10,20,120,.7),rgba(2,5,40,.9));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:pwin .2s ease-out}
+.hcard{position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:440px;max-height:calc(100dvh - 24px);border-radius:30px;padding:18px 16px 14px;
+  background:linear-gradient(165deg,rgba(70,104,255,.94),rgba(20,32,160,.95) 44%,rgba(70,16,130,.96));border:1px solid rgba(255,255,255,.4);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(60,90,255,.45),inset 0 1px 0 rgba(255,255,255,.55);animation:hpop .55s cubic-bezier(.18,1.55,.4,1)}
+.hcard::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+@keyframes hpop{from{transform:scale(.55) translateY(40px);opacity:0}}
+.hcard>*{position:relative}
+.hcard>.tx-close{position:absolute}
+.hg{position:absolute!important;color:#fff;opacity:.09;pointer-events:none}
+.hg svg{width:100%;height:100%}
+.hg.g1{width:160px;height:160px;right:-44px;top:-34px;rotate:18deg}
+.hg.g2{width:140px;height:140px;left:-44px;top:36%;rotate:-14deg}
+.hg.g3{width:130px;height:130px;right:-36px;bottom:110px;rotate:8deg}
+.hg.g4{width:100px;height:100px;left:28%;bottom:-26px;opacity:.06}
+.hcard .heye{margin-right:46px;font-size:10.5px;letter-spacing:.05em;padding:6px 11px;white-space:nowrap}
+.hsel .ic{flex:none}
+.hcard h2{margin:12px 0;font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.hcard h2 em{font-style:normal;color:#ffd21a}
+.hsel{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);font-size:13.5px;line-height:1.35;margin-bottom:10px}
+.hsel b{display:block;font-size:15px}
+.hsel b.gold{display:inline;color:#ffd21a}
+.hsteps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
+.hsteps li{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border-radius:16px;background:rgba(6,14,90,.5);border:1px solid rgba(255,255,255,.15);animation:picksin .4s ease-out backwards}
+.hsteps li:nth-child(1){animation-delay:.25s}.hsteps li:nth-child(2){animation-delay:.37s}.hsteps li:nth-child(3){animation-delay:.49s}
+.hsteps i{flex:none;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;color:#3b2400;background:radial-gradient(circle at 34% 26%,#fffbd6,#ffd21a 50%,#f08a00);box-shadow:0 0 14px rgba(255,210,26,.55),inset 0 -3px 5px rgba(150,70,0,.3)}
+.hsteps span{font-size:13.5px;line-height:1.4}
+.hsteps b{display:block;font-size:15.5px;margin-bottom:1px}
+.hbtns{position:sticky!important;bottom:-14px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;margin:0 -16px;padding:10px 16px 12px;background:linear-gradient(180deg,rgba(40,20,130,0),rgba(52,18,132,.97) 26%)}
+.hbtns .cta{margin:0;padding:12px 8px;font-size:15px;line-height:1.15;white-space:normal}
+.hfree{display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:999px;padding:9px 8px;font-weight:900;font-size:15px;line-height:1.15;color:#0a1f8f;background:linear-gradient(180deg,#fff,#dfe8ff);text-decoration:none;box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(0,0,0,.28)}
+.hfree small{font-size:10.5px;font-weight:800;opacity:.75;margin-top:1px}
+.hsmall{font-size:11.5px;line-height:1.45;opacity:.82;margin:4px 2px 0}
+.hsmall a{color:#fff}
+@media (max-width:359px){.hcard h2{font-size:21px}.hbtns .cta,.hfree{font-size:13.5px}.hcard .heye{font-size:9.5px}.hsteps span{font-size:12.5px}.hsteps b{font-size:14.5px}}
+@media (prefers-reduced-motion:reduce){.hcard,.hsteps li,.genfab{animation:none}}
 </style>
 </head>
 <body>
@@ -386,13 +464,14 @@ html .tsheet .tinst .pw{width:52px;height:64px;filter:drop-shadow(0 0 14px rgba(
   </div>
 
   <section id="play">
-    <div class="hero">
+    <div class="hero"><div class="hbg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z" fill="currentColor"/><path d="M12 7.6V2.9M16.2 10.6l4.5-1.5M14.6 15.5l2.8 3.8M9.4 15.5l-2.8 3.8M7.8 10.6L3.3 9.1"/></svg><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M10.1 1.6l2.3 2.5c4.9.5 8 4.3 8 9.6v8.7H8.6c.1-3.6 1.3-6 3.4-8.1-1.1.2-2.3 0-3.2-.5l-2.2 2.1c-.8.7-2 .7-2.7-.1l-.9-1c-.5-.6-.6-1.4-.2-2.1l4.5-7.4c.4-.7.9-1.2 1.5-1.7zM11 8.3a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z"/><path d="M14.6 5.2c3 1.4 4.6 4.4 4.6 8.4v8.8" fill="none" stroke="#ffd21a" stroke-width="1" stroke-linecap="round" stroke-dasharray="2.2 1.8"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M2.7 12h18.6M12 2.7v18.6M5.4 5.4c3.2 3.4 3.2 9.8 0 13.2M18.6 5.4c-3.2 3.4-3.2 9.8 0 13.2"/></svg></div><span class="heye">A new way to win for sports fans</span>
       <div class="balls" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M10.1 1.6l2.3 2.5c4.9.5 8 4.3 8 9.6v8.7H8.6c.1-3.6 1.3-6 3.4-8.1-1.1.2-2.3 0-3.2-.5l-2.2 2.1c-.8.7-2 .7-2.7-.1l-.9-1c-.5-.6-.6-1.4-.2-2.1l4.5-7.4c.4-.7.9-1.2 1.5-1.7zM11 8.3a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2z"/><path d="M14.6 5.2c3 1.4 4.6 4.4 4.6 8.4v8.8" fill="none" stroke="#ffd21a" stroke-width="1" stroke-linecap="round" stroke-dasharray="2.2 1.8"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z" fill="currentColor"/><path d="M12 7.6V2.9M16.2 10.6l4.5-1.5M14.6 15.5l2.8 3.8M9.4 15.5l-2.8 3.8M7.8 10.6L3.3 9.1"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M2.7 12h18.6M12 2.7v18.6M5.4 5.4c3.2 3.4 3.2 9.8 0 13.2M18.6 5.4c-3.2 3.4-3.2 9.8 0 13.2"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-38 12 12)"><path d="M2.4 12c3.2-6.6 16-6.6 19.2 0-3.2 6.6-16 6.6-19.2 0z"/><path d="M8.2 12h7.6M10 10.2v3.6M12 10.2v3.6M14 10.2v3.6" stroke-width="1.6"/></g></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg></i></div>
       <h1 class="lk">Five selections.<br><em>One Lucky Slip.</em></h1>
       <p>Five random picks, a cash prize on each, and an instant prize on every entry.</p>
     </div>
-    <button class="cta" id="open">Get your Lucky Slip</button>
+    <button class="cta" id="open">Generate my Lucky Slip</button>
     <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>
+    <div id="book"></div>
     <div class="steps">
       <div class="step"><b>5</b><span>Random selections. You choose the sports, we draw the rest.</span></div>
       <div class="step"><b>£</b><span>Every pick shows its cash prize before a ball is kicked.</span></div>
@@ -430,6 +509,7 @@ html .tsheet .tinst .pw{width:52px;height:64px;filter:drop-shadow(0 0 14px rgba(
   </div>
 </div>
 
+<button class="genfab" data-open hidden>Generate my Lucky Slip</button>
 <div class="tabs" role="tablist">
   <button role="tab" data-tab="play" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.2A2.2 2.2 0 015.2 6h13.6A2.2 2.2 0 0121 8.2v1.6a2.2 2.2 0 000 4.4v1.6a2.2 2.2 0 01-2.2 2.2H5.2A2.2 2.2 0 013 15.8v-1.6a2.2 2.2 0 000-4.4z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 2"/></svg>Play</button>
   <button role="tab" data-tab="events" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.4" rx="3"/><path d="M3.2 10h17.6M8 3v4M16 3v4"/><circle cx="8.4" cy="14.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.6" cy="14.6" r="1.2" fill="currentColor" stroke="none"/></svg>Events</button>
@@ -453,6 +533,13 @@ html .tsheet .tinst .pw{width:52px;height:64px;filter:drop-shadow(0 0 14px rgba(
     .observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
-<script src="app.js?v=21"></script>
+<script>
+window.FF_TICKET = 'Lucky Slip';
+/* the floating generate button shows once the main one has scrolled away, on the home tab only */
+(function(){ var f = document.querySelector('.genfab'), o = document.getElementById('open'), p = document.getElementById('play');
+  var t = function(){ f.hidden = p.hidden || o.getBoundingClientRect().bottom > 60 || document.documentElement.classList.contains('modal-open'); };
+  addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
+</script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

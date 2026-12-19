@@ -124,7 +124,7 @@ function sportKey(x){
 function icon(key, emoji){ var m = window.FF_ICONS || {}; return m[key] || m.other || emoji; }
 
 /* ---------- state ---------- */
-var S = { tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: '24h',
+var S = { book: 'all', bookOpen: {}, tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: '24h',
   bal: store.get('h5_bal', START_BAL), tickets: store.get('h5_packs', []).filter(function(p){ return p.mine; }),
   credits: store.get('ff_credits', 0), series: store.get('ff_series', {}),
   events: null, last: {}, err: false, open: {}, openE: {}, fresh: null };
@@ -417,6 +417,74 @@ function startsIn(iso){
   var m = Math.round((new Date(iso).getTime() - Date.now()) / 60e3);
   return m < 1 ? 'starting now' : m < 60 ? 'in ' + m + ' min' : m < 120 ? 'in 1 hr ' + (m - 60) + ' min' : 'in ' + Math.round(m / 60) + ' hrs';
 }
+/* ---------- sportsbook-style home ----------
+   Only on pages that have <div id="book">. It lays today's events out like a betting site (sections per sport, a price on
+   every selection), but nothing here can be backed: pressing any price opens the "how it works" pop-up instead. */
+var LADDER = [[1,100],[1,50],[1,33],[1,20],[1,10],[1,8],[1,6],[1,5],[2,9],[1,4],[2,7],[3,10],[1,3],[4,11],[2,5],[4,9],[1,2],[8,15],[4,7],[8,13],[4,6],[8,11],[4,5],[5,6],[10,11],[1,1],[11,10],[6,5],[5,4],[11,8],[6,4],[13,8],[7,4],[15,8],[2,1],[9,4],[5,2],[11,4],[3,1],[10,3],[7,2],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[17,2],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[18,1],[20,1],[22,1],[25,1],[28,1],[33,1],[40,1],[50,1],[66,1],[80,1],[100,1],[125,1],[150,1],[200,1],[250,1],[500,1]];
+function fracOdds(dec){
+  var x = dec - 1, best = LADDER[0], gap = 1e9;
+  LADDER.forEach(function(f){ var g = Math.abs(Math.log(x / (f[0] / f[1]))); if (g < gap) { gap = g; best = f; } });
+  return best[0] === best[1] ? 'Evs' : best[0] + '/' + best[1];
+}
+var BOOKS = [['all', 'All sports', 'other'], ['r', 'Racing', 'racing'], ['f', 'Football', 'football'], ['o', 'More sports', 'basketball']];
+var TICKET = window.FF_TICKET || 'ticket';
+function bookCard(e){
+  var key = sportKey(e), cat = e.cat || e.k, sels = e.sels.slice(), open = !!S.bookOpen[e.id], show = cat === 'r' ? 4 : cat === 'f' ? 3 : 2;
+  if (cat === 'r') sels.sort(function(x, y){ return x.price - y.price; });
+  var vis = open ? sels : sels.slice(0, show), more = sels.length - show;
+  var short = function(s){ return cat === 'f' && s.id === 'H' ? e.home : cat === 'f' && s.id === 'A' ? e.away : String(s.label).replace(/ to win$/, ''); };
+  return '<div class="bev ' + cat + '"><div class="bh"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(e.title) + '</b><span>' + esc(startsIn(e.start) + (e.sub ? ' · ' + e.sub : '')) + '</span></span></div>'
+    + '<div class="ods n' + Math.min(vis.length, cat === 'r' ? 2 : show) + '">' + vis.map(function(s){ return '<button class="od" data-od="' + esc(e.id) + '" data-sel="' + esc(s.id) + '"><small>' + esc(short(s)) + '</small><b>' + fracOdds(s.price) + '</b></button>'; }).join('') + '</div>'
+    + (more > 0 ? '<button class="bmore" data-bmore="' + esc(e.id) + '">' + (open ? 'Show fewer' : '+' + more + ' more') + '</button>' : '') + '</div>';
+}
+function renderBook(){
+  var el = $('book'); if (!el) return;
+  var nav = '<div class="bnav">' + BOOKS.map(function(b){ return '<button data-book="' + b[0] + '" aria-pressed="' + (S.book === b[0]) + '"><i class="mi">' + icon(b[2], '') + '</i>' + b[1] + '</button>'; }).join('') + '</div>';
+  if (!S.events) { el.innerHTML = nav + '<div class="state">Loading events…</div>'; return; }
+  var up = S.events.filter(function(e){ return !started(e.start); }), h = nav;
+  var sec = function(cat, title, key, n){
+    var list = up.filter(function(e){ return (e.cat || e.k) === cat; });
+    if (!list.length) return '';
+    return '<section class="bsec"><span class="wm" aria-hidden="true">' + icon(key, '') + '</span><div class="bt"><h2>' + title + '</h2><small>' + list.length + ' coming up</small></div>'
+      + list.slice(0, n).map(bookCard).join('')
+      + (list.length > n && S.book === 'all' ? '<button class="ball" data-book="' + cat + '">See all ' + list.length + ' ›</button>' : '') + '</section>';
+  };
+  var one = S.book !== 'all';
+  if (!one || S.book === 'r') h += sec('r', 'Horse racing', 'racing', one ? 14 : 3);
+  if (!one || S.book === 'f') h += sec('f', 'Football', 'football', one ? 14 : 4);
+  if (!one || S.book === 'o') h += sec('o', 'More sports', 'basketball', one ? 14 : 3);
+  if (h === nav) h += '<div class="state"><b>Nothing coming up here</b>Try another sport.</div>';
+  h += '<p class="bnote">Guide prices, shown so you can see what is on. You cannot back a single selection here: every ' + esc(TICKET) + ' is five picks drawn at random. <a href="rules.html">Rules</a></p>';
+  el.innerHTML = h;
+}
+// The pop-up behind every price: explains that this is not a betting site and how a ticket works, with the free route alongside.
+function howModal(e, s){
+  var old = document.querySelector('.hmodal'); if (old) old.remove();
+  var rate = rateNow(TODAY()), key = e ? sportKey(e) : 'other', el = document.createElement('div');
+  el.className = 'hmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How it works');
+  var g = function(k, c){ return '<span class="hg ' + c + '" aria-hidden="true">' + icon(k, '') + '</span>'; };
+  el.innerHTML = '<div class="hcard">' + g('football', 'g1') + g('racing', 'g2') + g('basketball', 'g3') + g('other', 'g4')
+    + '<button class="tx-close" data-h="close" aria-label="Close">×</button>'
+    + '<small class="heye">A new way to win for sports fans</small>'
+    + '<h2>You don’t place bets here.<br><em>You get a ' + esc(TICKET) + '.</em></h2>'
+    + (s ? '<div class="hsel"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span><b>' + esc(s.label) + '</b>If this lands on your ' + esc(TICKET) + ', it pays <b class="gold">' + gbp(valueOf(s.price, rate)) + '</b> on a £2 ' + esc(TICKET) + ' when it wins.</span></div>' : '')
+    + '<ol class="hsteps">'
+    + '<li><i>1</i><span><b>Get your ' + esc(TICKET) + '</b>From £2. Choose your sports and how soon they start.</span></li>'
+    + '<li><i>2</i><span><b>Reveal it</b>An instant prize on every entry, from 10p up to £100, then five picks drawn at random, each showing its cash prize.</span></li>'
+    + '<li><i>3</i><span><b>Watch them win</b>Every winning pick pays on its own as results come in. All five win and you get your entry fee back as well.</span></li>'
+    + '</ol>'
+    + '<div class="hbtns"><button class="cta" data-h="go">Generate my ' + esc(TICKET) + '</button><a class="hfree" href="free-entry.html">Enter free by post<small>No purchase necessary</small></a></div>'
+    + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one. This is a demo using play money. <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
+    + '</div>';
+  document.body.appendChild(el); document.documentElement.classList.add('modal-open');
+  var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
+  el.onclick = function(ev){
+    var x = ev.target.closest('[data-h]');
+    if (!x && ev.target !== el) return;
+    shut(); if (x && x.dataset.h === 'go') builder(true);
+  };
+}
+
 function renderEvents(){
   var d = TODAY(), list = listed(S.mode), m = S.price / ENTRY, rate = rateNow(d);
   var h = '<div class="lab">How soon</div><div class="opts">' + whenChips() + '</div><div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
@@ -465,7 +533,7 @@ function render(){ fixWhen();
   $('bal').textContent = gbp(S.bal);
   ['play', 'events', 'account', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
-  if (S.tab === 'play') renderPlay(); else if (S.tab === 'events') renderEvents(); else if (S.tab === 'account') renderAccount(); else renderPrizes();
+  if (S.tab === 'play') { renderPlay(); renderBook(); } else if (S.tab === 'events') renderEvents(); else if (S.tab === 'account') renderAccount(); else renderPrizes();
   S.fresh = null;
 }
 
@@ -473,7 +541,10 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('button'); if (!t) return;
   var d = t.dataset;
   if (t.id === 'buy') buy();
-  else if (t.id === 'open') builder(true);
+  else if (t.id === 'open' || 'open' in d) builder(true);
+  else if (d.od) { var be = (S.events || []).filter(function(x){ return x.id === d.od; })[0]; howModal(be, be && be.sels.filter(function(x){ return String(x.id) === d.sel; })[0]); }
+  else if (d.book) { S.book = d.book; S.bookOpen = {}; render(); if (t.className === 'ball') { var bk = $('book'); if (bk) window.scrollTo(0, bk.getBoundingClientRect().top + window.pageYOffset - 80); } }
+  else if (d.bmore) { S.bookOpen[d.bmore] = !S.bookOpen[d.bmore]; renderBook(); }
   else if (d.b === 'close') builder(false);
   else if (d.tab) { builder(false); S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
