@@ -339,7 +339,8 @@ function pickRow(p, t){
   var lab = p.res === 'won' ? 'won' : p.res === 'lost' ? 'lost' : p.res === 'void' ? 'void' : 'if it wins';
   var when = (p.note ? p.note + ' · ' : started(p.start) ? 'Under way · ' : 'Starts ' + startsIn(p.start) + ' · ') + p.title;
   return '<div class="pick ' + (p.icon === '⚽' ? 'f' : p.k) + ' ' + (p.res || '') + '"><span class="ic gloss s-' + sportKey(p) + '">' + icon(sportKey(p), sp.icon) + '</span>'
-    + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span></span>'
+    + '<span class="tx"><b>' + esc(p.pick) + '</b><span>' + esc(when) + '</span>'
+    + (p.was ? '<em class="rsv">Reserve for non-runner ' + esc(p.was) + '</em>' : !p.res && p.reserves && p.reserves.length ? '<em class="rsv">Reserve' + (p.reserves.length > 1 ? 's' : '') + ': ' + esc(p.reserves.map(function(r){ return r.label; }).join(', ')) + '</em>' : '') + '</span>'
     + '<span class="sc num">' + sc + '<small>' + lab + '</small></span></div>';
 }
 function bonusAlive(t){ return !t.old && t.picks.length === 5 && t.picks.every(function(p){ return !p.res || p.res === 'won'; }); }
@@ -539,7 +540,7 @@ function howModal(e, s){
     + '<li><i>3</i><span><b>Watch them win</b>Every winning pick pays on its own as results come in. All five win and you get your entry fee back as well.</span></li>'
     + '</ol>'
     + '<div class="hbtns"><button class="cta" data-h="go">Generate my ' + esc(TICKET) + '</button><a class="hfree" href="free-entry.html">Enter free by post<small>No purchase necessary</small></a></div>'
-    + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one.' + (ACCT ? ' This is a test build: no real money is taken or paid yet.' : ' This is a demo using play money.') + ' <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
+    + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one.' + (ACCT ? '' : ' This is a demo using play money.') + ' <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
     + '</div>';
   document.body.appendChild(el); document.documentElement.classList.add('modal-open');
   var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };

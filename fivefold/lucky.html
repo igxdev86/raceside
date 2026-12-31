@@ -386,6 +386,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .stake{position:relative;overflow:hidden;margin:18px 0 14px;padding:14px 14px 12px;border-radius:22px;text-align:center;border:1px solid rgba(255,255,255,.34);
   background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(0,12,90,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(0,6,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stake::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.pick .rsv{display:block;font-style:normal;font-size:11px;font-weight:600;line-height:1.35;opacity:.72;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
 .stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
@@ -559,7 +560,7 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
 
   <footer>
     <nav><a href="ls-free-entry.html">Free entry</a><a href="ls-rules.html">Rules</a><a href="ls-terms.html">Terms</a><a href="ls-privacy.html">Privacy</a></nav>
-    <b>18+.</b> Test build: no real money is taken or paid yet.
+    <b>18+.</b> Only spend what you can afford.
     Picks are drawn at random; you cannot choose them. The cash prize on each pick is fixed when the ticket is issued. Football is settled on 90 minutes only.
     Promoter: IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ. 5 PICKS is not connected with any lottery.
   </footer>
@@ -618,7 +619,7 @@ window.FF_STAKE = "<div class=\"stake stake-ev\"><svg class=\"stkart\" viewBox=\
     f.hidden = !on || document.documentElement.classList.contains('modal-open'); };
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script>
 /* the balance chip gives a little bounce when the balance changes (balance, slips and results all come from the server: see app.js) */
 (function(){ var ff = window.__ff, chip = document.querySelector('.balchip'); if (!ff || !chip) return; var shown = ff.S.bal;

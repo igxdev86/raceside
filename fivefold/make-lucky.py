@@ -112,6 +112,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .stake{position:relative;overflow:hidden;margin:18px 0 14px;padding:14px 14px 12px;border-radius:22px;text-align:center;border:1px solid rgba(255,255,255,.34);
   background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(0,12,90,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(0,6,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stake::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.pick .rsv{display:block;font-style:normal;font-size:11px;font-weight:600;line-height:1.35;opacity:.72;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
 .stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
@@ -285,32 +286,10 @@ wallet = """<script>
 k = h.index('</body>'); h = h[:k] + wallet + h[k:]
 foot = '<b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.'
 assert h.count(foot) == 1
-h = h.replace(foot, '<b>18+.</b> Test build: no real money is taken or paid yet.')
+h = h.replace(foot, '<b>18+.</b> Only spend what you can afford.')
 
-# LUCKY SLIP copies of the legal pages (ls-rules.html etc.), made from the 5 PICKS drafts with the wording swapped
-import re
+# the LUCKY SLIP legal pages (ls-rules.html, ls-terms.html, ls-privacy.html, ls-free-entry.html) are written by hand; point every link at them
 LEGAL = ['rules', 'terms', 'privacy', 'free-entry']
-def swap_words(t):
-    def keep(m, to):
-        w = m.group(0); return to.upper() if w.isupper() else to.capitalize() if w[0].isupper() else to
-    t = t.replace('5 PICKS', 'LUCKY SLIP').replace('5 Picks', 'Lucky Slip')
-    for a, b in ((r'\btickets\b', 'slips'), (r'\bticket\b', 'slip'), (r'\bpicks\b', 'selections'), (r'\bpick\b', 'selection')):
-        t = re.sub(a, lambda m, b=b: keep(m, b), t, flags=re.I)
-    return t
-for f in LEGAL:
-    src = open(os.path.join(d, f + '.html')).read()
-    logo = '<img src="logo.svg" alt="" width="40" height="40"><b>PICKS</b>'
-    assert src.count(logo) == 1, f
-    src = src.replace(logo, '<b style="font-style:italic;font-weight:900;font-size:24px;letter-spacing:-.02em;color:#fff">LUCKY<span style="color:#ffd21a">SLIP</span></b>')
-    parts = re.split(r'(<style[\s\S]*?</style>|<script[\s\S]*?</script>|<[^>]+>)', src)      # only text between tags is reworded
-    out = ''.join(p if p.startswith('<') else swap_words(p) for p in parts)
-    for g in LEGAL: out = out.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
-    out = out.replace('href="./"', 'href="lucky.html"').replace('aria-label="5 Picks"', 'aria-label="Lucky Slip"')
-    demo = 'LUCKY SLIP is currently a demo running on a play balance.'
-    assert out.count(demo) == 1, f
-    out = out.replace(demo, 'LUCKY SLIP is in a test phase and card payments are switched off.')
-    open(os.path.join(d, 'ls-' + f + '.html'), 'w').write(out)
-print('legal copies written')
 for g in LEGAL: h = h.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
 print('lucky.html written')

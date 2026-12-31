@@ -17,6 +17,7 @@
 // WALLET   ls_ledger is the money record: every deposit, slip bought, instant prize, selection paid and bonus is one row. Balance = the sum.
 // SLIPS    Issued by the server only. The server reads the event feeds itself, draws five selections at random, and the database
 //          function ls_buy does the rest in one step (balance check, free entries, instant prizes from the series, saving, wallet).
+//          Racing selections carry two reserves; if the selection is a non-runner the first reserve that runs takes its place.
 //          Settlement: ls_settle_pick pays each selection once, from the results feeds. Runs every 5 minutes (cron) and when a
 //          player with a due selection opens the site. The page never tells the server a price, a selection or a result.
 import crypto from 'crypto';
@@ -86,7 +87,8 @@ async function slipsOf(userId) {
   return rows.map((s, i) => ({                       // the shape the page already draws
     id: 's' + s.id, day: s.day, at: Date.parse(s.created_at), name: 'Ticket #' + (rows.length - i), mine: true, price: s.price_p / 100, cash: s.cash_p / 100, free: s.free,
     series: s.day + '#' + s.series_n, mode: s.mode, rate: +s.rate, inst: s.inst_p / 100, shown: true, won: s.won_p / 100, done: s.done, bonus: s.bonus_p ? s.bonus_p / 100 : undefined,
-    picks: (s.ls_picks || []).sort((a, b) => a.idx - b.idx).map((p) => Object.assign({}, p.data, { odds: +p.odds, val: p.val_p / 100, res: p.res || undefined, note: p.note || undefined, paid: p.res ? p.paid_p / 100 : undefined })),
+    picks: (s.ls_picks || []).sort((a, b) => a.idx - b.idx).map((p) => Object.assign({}, p.data, { odds: +p.odds, val: p.val_p / 100, res: p.res || undefined, note: p.note || undefined, paid: p.res ? p.paid_p / 100 : undefined,
+      reserves: (p.data.reserves || []).map((r) => ({ label: r.label, val: Math.min(50, Math.round(r.odds * s.rate * 100) / 100) })) })),   // racing reserves and what each would pay per entry
   }));
 }
 // Settle every selection whose event has started and whose result is in. Safe to run as often as you like: each selection is paid once.
@@ -95,7 +97,7 @@ async function settle(base, userId) {
   if (!due.length) return { due: 0, settled: 0 };
   const done = await scorePicks(base, due.map((d) => d.data));
   let n = 0;
-  for (const r of done) { try { if (await rpc('ls_settle_pick', { p_pick: due[r.i].id, p_res: r.res, p_note: r.note || '' })) n++; } catch (e) { console.error('ls settle', due[r.i].id, e.message); } }
+  for (const r of done) { try { if (await rpc('ls_settle_pick', { p_pick: due[r.i].id, p_res: r.res, p_note: r.note || '', p_sub: r.sub })) n++; } catch (e) { console.error('ls settle', due[r.i].id, e.message); } }
   return { due: due.length, settled: n };
 }
 const baseOf = (req) => 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
