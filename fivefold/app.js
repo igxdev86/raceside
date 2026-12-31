@@ -13,7 +13,7 @@
    Adding a sport: add one adapter to SPORTS (feed, events, pick, want, score).
    ========================================================================== */
 var ACCT = !!window.FF_ACCOUNT;   // page uses real sign-in accounts: no play balance, sign in to buy
-var ENTRY = 2, START_BAL = ACCT ? 0 : 100, PRICES = [2, 4, 10, 20, 50];   // whole entries only (1, 2, 5, 10, 25): every entry carries one instant prize
+var ENTRY = 2, START_BAL = ACCT ? 0 : 100, PRICES = window.FF_PRICES || [2, 4, 10, 20, 50];   // whole entries only (a £2 entry each): every entry carries one instant prize
 var BASE_RATE = 0.10;          // £ per 1.0 of decimal odds, per entry. A 4.5 (7/2) winner pays 45p per entry. Set for a 50% margin (Ryan, 15 Dec).
 var MIN_RATE = 0.05;           // the rate offered to new tickets never goes below this
 var PICK_CAP = 50;             // most one pick can pay, per entry

@@ -113,13 +113,15 @@ html .balls i{width:clamp(38px,12vw,52px)}
   background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(0,12,90,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(0,6,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stake::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
 .pick .rsv{display:block;font-style:normal;font-size:11px;font-weight:600;line-height:1.35;opacity:.72;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
+#prices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#prices .opt{min-width:0;padding:10px 0;font-size:14px;text-align:center}
 .stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .stktop b{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .stktop span{font-size:11px;font-weight:600;opacity:.78;text-align:right}
 .stkrow{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 12px}
-.stkamt{min-width:118px;font-family:'LogoFont',var(--round);font-style:italic;font-weight:900;font-size:50px;line-height:1;letter-spacing:-.02em;padding:0 .08em;
+.stkamt{min-width:150px;font-family:'LogoFont',var(--round);font-style:italic;font-weight:900;font-size:50px;line-height:1;letter-spacing:-.02em;padding:0 .08em;
   background:linear-gradient(180deg,#fffbd0,#ffd21a 48%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(90,40,0,.55)) drop-shadow(0 0 14px rgba(255,210,26,.45))}
 .stkamt.pop,.stakebar output.pop{animation:stkpop .32s cubic-bezier(.2,1.7,.4,1)}
 @keyframes stkpop{0%{transform:scale(.8)}100%{transform:none}}
@@ -129,7 +131,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .stkbtn:active{transform:scale(.9)}
 .stkbtn[disabled]{opacity:.32;cursor:default}
 .hprices{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.hprices button{min-width:0;padding:10px 0;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:900;font-size:14px;line-height:1;color:#fff;cursor:pointer;
+.hprices button{min-width:0;padding:10px 0;white-space:nowrap;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:900;font-size:14px;line-height:1;color:#fff;cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s}
 .hprices button:active{transform:scale(.93)}
 .hprices button[aria-pressed=true]{color:#3b2400;border-color:#ffe98a;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 14px rgba(255,210,26,.7),0 3px 8px rgba(120,60,0,.4)}
@@ -141,11 +143,11 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .sbstep{flex:none;display:flex;align-items:center;gap:4px}
 .sbstep .stkbtn{width:38px;height:38px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .sbstep .stkbtn svg{width:17px;height:17px}
-.sbstep output{min-width:46px;text-align:center;font-weight:900;font-size:17px;color:#ffd21a}
+.sbstep output{min-width:54px;text-align:center;font-weight:900;font-size:17px;color:#ffd21a}
 .sbgo{flex:1;min-width:0;height:44px;padding:0 10px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:14.5px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:linear-gradient(180deg,#ff5a76,#ff1f44 50%,#c8002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(255,31,68,.5)}
 .sbgo span{color:#ffe98a}
-@media (max-width:359px){.stkamt{font-size:42px;min-width:98px}.stktop span{display:none}.stktop{justify-content:center}.sbgo{font-size:13px}.sbstep output{min-width:40px;font-size:15px}.sbstep .stkbtn{width:34px;height:34px}}
+@media (max-width:359px){.stkamt{font-size:40px;min-width:118px}.hprices button{font-size:13px}.stktop span{display:none}.stktop{justify-content:center}.sbgo{font-size:13px}.sbstep output{min-width:40px;font-size:15px}.sbstep .stkbtn{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.stkamt.pop,.stakebar output.pop,.stakebar{animation:none}}
 .freelink{margin-top:12px}
 .bnav{display:flex;gap:8px;overflow-x:auto;margin:24px -16px 14px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -245,6 +247,7 @@ words = r'''<script>
 '''
 fab = '''<script>
 window.FF_TICKET = 'Lucky Slip'; window.FF_ACCOUNT = true;
+window.FF_PRICES = [2, 4, 10, 20, 50, 100, 200, 300, 400, 500];   /* slip prices on LUCKY SLIP; the server checks the same list */
 window.FF_STAKE = ''' + json.dumps(STAKE.replace('<div class="stake">', '<div class="stake stake-ev">')).replace('</', '<\\/') + ''';   /* the same slip price panel, drawn at the top of the Events tab */
 /* the floating slip-price bar shows once the main one has scrolled away, on the home tab only */
 (function(){ var f = document.querySelector('.stakebar'), o = document.getElementById('open'), p = document.getElementById('play');
@@ -291,6 +294,9 @@ h = h.replace(foot, '<b>18+.</b> Only spend what you can afford.')
 # the LUCKY SLIP legal pages (ls-rules.html, ls-terms.html, ls-privacy.html, ls-free-entry.html) are written by hand; point every link at them
 LEGAL = ['rules', 'terms', 'privacy', 'free-entry']
 for g in LEGAL: h = h.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
+help_at = '<a href="ls-privacy.html">Privacy</a></nav>'
+assert h.count(help_at) == 1
+h = h.replace(help_at, '<a href="ls-privacy.html">Privacy</a><a href="support.html">Help</a></nav>')
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
 
 # ---- shared brand for the other LUCKY SLIP pages (account, rules, terms, privacy, free entry) ----
@@ -323,7 +329,7 @@ logo = h[ls:le].strip()
 assert logo.endswith('</div>')
 logo = '<a class="logo" href="lucky.html" aria-label="Lucky Slip home">' + logo[logo.index('>') + 1:-len('</div>')] + '</a>'
 TOP = '<!--brand-top-->\n  <div class="top">\n    ' + logo + '\n    <a class="back" href="lucky.html">← Back</a>\n  </div>\n  <!--/brand-top-->'
-for f in ['account.html', 'ls-rules.html', 'ls-terms.html', 'ls-privacy.html', 'ls-free-entry.html']:
+for f in ['account.html', 'support.html', 'ls-rules.html', 'ls-terms.html', 'ls-privacy.html', 'ls-free-entry.html']:
     path = os.path.join(d, f); t = open(path).read()
     assert t.count('<!--brand-top-->') == 1 and t.count('<!--/brand-top-->') == 1, f
     t = t[:t.index('<!--brand-top-->')] + TOP + t[t.index('<!--/brand-top-->') + len('<!--/brand-top-->'):]

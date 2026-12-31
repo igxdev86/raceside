@@ -1,7 +1,7 @@
 // LUCKY SLIP — accounts, one-time sign-in codes, wallet, card payments (Nochex) and the admin view.
 // One endpoint: POST /api/ls with JSON { action, ... }. Data lives in the raceside Supabase project, tables ls_* (service key only).
 //
-// SIGN-IN  A six-digit code, good for 10 minutes. If email sending is set up (RESEND_API_KEY + LS_EMAIL_FROM) the code is
+// SIGN-IN  A six-digit code, good for 10 minutes. If email sending is set up (Resend key + a verified sending address) the code is
 //          emailed. Until then it is returned to the page and shown on screen — a stop-gap for building, NOT for real money:
 //          in that mode anyone can sign in as any email address. Admin accounts therefore never get an on-screen code;
 //          they sign in with a one-time link made from the database (see ls_admin_links), or by email once that is set up.
@@ -31,7 +31,44 @@ const TEST = () => !!process.env.NOCHEX_TEST;
 const OPP = () => (TEST() ? 'https://eu-test.oppwa.com' : 'https://eu-prod.oppwa.com');
 const ENT = () => ({ id: (process.env.NOCHEX_ENTITY_ID || '').trim(), bearer: (process.env.NOCHEX_BEARER || '').trim() });
 const cardsOn = () => !!(ENT().id && ENT().bearer);
-const mailOn = () => !!(process.env.RESEND_API_KEY && process.env.LS_EMAIL_FROM);
+// EMAIL  Sent through Resend. The sending address is LS_EMAIL_FROM if set, otherwise the address saved in ls_settings ('email_from')
+//        once luckyslip.co.uk has been verified with Resend. CFG holds a few settings, read at the start of every request.
+let CFG = {};
+const DOMAIN = 'luckyslip.co.uk', FROM_DEFAULT = 'LUCKY SLIP <no-reply@' + DOMAIN + '>';
+const mailFrom = () => process.env.LS_EMAIL_FROM || CFG.email_from || '';
+const mailOn = () => !!(process.env.RESEND_API_KEY && mailFrom());
+const supportTo = () => process.env.LS_SUPPORT_TO || process.env.EMAIL_TO || '';
+async function loadCfg() { const rows = (await db('ls_settings?key=in.(email_from,email_domain,emailsetup)&select=key,value')) || []; CFG = {}; rows.forEach((r) => { CFG[r.key] = r.value; }); }
+async function resend(path, method, body) {
+  const r = await fetch('https://api.resend.com' + path, { method: method || 'GET', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j };
+}
+const sendMail = (m) => resend('/emails', 'POST', m);
+const setting = (key, value) => db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key, value } });
+// Register luckyslip.co.uk with Resend (or find it if already there), ask Resend to check it, and save where it stands.
+// When Resend says the domain is verified, the sending address is switched on and sign-in codes are emailed from then on.
+async function emailDomain(check) {
+  if (!process.env.RESEND_API_KEY) return { error: 'No Resend key on this site.' };
+  let saved = null; try { saved = JSON.parse(CFG.email_domain || 'null'); } catch (e) {}
+  let id = saved && saved.id;
+  if (!id) {
+    const c = await resend('/domains', 'POST', { name: DOMAIN, region: 'eu-west-1' });
+    if (c.ok && c.j.id) id = c.j.id;
+    else {
+      const l = await resend('/domains');
+      const hit = l.ok && ((l.j.data || []).filter((d) => d.name === DOMAIN)[0]);
+      if (hit) id = hit.id; else return { error: 'Resend said: ' + String((c.j && (c.j.message || c.j.name)) || c.status).slice(0, 160) };
+    }
+  }
+  if (check) await resend('/domains/' + id + '/verify', 'POST');
+  const g = await resend('/domains/' + id);
+  if (!g.ok) return { error: 'Resend said: ' + String((g.j && (g.j.message || g.j.name)) || g.status).slice(0, 160) };
+  const out = { id, status: g.j.status, at: new Date().toISOString(), records: (g.j.records || []).map((r) => ({ what: r.record, type: r.type, name: r.name, value: r.value, priority: r.priority == null ? null : r.priority, status: r.status })) };
+  await setting('email_domain', JSON.stringify(out)); CFG.email_domain = JSON.stringify(out);
+  if (out.status === 'verified' && !CFG.email_from) { await setting('email_from', FROM_DEFAULT); CFG.email_from = FROM_DEFAULT; }
+  return out;
+}
 const OK_RE = /^(000\.000\.|000\.100\.1|000\.[36]|000\.400\.[1][12]0)/;   // the processor's "successful" result codes
 const PENDING_RE = /^(000\.200)/;
 
@@ -143,6 +180,10 @@ export default async function handler(req, res) {
       const sec = process.env.CRON_SECRET; if (sec && req.headers.authorization !== 'Bearer ' + sec) return fail(res, 401, 'Not allowed.');
       return res.status(200).json(Object.assign({ ok: true }, await settle(baseOf(req))));
     }
+    await loadCfg();
+    if (req.method === 'GET' && 'emailsetup' in (req.query || {}) && CFG.emailsetup === 'on') {   // one-off: only while the 'emailsetup' setting is on
+      const d = await emailDomain(req.query.emailsetup === 'check'); return res.status(200).json({ ok: !d.error, status: d.status || null, error: d.error || null });
+    }
     if (req.method !== 'POST') return fail(res, 405, 'POST only');
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     const [code, j] = await act(b, baseOf(req));
@@ -171,8 +212,9 @@ async function act(b, base) {
         email, code_hash: sha(email + ':' + code), expires_at: new Date(Date.now() + 10 * 60e3).toISOString(), tries: 0,
         sent: fresh ? 1 : o.sent + 1, window_start: fresh ? new Date().toISOString() : o.window_start } });
       if (mailOn()) {
-        const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: process.env.LS_EMAIL_FROM, to: [email], subject: 'Your Lucky Slip sign-in code: ' + code, text: 'Your sign-in code is ' + code + '. It works for 10 minutes. If you did not ask for it, ignore this email.' }) });
+        const r = await sendMail({ from: mailFrom(), to: [email], subject: 'Your Lucky Slip sign-in code: ' + code,
+          text: 'Your Lucky Slip sign-in code is ' + code + '\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nLUCKY SLIP · 18+ only',
+          html: '<div style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#0b1240"><p style="font-size:20px;font-weight:800;font-style:italic;margin:0 0 18px">LUCKY<span style="color:#e89b00">SLIP</span></p><p style="margin:0 0 10px;font-size:15px">Your sign-in code is</p><p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:0 0 16px;padding:14px;background:#fff6cc;border-radius:12px;text-align:center">' + code + '</p><p style="font-size:14px;color:#444;margin:0 0 6px">It works for 10 minutes.</p><p style="font-size:13px;color:#777;margin:0">If you did not ask for it, you can ignore this email. 18+ only.</p></div>' });
         if (!r.ok) return fail(res, 502, 'We could not send the email. Try again in a moment.');
         return res.status(200).json({ ok: true, sent: 'email' });
       }
@@ -206,6 +248,23 @@ async function act(b, base) {
       return res.status(200).json({ ok: true, token, me: await me(u) });
     }
 
+    if (act === 'support') {   // a message from the Help form: saved, and emailed to the support inbox
+      const su = await userFrom(b.token), email = cleanEmail(b.email || (su && su.email)), name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 80), text = String(b.message || '').trim();
+      if (!validEmail(email)) return fail(res, 400, 'Enter your email address so we can reply.');
+      if (text.length < 10) return fail(res, 400, 'Tell us a little more so we can help.');
+      if (text.length > 3000) return fail(res, 400, 'That message is too long. Keep it under 3,000 characters.');
+      const recent = (await db('ls_support?email=eq.' + q(email) + '&created_at=gt.' + q(new Date(Date.now() - 36e5).toISOString()) + '&select=id')) || [];
+      if (recent.length >= 5) return fail(res, 429, 'You have sent several messages in the last hour. We will reply to those first.');
+      const [row] = await db('ls_support', { method: 'POST', prefer: 'return=representation', body: { user_id: su ? su.id : null, email, name: name || null, message: text } });
+      if (process.env.RESEND_API_KEY && supportTo()) {
+        const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        const m = await sendMail({ from: mailFrom() || 'LUCKY SLIP <onboarding@resend.dev>', to: [supportTo()], reply_to: email, subject: 'Lucky Slip support #' + row.id + ' from ' + (name || email),
+          text: 'From: ' + (name ? name + ' ' : '') + '<' + email + '>' + (su ? ' (signed in)' : '') + '\n\n' + text + '\n\nReply to this email to answer the customer.',
+          html: '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#111"><p><b>Lucky Slip support #' + row.id + '</b><br>From: ' + esc(name || '') + ' &lt;' + esc(email) + '&gt;' + (su ? ' (signed in)' : '') + '</p><p style="white-space:pre-wrap;padding:12px;background:#f3f5ff;border-radius:8px">' + esc(text) + '</p><p style="color:#666;font-size:13px">Reply to this email to answer the customer.</p></div>' }).catch(() => ({ ok: false }));
+        if (m.ok) await db('ls_support?id=eq.' + row.id, { method: 'PATCH', body: { emailed: true } });
+      }
+      return res.status(200).json({ ok: true });
+    }
     if (act === 'state') {   // what the game page needs: today's prize rate for everyone; balance and slips for a signed-in player
       const su = await userFrom(b.token), rate = +(await rpc('ls_rate_now', {}));
       if (!su) return res.status(200).json({ ok: true, rate });
@@ -260,7 +319,7 @@ async function act(b, base) {
     if (act === 'slip_buy') {
       if (!u.full_name || !u.dob) return fail(res, 428, 'Add your details first. Tap your balance at the top.');
       const price = Math.round(Number(b.price) * 100), mode = ['all', 'r', 'f', 'o'].includes(b.mode) ? b.mode : 'all', when = WINDOWS[b.when] ? b.when : '24h';
-      if (![200, 400, 1000, 2000, 5000].includes(price)) return fail(res, 400, 'Choose a slip price of £2, £4, £10, £20 or £50.');
+      if (![200, 400, 1000, 2000, 5000, 10000, 20000, 30000, 40000, 50000].includes(price)) return fail(res, 400, 'Choose one of the slip prices shown, from £2 to £500.');
       const picks = deal(await loadEvents(base), mode, when);
       if (!picks) return fail(res, 409, 'Not enough events start in that window right now. Try a longer one.');
       let id;
@@ -341,6 +400,10 @@ async function act(b, base) {
         const ok = await rpc('ls_withdraw_close', { p_id: Number(b.withdrawal.id), p_status: b.withdrawal.status === 'paid' ? 'paid' : 'rejected', p_by: u.email, p_note: String(b.withdrawal.note || '') });
         if (!ok) return fail(res, 409, 'That request has already been dealt with.');
       }
+      let mailNote = null;
+      if (b.email_setup) { const d = await emailDomain(b.email_setup === 'check'); if (d.error) mailNote = d.error; }
+      if (b.email_test) { const m = await sendMail({ from: mailFrom() || 'LUCKY SLIP <onboarding@resend.dev>', to: [u.email], subject: 'Lucky Slip test email', text: 'This is a test email from Lucky Slip. If you can read it, email sending works.' }); mailNote = m.ok ? 'Test email sent to ' + u.email + '.' : 'Not sent. Resend said: ' + String((m.j && (m.j.message || m.j.name)) || m.status).slice(0, 160); }
+      if (b.support_done) await db('ls_support?id=eq.' + Number(b.support_done), { method: 'PATCH', body: { status: 'done', done_at: new Date().toISOString(), done_by: u.email } });
       if (b.tester) {       // let one account use card payments and withdrawals before they open to everyone
         await db('ls_users?email=eq.' + q(cleanEmail(b.tester.email)), { method: 'PATCH', body: { tester: !!b.tester.on } });
       }
@@ -351,13 +414,15 @@ async function act(b, base) {
         await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: 0, reason: 'free_entry', ref: (n + ' by ' + u.email).slice(0, 60) } });
       }
       if (b.set === 'payments_live') await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'payments_live', value: b.value === 'on' ? 'on' : 'off' } });
-      const [users, pays, ledger, set, wds] = await Promise.all([
+      const [users, pays, ledger, set, wds, sup] = await Promise.all([
         db('ls_users?select=id,email,is_admin,tester,credits,full_name,dob,created_at,last_seen&order=created_at.desc&limit=200'),
         db('ls_payments?select=ref,amount_p,status,created_at,note,ls_users(email)&order=id.desc&limit=50'),
         db('ls_ledger?select=user_id,delta_p,reason'),
         db('ls_settings?select=key,value'),
         db('ls_withdrawals?select=id,amount_p,acct_name,sort_code,acct_no,status,created_at,done_at,note,ls_users(email,full_name,dob)&order=id.desc&limit=100'),
+        db('ls_support?select=id,email,name,message,status,emailed,created_at&order=id.desc&limit=60'),
       ]);
+      let dom = null; try { dom = JSON.parse(CFG.email_domain || 'null'); } catch (e) {}
       const by = {}; (ledger || []).forEach((r) => { by[r.reason] = (by[r.reason] || 0) + r.delta_p; });
       const bal = {}; (ledger || []).forEach((r) => { bal[r.user_id] = (bal[r.user_id] || 0) + r.delta_p; });
       return res.status(200).json({ ok: true, admin: {
@@ -368,6 +433,8 @@ async function act(b, base) {
         withdrawals: (wds || []).map((w) => ({ id: w.id, amount_p: w.amount_p, acct_name: w.acct_name, sort_code: w.sort_code, acct_no: w.acct_no, status: w.status, at: w.created_at, done: w.done_at, note: w.note,
           email: w.ls_users && w.ls_users.email, name: w.ls_users && w.ls_users.full_name, dob: w.ls_users && w.ls_users.dob })),
         cards: { ready: cardsOn(), test: TEST(), live: (set || []).some((s) => s.key === 'payments_live' && s.value === 'on') }, email: mailOn() ? 'email' : 'screen',
+        mail: { key: !!process.env.RESEND_API_KEY, on: mailOn(), from: mailFrom() || null, inbox: !!supportTo(), domain: dom, note: mailNote },
+        support: (sup || []).map((x) => ({ id: x.id, email: x.email, name: x.name, message: x.message, status: x.status, emailed: x.emailed, at: x.created_at })),
       } });
     }
     return fail(res, 400, 'Unknown action.');
