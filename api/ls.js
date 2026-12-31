@@ -45,6 +45,17 @@ async function resend(path, method, body) {
   return { ok: r.ok, status: r.status, j };
 }
 const sendMail = (m) => resend('/emails', 'POST', m);
+// Try a real email from no-reply@luckyslip.co.uk. Resend only accepts it once the domain is verified there, so a success
+// proves the DNS is right; the sending address is then saved and sign-in codes are emailed from that moment.
+async function emailSwitchOn(to) {
+  if (!process.env.RESEND_API_KEY) return { ok: false, note: 'No Resend key on this site.' };
+  if (!to) return { ok: false, note: 'No address to send the test to.' };
+  const from = mailFrom() || FROM_DEFAULT;
+  const m = await sendMail({ from, to: [to], subject: 'Lucky Slip email is working', text: 'This is a test email from Lucky Slip, sent from ' + from + '. If you can read it, email sending works and sign-in codes are now emailed.' });
+  if (!m.ok) return { ok: false, note: 'Not sent. Resend said: ' + String((m.j && (m.j.message || m.j.name)) || m.status).slice(0, 200) };
+  if (!mailFrom()) { await setting('email_from', FROM_DEFAULT); CFG.email_from = FROM_DEFAULT; return { ok: true, note: 'Test email sent to ' + to + '. Email is now switched on: sign-in codes are emailed.' }; }
+  return { ok: true, note: 'Test email sent to ' + to + '.' };
+}
 const setting = (key, value) => db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key, value } });
 // Register luckyslip.co.uk with Resend (or find it if already there), ask Resend to check it, and save where it stands.
 // When Resend says the domain is verified, the sending address is switched on and sign-in codes are emailed from then on.
@@ -182,7 +193,7 @@ export default async function handler(req, res) {
     }
     await loadCfg();
     if (req.method === 'GET' && 'emailsetup' in (req.query || {}) && CFG.emailsetup === 'on') {   // one-off: only while the 'emailsetup' setting is on
-      const d = await emailDomain(req.query.emailsetup === 'check'); return res.status(200).json({ ok: !d.error, status: d.status || null, error: d.error || null });
+      const d = await emailSwitchOn(supportTo()); return res.status(200).json({ ok: d.ok, on: mailOn(), note: d.note.replace(/[^\s@]+@[^\s@]+/g, '(address hidden)') });
     }
     if (req.method !== 'POST') return fail(res, 405, 'POST only');
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
@@ -401,8 +412,7 @@ async function act(b, base) {
         if (!ok) return fail(res, 409, 'That request has already been dealt with.');
       }
       let mailNote = null;
-      if (b.email_setup) { const d = await emailDomain(b.email_setup === 'check'); if (d.error) mailNote = d.error; }
-      if (b.email_test) { const m = await sendMail({ from: mailFrom() || 'LUCKY SLIP <onboarding@resend.dev>', to: [u.email], subject: 'Lucky Slip test email', text: 'This is a test email from Lucky Slip. If you can read it, email sending works.' }); mailNote = m.ok ? 'Test email sent to ' + u.email + '.' : 'Not sent. Resend said: ' + String((m.j && (m.j.message || m.j.name)) || m.status).slice(0, 160); }
+      if (b.email_test) mailNote = (await emailSwitchOn(u.email)).note;
       if (b.support_done) await db('ls_support?id=eq.' + Number(b.support_done), { method: 'PATCH', body: { status: 'done', done_at: new Date().toISOString(), done_by: u.email } });
       if (b.tester) {       // let one account use card payments and withdrawals before they open to everyone
         await db('ls_users?email=eq.' + q(cleanEmail(b.tester.email)), { method: 'PATCH', body: { tester: !!b.tester.on } });

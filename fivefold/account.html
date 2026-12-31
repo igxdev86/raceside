@@ -194,13 +194,8 @@ footer p{margin:10px 0 0}
     var m = a.mail || {}, d = m.domain, h = '<h3>Email</h3>';
     if (!m.key) return h + '<p>No Resend key on this site, so nothing can be emailed.</p>';
     if (m.on) h += '<p>Sending from <b>' + esc(m.from) + '</b>. Sign-in codes are emailed.</p>';
-    else if (!d) h += '<p>luckyslip.co.uk is not set up for sending yet.</p><button class="btn ghost" data-mail="setup">Set up email sending</button>';
-    else {
-      h += '<p>Add these records at 123-reg, then press Check. Status: <b>' + esc(d.status) + '</b>.</p>' + d.records.map(function(r){
-        return '<div class="bank"><b>' + esc(r.type) + '</b> · ' + (r.status === 'verified' ? 'found ✓' : 'not found yet') + '<br>Name: <b>' + esc(r.name) + '</b>' + (r.priority != null ? '<br>Priority: ' + esc(r.priority) : '') + '<br>Value: ' + esc(r.value) + '</div>'; }).join('') +
-        '<button class="btn ghost" data-mail="check">Check the records</button>';
-    }
-    h += '<p style="margin-top:12px">Support messages go to ' + (m.inbox ? 'your support inbox' : '<b>nowhere yet</b>: no support inbox is set') + '.</p><button class="btn ghost" data-mail="test">Send me a test email</button>' + (m.note ? '<div class="msg ok" role="status">' + esc(m.note) + '</div>' : '');
+    else h += '<p>Sign-in codes are not emailed yet. To switch email on:</p><ol style="margin:0 0 12px;padding-left:20px;font-size:14px;color:var(--mute)"><li>In Resend, add the domain <b>luckyslip.co.uk</b>.</li><li>Add the DNS records Resend shows you at 123-reg.</li><li>When Resend says Verified, press the button below.</li></ol>';
+    h += '<p style="margin-top:12px">Support messages go to ' + (m.inbox ? 'your support inbox' : '<b>nowhere yet</b>: no support inbox is set') + '.</p><button class="btn ghost" data-mail="test">' + (m.on ? 'Send me a test email' : 'Switch email on (sends me a test)') + '</button>' + (m.note ? '<div class="msg ok" role="status">' + esc(m.note) + '</div>' : '');
     var open = (a.support || []).filter(function(x){ return x.status === 'open'; });
     h += '<h3>Support messages (' + open.length + ' open)</h3>' + (open.length ? open.map(function(x){
       return '<div class="wd"><b>' + esc(x.name || x.email) + '</b><small style="display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere">' + esc(x.email) + ' · ' + when(x.at) + (x.emailed ? ' · emailed to you' : ' · not emailed') + '</small>' +
@@ -345,7 +340,7 @@ footer p{margin:10px 0 0}
     else if (d.credit) { var amt = prompt('Add how much to ' + d.credit + '? (pounds, e.g. 50)'); if (amt && +amt) api({ action: 'admin', credit: { email: d.credit, amount: +amt } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.entries) { var n = prompt('How many free entries for ' + d.entries + '? (each is one £2 entry)', '1'); if (n && +n) api({ action: 'admin', entries: { email: d.entries, n: +n } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.wd) { var paid = d.st === 'paid'; if (confirm(paid ? 'Only mark this paid AFTER you have sent the money. Mark as paid?' : 'Reject this request and put the money back on the player\'s balance?')) api({ action: 'admin', withdrawal: { id: +d.wd, status: d.st } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); loadAdmin(); } }); }
-    else if (d.mail) { loadAdmin(d.mail === 'test' ? { email_test: 1 } : { email_setup: d.mail }); }
+    else if (d.mail) { loadAdmin({ email_test: 1 }); }
     else if (d.supdone) { loadAdmin({ support_done: +d.supdone }); }
     else if (d.tester) { loadAdmin({ tester: { email: d.tester, on: d.on === '1' } }); }
     else if (d.live) { if (d.live === 'off' || confirm('Let players pay by card?')) loadAdmin({ set: 'payments_live', value: d.live }); }
