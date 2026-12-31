@@ -19,10 +19,11 @@ rep('<div class="hero">', '<div class="hero"><div class="hbg" aria-hidden="true"
 rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
 COINS = '<svg class="stkart" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><ellipse cx="60" cy="88" rx="38" ry="12"/><path d="M22 88v-14M98 88v-14"/><ellipse cx="60" cy="74" rx="38" ry="12"/><path d="M22 74v-14M98 74v-14"/><ellipse cx="60" cy="60" rx="38" ry="12"/><path d="M22 60v-14M98 60v-14"/><ellipse cx="60" cy="46" rx="38" ry="12"/></g><path d="M60 39v14M54 43h9a3 3 0 0 1 0 6h-6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
 STEP = lambda d, lab: '<button class="stkbtn" data-step="%s" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>' % (d, lab, 'M5 12h14' if d == '-1' else 'M5 12h14M12 5v14')
-rep('<button class="cta" id="open">', '<div class="stake">' + COINS + '<div class="stktop"><b>Slip price</b><span>5 selections · instant prize every entry</span></div>'
+STAKE = ('<div class="stake">' + COINS + '<div class="stktop"><b>Slip price</b><span>5 selections · instant prize every entry</span></div>'
     + '<div class="stkrow">' + STEP('-1', 'Lower slip price') + '<output class="stkamt" data-stake aria-live="polite">£2</output>' + STEP('1', 'Higher slip price') + '</div>'
-    + '<div class="hprices" id="hprices" role="group" aria-label="Slip price"></div>'
-    + '<p class="stknote">Amounts below show what each selection pays on a <b data-stake>£2</b> slip</p></div>\n    <button class="cta" id="open">')
+    + '<div class="hprices" role="group" aria-label="Slip price"></div>'
+    + '<p class="stknote">Amounts below show what each selection pays on a <b data-stake>£2</b> slip</p></div>')
+rep('<button class="cta" id="open">', STAKE + '\n    <button class="cta" id="open">')
 rep('<div class="tabs"', '<div class="stakebar" hidden><div class="sbstep">' + STEP('-1', 'Lower slip price') + '<output data-stake>£2</output>' + STEP('1', 'Higher slip price') + '</div><button class="sbgo" data-open>Generate <span data-stake>£2</span> slip</button></div>\n<div class="tabs"')
 # logo: a paper betting slip (torn bottom edge, five selection lines, a gold lucky clover stamp) in place of the ball
 m = re.search(r'<svg class="mark".*?</svg>', h, re.S); assert m
@@ -111,6 +112,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .stake{position:relative;overflow:hidden;margin:18px 0 14px;padding:14px 14px 12px;border-radius:22px;text-align:center;border:1px solid rgba(255,255,255,.34);
   background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(0,12,90,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(0,6,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stake::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .stktop b{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
@@ -242,9 +244,12 @@ words = r'''<script>
 '''
 fab = '''<script>
 window.FF_TICKET = 'Lucky Slip'; window.FF_ACCOUNT = true;
+window.FF_STAKE = ''' + json.dumps(STAKE.replace('<div class="stake">', '<div class="stake stake-ev">')).replace('</', '<\\/') + ''';   /* the same slip price panel, drawn at the top of the Events tab */
 /* the floating slip-price bar shows once the main one has scrolled away, on the home tab only */
 (function(){ var f = document.querySelector('.stakebar'), o = document.getElementById('open'), p = document.getElementById('play');
-  var t = function(){ f.hidden = p.hidden || o.getBoundingClientRect().bottom > 60 || document.documentElement.classList.contains('modal-open'); };
+  var ev = document.getElementById('events');
+  var t = function(){ var se = ev && !ev.hidden && ev.querySelector('.stake'), on = !p.hidden ? o.getBoundingClientRect().bottom <= 60 : se ? se.getBoundingClientRect().bottom <= 60 : false;
+    f.hidden = !on || document.documentElement.classList.contains('modal-open'); };
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
 '''

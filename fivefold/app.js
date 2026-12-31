@@ -432,13 +432,17 @@ function whenChips(){
       + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
 }
 function priceChips(){ return PRICES.map(function(p){ return '<button class="opt" data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join(''); }
+// The slip price controls (panel on Play and Events, floating bar): chips, the amount shown, and the stepper ends.
+function paintStake(){
+  [].forEach.call(document.querySelectorAll('.hprices'), function(el){ el.innerHTML = PRICES.map(function(p){ return '<button data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join(''); });
+  [].forEach.call(document.querySelectorAll('[data-stake]'), function(el){
+    el.textContent = '£' + S.price; if (S.popStake && el.tagName === 'OUTPUT') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
+  [].forEach.call(document.querySelectorAll('[data-step]'), function(el){ var i = PRICES.indexOf(S.price) + (+el.dataset.step); el.disabled = i < 0 || i >= PRICES.length; });
+}
 function renderPlay(){
   $('modes').innerHTML = modeChips('data-mode');
   $('prices').innerHTML = priceChips();
-  if ($('hprices')) $('hprices').innerHTML = PRICES.map(function(p){ return '<button data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('');   // the small chips under the main button
-  [].forEach.call(document.querySelectorAll('[data-stake]'), function(el){          // every place the chosen slip price is shown
-    var v = '£' + S.price; if (el.textContent !== v) { el.textContent = v; if (el.tagName === 'OUTPUT') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } } });
-  [].forEach.call(document.querySelectorAll('[data-step]'), function(el){ var i = PRICES.indexOf(S.price) + (+el.dataset.step); el.disabled = i < 0 || i >= PRICES.length; });
+  paintStake();
   $('whens').innerHTML = whenChips();
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   var d = dealDay(S.mode), sub = $('sub'), ser = d ? peekSeries(d) : null, rate = d ? rateNow(d) : BASE_RATE;
@@ -548,7 +552,7 @@ function howModal(e, s){
 
 function renderEvents(){
   var d = TODAY(), list = listed(S.mode), m = S.price / ENTRY, rate = rateNow(d);
-  var h = '<div class="lab">How soon</div><div class="opts">' + whenChips() + '</div><div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
+  var h = (window.FF_STAKE || '') + '<div class="lab">How soon</div><div class="opts">' + whenChips() + '</div><div class="lab">Show</div><div class="opts">' + modeChips('data-mode') + '</div>'
     + '<p class="note" style="margin:0 2px 16px">These are the events starting in the ' + windowName() + ', soonest first, with what each selection would pay on a £' + S.price + ' ticket bought now. Your picks are drawn from this list. Your choices here are the same as on the Play tab.</p>';
   if (!S.events) h += '<div class="state">Loading events…</div>';
   else if (!list.length) h += '<div class="state"><b>Nothing starts in the ' + windowName() + '</b>Try a longer window.</div>';
@@ -559,7 +563,7 @@ function renderEvents(){
         + e.sels.map(function(s){ return '<div class="srow"><span>' + esc(s.label) + '</span><span>' + gbp(valueOf(s.price, rate) * m) + '</span></div>'; }).join('') + '</details>';
     });
   }
-  $('events').innerHTML = h;
+  $('events').innerHTML = h; paintStake();
 }
 function renderAccount(){
   var T = S.tickets, spent = 0, won = 0;
@@ -611,8 +615,8 @@ document.addEventListener('click', function(e){
   else if (d.tab) { builder(false); S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
   else if (d.when) { S.when = d.when; S.whenSet = true; $('sub').className = 'sub'; render(); }
-  else if (d.step) { var ni = PRICES.indexOf(S.price) + (+d.step); if (ni >= 0 && ni < PRICES.length) { S.price = PRICES[ni]; $('sub').className = 'sub'; save(); render(); } }
-  else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
+  else if (d.step) { var ni = PRICES.indexOf(S.price) + (+d.step); if (ni >= 0 && ni < PRICES.length) { S.price = PRICES[ni]; $('sub').className = 'sub'; save(); S.popStake = true; render(); S.popStake = false; } }
+  else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); S.popStake = true; render(); S.popStake = false; }
   else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = r2(S.bal + k.inst); S.pop = k.id; save(); render(); S.pop = null; celebrate(k.inst); } }
   else if ('credit' in d) { S.credits += 1; save(); render(); }
   else if ('topup' in d) { S.bal = r2(S.bal + 100); save(); render(); }
