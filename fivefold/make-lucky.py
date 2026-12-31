@@ -83,12 +83,21 @@ html .balls i::before,html .balls i::after{content:none}
 html .balls i:nth-child(odd){rotate:-6deg}
 html .balls i:nth-child(even){rotate:5deg;margin-top:6px}
 html .balls i:nth-child(1){--st:#ffd21a}html .balls i:nth-child(2){--st:#2ee6a8}html .balls i:nth-child(3){--st:#ff8a1f}html .balls i:nth-child(4){--st:#ff1f44}html .balls i:nth-child(5){--st:#ff4fa3}   /* same colour per sport as every other slip icon */
-html .balls i svg,html .balls i:nth-child(1) svg,html .balls i:nth-child(5) svg{color:#0a1f6e;width:56%;height:auto;aspect-ratio:1;flex:none;margin-top:8%}
+html .balls i svg,html .balls i:nth-child(1) svg,html .balls i:nth-child(5) svg{color:#0a1f6e;width:56%;height:auto;aspect-ratio:1;flex:none;margin-top:0;display:block}
 html .pick .ic,html .ev .ic,html .ic{--st:#39b8ff;width:34px;height:42px;border-radius:5px 5px 0 0;box-shadow:none;padding-top:7px;color:#0a1f6e!important;
   background:linear-gradient(180deg,var(--st) 0 7px,#fff 7px,#e6ecff)!important;-webkit-clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%);clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%)}
 html .ic::before,html .ic::after{content:none}
 html .ic svg{width:64%;height:auto}
 html .ic.s-racing{--st:#ffd21a}html .ic.s-football{--st:#2ee6a8}html .ic.s-basketball{--st:#ff8a1f}html .ic.s-americanfootball{--st:#ff1f44}html .ic.s-icehockey{--st:#39b8ff}
+/* every slip icon: the symbol sits dead centre of the white paper (below the coloured band, above the torn edge) */
+html .ic{--h:42px;--b:7px;height:var(--h);box-sizing:border-box;display:grid!important;place-items:center;line-height:0;padding:var(--b) 0 calc(var(--h)*.08)!important;background:linear-gradient(180deg,var(--st) 0 var(--b),#fff var(--b),#e6ecff)!important}
+html .ic svg{display:block;margin:0}
+html .tpicks .pick .ic{--h:37px;--b:6px}
+html .ic.sm{--h:26px;--b:5px;display:inline-grid!important}
+html .bsheet .opt .ic.sm{display:grid!important}
+html .bt h2 .ic.sm{--h:30px;--b:6px}
+html .balls i{display:grid;place-items:center;padding:0}
+html .balls i svg{transform:translateY(10.7%)}   /* the white paper's centre is a little below the slip's centre */
 /* small version for chips, the sports bar and section titles */
 html .ic.sm{display:inline-grid;place-items:center;flex:none;vertical-align:-6px;width:21px;height:26px;padding-top:5px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--st) 0 5px,#fff 5px,#e6ecff)!important;filter:drop-shadow(0 1px 2px rgba(0,8,70,.5))}
 html .ic.sm svg{width:66%;height:auto}
@@ -96,8 +105,8 @@ html .ic.sm svg{width:66%;height:auto}
 .bnav .ic.sm{vertical-align:0}
 .bt h2{display:flex;align-items:center;gap:9px}
 .bt h2 .ic.sm{width:24px;height:30px;padding-top:6px;background:linear-gradient(180deg,var(--st) 0 6px,#fff 6px,#e6ecff)!important}
-html .ic.s-cricket{--st:#7ad33b}html .ic.s-golf{--st:#12b886}html .ic.s-combat{--st:#0a1f8f}html .ic.s-other{--st:#ff4fa3}
-html .ic.s-baseball{--st:#ff6b6b}html .ic.s-rugby{--st:#08a56f}html .ic.s-tennis{--st:#c6f21a}html .ic.s-handball{--st:#9a5cff}
+html .ic.s-cricket{--st:#7ad33b}html .ic.s-golf{--st:#12b886}html .ic.s-combat{--st:#b46bff}html .ic.s-other{--st:#ff4fa3}
+html .ic.s-baseball{--st:#ff6b6b}html .ic.s-rugby{--st:#08a56f}html .ic.s-tennis{--st:#c6f21a}html .ic.s-handball{--st:#5f6bff}
 html .tpicks .pick .ic{width:30px;height:37px}
 html .tsheet .tinst .pwball{border-radius:8px 8px 0 0;width:52px;height:64px;box-shadow:none;-webkit-clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%);clip-path:polygon(0 0,100% 0,100% 92%,91.7% 100%,83.3% 92%,75% 100%,66.7% 92%,58.3% 100%,50% 92%,41.7% 100%,33.3% 92%,25% 100%,16.7% 92%,8.3% 100%,0 92%);background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00)}
 html .tsheet .tinst .pwball::after{content:none}
