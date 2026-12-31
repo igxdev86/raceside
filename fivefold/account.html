@@ -72,7 +72,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:
 .rows li:first-child{border-top:0;padding-top:0}
 .rows li{flex-wrap:wrap}
 .rows li>span:first-child{flex:1 1 150px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.rows .acts{margin-left:auto}
+.rows .acts{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .rows .tag{display:inline-block;vertical-align:middle;margin:2px 0 4px;font-size:10px;padding:2px 6px}
 .rows li>span:first-child>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows small{display:block;color:var(--mute);font-size:12px}
@@ -120,7 +120,7 @@ footer p{margin:10px 0 0}
 (function(){
   'use strict';
   var $ = function(s){ return document.querySelector(s); }, app = $('#app');
-  var S = { f: {}, wmsg: null, dmsg: null, token: null, me: null, step: 'email', email: '', code: null, sent: null, amount: 20, save: true, admin: null, msg: null, busy: false, paying: null };
+  var S = { f: {}, wmsg: null, dmsg: null, token: null, me: null, step: 'email', email: '', code: null, sent: null, amount: 10, save: true, admin: null, msg: null, busy: false, paying: null };
   try { S.token = localStorage.getItem('ls_token'); } catch (e) {}
   var qs = new URLSearchParams(location.search);
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -157,10 +157,12 @@ footer p{margin:10px 0 0}
     var h = '<section class="card"><h2>Add funds</h2>';
     if (S.paying) return h + '<p>Paying ' + gbp(S.paying.amount * 100) + ' by card. Card details go straight to Nochex, our card processor. We never see or keep the card number.</p><div id="payform"></div><button class="link" data-a="paycancel">Cancel</button></section>';
     var open = m.pay.live || (m.pay.ready && m.admin);
+    if (open && !m.details) return h + '<p>Add your details above first.</p></section>';
     if (!open) return h + '<p>Card payments are being set up and are not switched on yet. Nothing can be charged.</p>' +
       '<p>When they are on, you will be able to pay by card here and choose to save the card for next time.</p></section>';
+    if (m.tester && !m.admin) h += '<p>Tester account: card payments are on for you before they open to everyone.' + (m.pay.test ? ' Using the Nochex test system, so no real money moves.' : ' <b>This is the live system: your card is really charged.</b>') + '</p>';
     if (m.admin && !m.pay.live) h += '<p>Admin test: payments are off for players, on for you.' + (m.pay.test ? ' Using the Nochex test system, so no real money moves.' : ' <b>This is the live system: real money moves.</b>') + '</p>';
-    h += '<div class="chips" role="group" aria-label="Amount">' + [10, 20, 50, 100].map(function(a){ return '<button type="button" data-amt="' + a + '" aria-pressed="' + (S.amount === a) + '">£' + a + '</button>'; }).join('') + '</div>';
+    h += '<div class="chips" role="group" aria-label="Amount">' + [5, 10, 20, 50].map(function(a){ return '<button type="button" data-amt="' + a + '" aria-pressed="' + (S.amount === a) + '">£' + a + '</button>'; }).join('') + '</div>';
     h += '<label class="tick"><input type="checkbox" id="save"' + (S.save ? ' checked' : '') + '><span>Save this card for next time<small>Nochex keeps the card. We only keep the card type, last four digits and expiry date. You can remove it any time.</small></span></label>';
     h += '<button class="btn" data-a="pay"' + (S.busy ? ' disabled' : '') + '>Pay ' + gbp(S.amount * 100) + ' with a new card</button>' + msg() + '</section>';
     return h;
@@ -198,7 +200,7 @@ footer p{margin:10px 0 0}
       '<div class="state"><i class="dot ' + mailState[0] + '"></i><span>' + mailState[1] + '</span></div>';
     if (a.cards.ready) h += '<button class="btn ghost" data-live="' + (a.cards.live ? 'off' : 'on') + '">' + (a.cards.live ? 'Switch card payments OFF for players' : 'Switch card payments ON for players') + '</button>';
     h += '<h3>Accounts</h3><ul class="rows">' + a.users.map(function(u){
-      return '<li><span><b>' + esc(u.email) + '</b>' + (u.name ? '<small>' + esc(u.name) + (u.dob ? ' · born ' + esc(u.dob) : '') + '</small>' : '<small>No details yet</small>') + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + ' · free entries ' + (u.credits || 0) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add £</button><button class="sm" data-entries="' + esc(u.email) + '">Free entry</button></span></li>';
+      return '<li><span><b>' + esc(u.email) + '</b>' + (u.name ? '<small>' + esc(u.name) + (u.dob ? ' · born ' + esc(u.dob) : '') + '</small>' : '<small>No details yet</small>') + (u.admin ? ' <i class="tag" style="font-style:normal">Admin</i>' : '') + '<small>Joined ' + when(u.joined) + ' · last seen ' + when(u.seen) + ' · free entries ' + (u.credits || 0) + '</small></span><span class="acts"><b>' + gbp(u.wallet_p) + '</b><button class="sm" data-credit="' + esc(u.email) + '">Add £</button><button class="sm" data-entries="' + esc(u.email) + '">Free entry</button>' + (u.admin ? '' : '<button class="sm' + (u.tester ? ' go' : '') + '" data-tester="' + esc(u.email) + '" data-on="' + (u.tester ? '0' : '1') + '">' + (u.tester ? 'Tester ✓' : 'Tester') + '</button>') + '</span></li>';
     }).join('') + '</ul>';
     h += '<h3>Card payments</h3>' + (a.payments.length ? '<ul class="rows">' + a.payments.map(function(p){
       return '<li><span><b>' + gbp(p.amount_p) + ' · ' + esc(p.status) + '</b><small>' + esc(p.email || '') + ' · ' + when(p.at) + (p.note ? ' · ' + esc(p.note) : '') + '</small></span><small>' + esc(p.ref) + '</small></li>';
@@ -312,6 +314,7 @@ footer p{margin:10px 0 0}
     else if (d.credit) { var amt = prompt('Add how much to ' + d.credit + '? (pounds, e.g. 50)'); if (amt && +amt) api({ action: 'admin', credit: { email: d.credit, amount: +amt } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.entries) { var n = prompt('How many free entries for ' + d.entries + '? (each is one £2 entry)', '1'); if (n && +n) api({ action: 'admin', entries: { email: d.entries, n: +n } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); } }); }
     else if (d.wd) { var paid = d.st === 'paid'; if (confirm(paid ? 'Only mark this paid AFTER you have sent the money. Mark as paid?' : 'Reject this request and put the money back on the player\'s balance?')) api({ action: 'admin', withdrawal: { id: +d.wd, status: d.st } }).then(function(j){ if (j.ok) { S.admin = j.admin; api({ action: 'me' }).then(function(k){ if (k.ok) S.me = k.me; draw(); }); } else { S.msg = { text: j.error }; draw(); loadAdmin(); } }); }
+    else if (d.tester) { loadAdmin({ tester: { email: d.tester, on: d.on === '1' } }); }
     else if (d.live) { if (d.live === 'off' || confirm('Let players pay by card?')) loadAdmin({ set: 'payments_live', value: d.live }); }
   });
   app.addEventListener('change', function(e){ if (e.target.id === 'save') S.save = e.target.checked; if (e.target.id === 'dconfirm') S.f.confirm = e.target.checked; });
