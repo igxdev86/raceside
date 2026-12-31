@@ -123,6 +123,8 @@ function sportKey(x){
   return ({ rugbyleague: 'rugby', rugbyunion: 'rugby', aussierules: 'rugby', boxing: 'combat', mma: 'combat' })[p] || p || 'other';
 }
 function icon(key, emoji){ var m = window.FF_ICONS || {}; return m[key] || m.other || emoji; }
+// The small sport icon used on chips, the sports bar and section titles. On pages that set FF_SLIPICONS it is the same paper-slip icon as everywhere else.
+function chipIcon(key, emoji){ return window.FF_SLIPICONS ? '<span class="ic sm gloss s-' + key + '" aria-hidden="true">' + icon(key, emoji || '') + '</span>' : '<i class="mi">' + icon(key, emoji || '') + '</i>'; }
 
 /* ---------- state ---------- */
 var S = { book: 'all', bookOpen: {}, tab: 'play', mode: store.get('ff_mode', 'all'), price: store.get('ff_price', 2), when: '24h',
@@ -417,7 +419,7 @@ function ticketModal(t){
 function modeChips(attr){
   return [['all', 'All sports']].concat(KEYS.map(function(k){ return [k, SPORTS[k].name]; })).map(function(o){
     var n = listed(o[0]).length;
-    return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? '' : '<i class="mi">' + icon({ r: 'racing', f: 'football', o: 'basketball' }[o[0]] || 'other', SPORTS[o[0]].icon) + '</i> ') + esc(o[1])
+    return '<button class="opt" ' + attr + '="' + o[0] + '" aria-pressed="' + (S.mode === o[0]) + '">' + (o[0] === 'all' ? (window.FF_SLIPICONS ? chipIcon('other') + ' ' : '') : chipIcon({ r: 'racing', f: 'football', o: 'basketball' }[o[0]] || 'other', SPORTS[o[0]].icon) + ' ') + esc(o[1])
       + '<small>' + (S.events ? (n >= 5 ? n + ' events' : n ? 'only ' + n : 'none') : '…') + '</small></button>'; }).join('');
 }
 // A time window is only offered when it can fill a ticket (5 events). The longest one is always offered.
@@ -495,10 +497,10 @@ function renderBook(){
   Object.keys(by).forEach(function(n){ by[n].sort(function(p, q){ return (p.outright ? 1 : 0) - (q.outright ? 1 : 0); }); });   // matches first, tournament winner markets after
   var names = Object.keys(by).sort(function(x, y){ var a = SPORT_ORDER.indexOf(x), b = SPORT_ORDER.indexOf(y); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b) || (x < y ? -1 : 1); });
   if (S.book !== 'all' && !by[S.book]) S.book = 'all';
-  var ic = function(n){ return n === 'all' ? icon('other', '') : icon(sportKey(by[n][0]), ''); };
-  var nav = '<div class="bnav">' + ['all'].concat(names).map(function(n){ return '<button data-book="' + esc(n) + '" aria-pressed="' + (S.book === n) + '"><i class="mi">' + ic(n) + '</i>' + (n === 'all' ? 'All sports' : esc(n)) + (n === 'all' ? '' : '<small>' + by[n].length + '</small>') + '</button>'; }).join('') + '</div>';
+  var ic = function(n){ return n === 'all' ? icon('other', '') : icon(sportKey(by[n][0]), ''); }, keyOf = function(n){ return n === 'all' ? 'other' : sportKey(by[n][0]); };
+  var nav = '<div class="bnav">' + ['all'].concat(names).map(function(n){ return '<button data-book="' + esc(n) + '" aria-pressed="' + (S.book === n) + '">' + chipIcon(keyOf(n)) + (n === 'all' ? 'All sports' : esc(n)) + (n === 'all' ? '' : '<small>' + by[n].length + '</small>') + '</button>'; }).join('') + '</div>';
   if (!S.events) { el.innerHTML = nav + '<div class="state">Loading events…</div>'; return; }
-  var h = nav, head = function(title, n, key){ return '<span class="wm" aria-hidden="true">' + icon(key, '') + '</span><div class="bt"><h2>' + esc(title) + '</h2><small>' + n + ' coming up</small></div>'; };
+  var h = nav, head = function(title, n, key){ return '<span class="wm" aria-hidden="true">' + icon(key, '') + '</span><div class="bt"><h2>' + (window.FF_SLIPICONS ? chipIcon(key) : '') + esc(title) + '</h2><small>' + n + ' coming up</small></div>'; };
   if (S.book === 'all') {
     var soon = up.filter(function(e){ return !e.outright; }).slice(0, 4);
     if (soon.length) h += '<section class="bsec soon">' + head('Starting soon', soon.length, 'other').replace(soon.length + ' coming up', 'Next off') + soon.map(bookCard).join('') + '</section>';
