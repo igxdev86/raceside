@@ -4,23 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#050f4a">
+<meta name="theme-color" content="#091678">
 <title>My account · LUCKY SLIP</title>
 <link rel="stylesheet" href="fonts/poppins.css">
+<link rel="stylesheet" href="ls-brand.css">
 <style>
-@font-face{font-family:'LogoFont';font-style:italic;font-weight:900;font-display:swap;src:url(fonts/poppins-latin-900-italic.woff2) format('woff2')}
 :root{--blue0:#050f4a;--blue1:#0a1f8f;--blue2:#1746e0;--sky:#39b8ff;--red:#ff1f44;--red2:#c4002b;--gold:#ffd21a;--gold2:#ff9d00;--mint:#2ee6a8;--ink:#fff;--mute:rgba(255,255,255,.72);--line:rgba(255,255,255,.24);--f:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--f);color:var(--ink);background:var(--blue0);min-height:100vh;line-height:1.45}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 80% -10%,#2a5cff 0,transparent 60%),radial-gradient(90% 50% at -10% 20%,#0b2fc0 0,transparent 60%),linear-gradient(180deg,var(--blue1),var(--blue0) 70%)}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 56px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 18px}
-.word{font-family:'LogoFont',var(--f);font-style:italic;font-weight:900;font-size:26px;letter-spacing:-.02em;text-decoration:none;line-height:1}
-.word b{color:var(--gold);font-weight:900}
-.back{font-size:13px;font-weight:700;text-decoration:none;padding:8px 12px;border:1px solid var(--line);background:rgba(255,255,255,.08);white-space:nowrap}
+.wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 16px 56px}
 h1{font-size:26px;font-weight:900;font-style:italic;letter-spacing:-.02em;margin:6px 0 4px;text-transform:uppercase}
 .lead{color:var(--mute);margin:0 0 20px;font-size:15px}
 .card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:1px solid var(--line);padding:20px 18px;margin:0 0 16px;box-shadow:0 18px 40px rgba(0,0,20,.35),inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -97,16 +92,35 @@ footer a{margin:0 6px;white-space:nowrap}
 footer p{margin:10px 0 0}
 [hidden]{display:none!important}
 .stats div{min-width:0}
-@media (max-width:350px){.stats b{font-size:14px}.stats small{font-size:10px;letter-spacing:0}.word{font-size:22px}.wallet{font-size:34px}.codebox strong{font-size:28px}}
+@media (max-width:350px){.stats b{font-size:14px}.stats small{font-size:10px;letter-spacing:0}.wallet{font-size:34px}.codebox strong{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.codebox{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <a class="word" href="lucky.html" aria-label="Lucky Slip home">LUCKY<b>SLIP</b></a>
+  <!--brand-top-->
+  <div class="top">
+    <a class="logo" href="lucky.html" aria-label="Lucky Slip home"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+      <defs>
+        <linearGradient id="sl-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3eaff"/></linearGradient>
+        <linearGradient id="sl-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d8002f"/></linearGradient>
+        <radialGradient id="sl-g" cx="34%" cy="26%" r="78%"><stop offset="0" stop-color="#fffbd6"/><stop offset=".5" stop-color="#ffd21a"/><stop offset="1" stop-color="#f08a00"/></radialGradient>
+      </defs>
+      <g transform="rotate(-9 28 28)">
+        <path d="M13 5h30a2 2 0 012 2v41l-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4L11 48V7a2 2 0 012-2z" fill="rgba(0,5,60,.35)" transform="translate(1.5 2)"/>
+        <path d="M13 5h30a2 2 0 012 2v41l-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4L11 48V7a2 2 0 012-2z" fill="url(#sl-p)"/>
+        <path d="M13 5h30a2 2 0 012 2v8H11V7a2 2 0 012-2z" fill="url(#sl-r)"/>
+        <g fill="#fff"><circle cx="16" cy="10" r="1.3"/><circle cx="20" cy="10" r="1.3"/><circle cx="24" cy="10" r="1.3"/><circle cx="28" cy="10" r="1.3"/><circle cx="32" cy="10" r="1.3"/></g>
+        <g stroke="#b7c4ea" stroke-width="2.2" stroke-linecap="round"><path d="M15.5 20.500h13M15.5 26h17M15.5 31.500h11M15.5 37h15M15.5 42.500h9"/></g>
+        <g class="stamp"><circle cx="35.5" cy="35" r="8.2" fill="url(#sl-g)" stroke="#b86a00" stroke-width=".7"/>
+          <g fill="#fff" stroke="#b86a00" stroke-width=".35" transform="translate(35.5 35) scale(.36) translate(-28 -28)">
+            <path d="M28 28c-1-4.2-7.6-5.4-7.6-9.400a3.9 3.9 0 017.6-1.3 3.9 3.9 0 017.6 1.300c0 4-6.6 5.2-7.6 9.400z"/><path d="M28 28c1 4.2 7.6 5.4 7.6 9.400a3.9 3.9 0 01-7.6 1.3 3.9 3.9 0 01-7.6-1.300c0-4 6.6-5.2 7.6-9.400z"/>
+            <path d="M28 28c-4.2 1-5.4 7.6-9.4 7.600a3.9 3.9 0 01-1.3-7.6 3.9 3.9 0 011.3-7.600c4 0 5.2 6.6 9.4 7.600z"/><path d="M28 28c4.2-1 5.4-7.6 9.4-7.600a3.9 3.9 0 011.3 7.6 3.9 3.9 0 01-1.3 7.600c-4 0-5.2-6.6-9.4-7.600z"/></g></g>
+      </g>
+    </svg><span class="word"><b class="w1"><i style="--i:0">L</i><i style="--i:1">U</i><i style="--i:2">C</i><i style="--i:3">K</i><i style="--i:4">Y</i></b><b><i style="--i:5">S</i><i style="--i:6">L</i><i style="--i:7">I</i><i style="--i:8">P</i></b></span></a>
     <a class="back" href="lucky.html">← Back</a>
-  </header>
+  </div>
+  <!--/brand-top-->
 
   <main id="app" aria-live="polite"></main>
 

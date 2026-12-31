@@ -1,0 +1,44 @@
+/* Made by make-lucky.py from the home page. Do not edit by hand. */
+:root{
+  --blue0:#050f4a; --blue1:#0a1f8f; --blue2:#1746e0; --sky:#39b8ff; --red:#ff1f44; --red2:#c4002b; --gold:#ffd21a; --gold2:#ff9d00; --pink:#ff4fa3; --mint:#2ee6a8;
+  --ink:#fff; --mute:rgba(255,255,255,.72); --line:rgba(255,255,255,.26);
+  --glass:rgba(255,255,255,.11); --glass2:rgba(255,255,255,.17);
+  --round:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold","Helvetica Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+body::before{content:"";position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px),
+    radial-gradient(60% 34% at 88% 4%,rgba(255,31,68,.62),transparent 70%),
+    radial-gradient(70% 40% at 0% 22%,rgba(57,184,255,.5),transparent 68%),
+    radial-gradient(80% 42% at 100% 78%,rgba(255,79,163,.34),transparent 70%),
+    radial-gradient(70% 40% at 8% 100%,rgba(255,210,26,.22),transparent 70%),
+    linear-gradient(165deg,var(--blue2) 0%,var(--blue1) 38%,var(--blue0) 100%)}
+.top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,rgba(9,22,120,.86),rgba(9,22,120,.62));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(2,8,60,.35)}
+.logo{display:flex;align-items:center;gap:1px;line-height:1;min-width:0;flex:none}
+.logo .mark{flex:none;width:48px;height:48px;filter:drop-shadow(0 6px 12px rgba(255,31,68,.55))}
+.logo .orbit{transform-origin:28px 28px;animation:orbit 16s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.logo .word{font-weight:900;font-size:27px;letter-spacing:.005em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 rgba(4,14,90,.5)}
+.logo .word b{display:inline-flex;font-weight:900;filter:drop-shadow(0 2px 0 rgba(120,60,0,.45))}
+.logo .word b i{display:inline-block;font-style:italic;padding:.06em .18em .12em .02em;margin-right:-.16em;background:linear-gradient(180deg,#fff7b8,var(--gold) 50%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  transform-origin:50% 85%;animation:lpop .65s cubic-bezier(.2,1.9,.4,1) backwards,lwave 5.5s ease-in-out infinite;animation-delay:calc(.15s + var(--i)*80ms),calc(2.2s + var(--i)*90ms)}
+.logo .word b i:last-child{margin-right:0}
+.logo .mark{animation:lpop .7s cubic-bezier(.2,1.9,.4,1) backwards}
+@keyframes lpop{from{transform:scale(0) rotate(-18deg);opacity:0}}
+@keyframes lwave{0%,14%,100%{transform:none}5%{transform:translateY(-24%) scale(1.16) rotate(-4deg)}10%{transform:translateY(3%) scale(.96)}}
+@media (max-width:359px){.logo .mark{width:40px;height:40px}.logo .word{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.cta::after,.pack.new,.balls i,.logo .orbit,.logo .mark,.logo .word b i{animation:none}}
+:root{--round:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif}
+@font-face{font-family:'LogoFont';font-style:italic;font-weight:900;font-display:swap;src:url(fonts/poppins-latin-900-italic.woff2) format('woff2')}
+.logo .word{font-family:'LogoFont',var(--round);font-size:26px;display:inline-flex;gap:0;letter-spacing:-.02em;text-shadow:none}
+.logo .word b{filter:drop-shadow(0 1.5px 0 #06104f) drop-shadow(0 3px 0 #06104f) drop-shadow(0 5px 6px rgba(0,5,60,.55))}
+.logo .word b i{padding:.06em .13em .12em .02em;margin-right:-.115em;-webkit-text-stroke:.6px rgba(255,255,255,.001)}
+.logo .word b.w1 i:last-child{margin-right:-.115em}
+.logo .word b.w1 i{background:linear-gradient(180deg,#fff,#dfe8ff);-webkit-background-clip:text;background-clip:text}
+@media (max-width:359px){.logo .word{font-size:20px}}
+.logo{gap:5px}
+.logo .mark{width:46px;height:46px;filter:drop-shadow(0 5px 9px rgba(0,5,60,.5))}
+.logo .mark .stamp{transform-origin:35.5px 35px;animation:stamp 5.5s cubic-bezier(.2,1.8,.4,1) infinite}
+@media (prefers-reduced-motion:reduce){.logo .mark .stamp{animation:none}}
+a.logo{text-decoration:none;color:#fff}
+.top .back{flex:none;font-size:13px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}

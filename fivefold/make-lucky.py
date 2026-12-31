@@ -292,4 +292,42 @@ h = h.replace(foot, '<b>18+.</b> Only spend what you can afford.')
 LEGAL = ['rules', 'terms', 'privacy', 'free-entry']
 for g in LEGAL: h = h.replace('href="%s.html"' % g, 'href="ls-%s.html"' % g)
 open(os.path.join(d, 'lucky.html'), 'w').write(h)
+
+# ---- shared brand for the other LUCKY SLIP pages (account, rules, terms, privacy, free entry) ----
+# ls-brand.css is cut from the home page so the header, logo and background are always the same as the home page.
+def blocks(css):          # top-level blocks of a stylesheet: (prelude, body)
+    out, i, n = [], 0, len(css)
+    while i < n:
+        j = css.find('{', i)
+        if j < 0: break
+        depth, k = 1, j + 1
+        while k < n and depth:
+            depth += {'{': 1, '}': -1}.get(css[k], 0); k += 1
+        out.append((css[i:j].strip(), css[j + 1:k - 1])); i = k
+    return out
+allcss = re.sub(r'/\*[\s\S]*?\*/', '', '\n'.join(re.findall(r'<style>([\s\S]*?)</style>', h)))
+want = lambda sel: '.logo' in sel or sel in (':root', 'body::before') or re.match(r'\.top(\b|$)', sel) is not None
+brand = ["/* Made by make-lucky.py from the home page. Do not edit by hand. */"]
+for pre, body in blocks(allcss):
+    if pre.startswith('@font-face') and 'LogoFont' in body: brand.append('@font-face{' + body.replace('url(fonts/', 'url(fonts/') + '}')
+    elif pre.startswith('@keyframes') and re.search(r'@keyframes\s+(lpop|lwave|orbit)\b', pre): brand.append(pre + '{' + body + '}')
+    elif pre.startswith('@media'):
+        inner = [q + '{' + b2 + '}' for q, b2 in blocks(body) if want(q)]
+        if inner: brand.append(pre + '{' + ''.join(inner) + '}')
+    elif not pre.startswith('@') and want(pre): brand.append(pre + '{' + body + '}')
+brand.append("a.logo{text-decoration:none;color:#fff}")
+brand.append(".top .back{flex:none;font-size:13px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}")
+open(os.path.join(d, 'ls-brand.css'), 'w').write('\n'.join(brand) + '\n')
+ls, le = h.index('<div class="logo"'), h.index('<a class="bal num balchip')
+logo = h[ls:le].strip()
+assert logo.endswith('</div>')
+logo = '<a class="logo" href="lucky.html" aria-label="Lucky Slip home">' + logo[logo.index('>') + 1:-len('</div>')] + '</a>'
+TOP = '<!--brand-top-->\n  <div class="top">\n    ' + logo + '\n    <a class="back" href="lucky.html">← Back</a>\n  </div>\n  <!--/brand-top-->'
+for f in ['account.html', 'ls-rules.html', 'ls-terms.html', 'ls-privacy.html', 'ls-free-entry.html']:
+    path = os.path.join(d, f); t = open(path).read()
+    assert t.count('<!--brand-top-->') == 1 and t.count('<!--/brand-top-->') == 1, f
+    t = t[:t.index('<!--brand-top-->')] + TOP + t[t.index('<!--/brand-top-->') + len('<!--/brand-top-->'):]
+    open(path, 'w').write(t)
+print('brand written')
+
 print('lucky.html written')
