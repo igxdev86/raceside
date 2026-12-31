@@ -436,6 +436,9 @@ function renderPlay(){
   $('modes').innerHTML = modeChips('data-mode');
   $('prices').innerHTML = priceChips();
   if ($('hprices')) $('hprices').innerHTML = PRICES.map(function(p){ return '<button data-price="' + p + '" aria-pressed="' + (S.price === p) + '">£' + p + '</button>'; }).join('');   // the small chips under the main button
+  [].forEach.call(document.querySelectorAll('[data-stake]'), function(el){          // every place the chosen slip price is shown
+    var v = '£' + S.price; if (el.textContent !== v) { el.textContent = v; if (el.tagName === 'OUTPUT') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } } });
+  [].forEach.call(document.querySelectorAll('[data-step]'), function(el){ var i = PRICES.indexOf(S.price) + (+el.dataset.step); el.disabled = i < 0 || i >= PRICES.length; });
   $('whens').innerHTML = whenChips();
   var m = S.price / ENTRY, free = Math.min(S.credits, m), cost = (m - free) * ENTRY;
   var d = dealDay(S.mode), sub = $('sub'), ser = d ? peekSeries(d) : null, rate = d ? rateNow(d) : BASE_RATE;
@@ -608,6 +611,7 @@ document.addEventListener('click', function(e){
   else if (d.tab) { builder(false); S.tab = d.tab; $('sub').className = 'sub'; render(); window.scrollTo(0, 0); if (d.tab === 'account') refresh(); }
   else if (d.mode) { S.mode = d.mode; $('sub').className = 'sub'; save(); render(); }
   else if (d.when) { S.when = d.when; S.whenSet = true; $('sub').className = 'sub'; render(); }
+  else if (d.step) { var ni = PRICES.indexOf(S.price) + (+d.step); if (ni >= 0 && ni < PRICES.length) { S.price = PRICES[ni]; $('sub').className = 'sub'; save(); render(); } }
   else if (d.price) { S.price = +d.price; $('sub').className = 'sub'; save(); render(); }
   else if (d.inst) { var k = S.tickets.filter(function(p){ return p.id === d.inst; })[0]; if (k && !k.shown) { k.shown = true; S.bal = r2(S.bal + k.inst); S.pop = k.id; save(); render(); S.pop = null; celebrate(k.inst); } }
   else if ('credit' in d) { S.credits += 1; save(); render(); }

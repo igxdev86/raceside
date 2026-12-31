@@ -16,8 +16,14 @@ rep('<a href="./">Try the dark design</a>', '')   # a customer site does not lin
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
 rep('<div class="hero">', '<div class="hero"><div class="hbg" aria-hidden="true">' + ICONS['football'] + ICONS['racing'] + ICONS['basketball'] + '</div><span class="heye">A new way to win for sports fans</span>')
-rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<div class="hpw"><small>Slip price</small><div class="hprices" id="hprices" role="group" aria-label="Slip price"></div></div>\n    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
-rep('<div class="tabs"', '<button class="genfab" data-open hidden>Generate my Lucky Slip</button>\n<div class="tabs"')
+rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
+COINS = '<svg class="stkart" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><ellipse cx="60" cy="88" rx="38" ry="12"/><path d="M22 88v-14M98 88v-14"/><ellipse cx="60" cy="74" rx="38" ry="12"/><path d="M22 74v-14M98 74v-14"/><ellipse cx="60" cy="60" rx="38" ry="12"/><path d="M22 60v-14M98 60v-14"/><ellipse cx="60" cy="46" rx="38" ry="12"/></g><path d="M60 39v14M54 43h9a3 3 0 0 1 0 6h-6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
+STEP = lambda d, lab: '<button class="stkbtn" data-step="%s" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>' % (d, lab, 'M5 12h14' if d == '-1' else 'M5 12h14M12 5v14')
+rep('<button class="cta" id="open">', '<div class="stake">' + COINS + '<div class="stktop"><b>Slip price</b><span>5 selections · instant prize every entry</span></div>'
+    + '<div class="stkrow">' + STEP('-1', 'Lower slip price') + '<output class="stkamt" data-stake aria-live="polite">£2</output>' + STEP('1', 'Higher slip price') + '</div>'
+    + '<div class="hprices" id="hprices" role="group" aria-label="Slip price"></div>'
+    + '<p class="stknote">Amounts below show what each selection pays on a <b data-stake>£2</b> slip</p></div>\n    <button class="cta" id="open">')
+rep('<div class="tabs"', '<div class="stakebar" hidden><div class="sbstep">' + STEP('-1', 'Lower slip price') + '<output data-stake>£2</output>' + STEP('1', 'Higher slip price') + '</div><button class="sbgo" data-open>Generate <span data-stake>£2</span> slip</button></div>\n<div class="tabs"')
 # logo: a paper betting slip (torn bottom edge, five selection lines, a gold lucky clover stamp) in place of the ball
 m = re.search(r'<svg class="mark".*?</svg>', h, re.S); assert m
 slip = """<svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
@@ -102,14 +108,42 @@ css += r'''
 .hero .heye{margin:0 0 16px}
 .balls{margin-bottom:16px}
 html .balls i{width:clamp(38px,12vw,52px)}
-.hpw{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 2px}
-.hpw small{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.8;white-space:nowrap}
-.hprices{display:flex;gap:6px}
-.hprices button{min-width:0;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:900;font-size:13px;line-height:1;color:#fff;cursor:pointer;
-  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 8px rgba(0,5,60,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .1s}
+.stake{position:relative;overflow:hidden;margin:18px 0 14px;padding:14px 14px 12px;border-radius:22px;text-align:center;border:1px solid rgba(255,255,255,.34);
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(0,12,90,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(0,6,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stake::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
+.stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.stktop b{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.stktop span{font-size:11px;font-weight:600;opacity:.78;text-align:right}
+.stkrow{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 12px}
+.stkamt{min-width:118px;font-family:'LogoFont',var(--round);font-style:italic;font-weight:900;font-size:50px;line-height:1;letter-spacing:-.02em;padding:0 .08em;
+  background:linear-gradient(180deg,#fffbd0,#ffd21a 48%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(90,40,0,.55)) drop-shadow(0 0 14px rgba(255,210,26,.45))}
+.stkamt.pop,.stakebar output.pop{animation:stkpop .32s cubic-bezier(.2,1.7,.4,1)}
+@keyframes stkpop{0%{transform:scale(.8)}100%{transform:none}}
+.stkbtn{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.45);
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px rgba(0,6,60,.4);transition:transform .1s}
+.stkbtn svg{width:22px;height:22px}
+.stkbtn:active{transform:scale(.9)}
+.stkbtn[disabled]{opacity:.32;cursor:default}
+.hprices{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hprices button{min-width:0;padding:10px 0;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:900;font-size:14px;line-height:1;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s}
 .hprices button:active{transform:scale(.93)}
 .hprices button[aria-pressed=true]{color:#3b2400;border-color:#ffe98a;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 14px rgba(255,210,26,.7),0 3px 8px rgba(120,60,0,.4)}
-@media (max-width:359px){.hpw small{display:none}.hprices button{padding:6px 10px}}
+.stknote{position:relative;margin:11px 0 0;font-size:12px;font-weight:600;opacity:.85}
+.stknote b{color:#ffd21a;font-weight:900}
+.stakebar{position:fixed;z-index:25;left:10px;right:10px;bottom:calc(100px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
+  background:linear-gradient(180deg,rgba(20,40,170,.82),rgba(4,12,80,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px rgba(0,4,50,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:picksin .3s ease-out}
+.stakebar[hidden],html.modal-open .stakebar{display:none}
+.sbstep{flex:none;display:flex;align-items:center;gap:4px}
+.sbstep .stkbtn{width:38px;height:38px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.sbstep .stkbtn svg{width:17px;height:17px}
+.sbstep output{min-width:46px;text-align:center;font-weight:900;font-size:17px;color:#ffd21a}
+.sbgo{flex:1;min-width:0;height:44px;padding:0 10px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:14.5px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,#ff5a76,#ff1f44 50%,#c8002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(255,31,68,.5)}
+.sbgo span{color:#ffe98a}
+@media (max-width:359px){.stkamt{font-size:42px;min-width:98px}.stktop span{display:none}.stktop{justify-content:center}.sbgo{font-size:13px}.sbstep output{min-width:40px;font-size:15px}.sbstep .stkbtn{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){.stkamt.pop,.stakebar output.pop,.stakebar{animation:none}}
 .freelink{margin-top:12px}
 .bnav{display:flex;gap:8px;overflow-x:auto;margin:24px -16px 14px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .bnav::-webkit-scrollbar{display:none}
@@ -151,9 +185,6 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .ball{border-style:solid;background:rgba(255,255,255,.1);padding:12px;border-radius:14px;font-size:14.5px}
 .bnote{font-size:12.5px;line-height:1.45;opacity:.82;margin:4px 4px 22px}
 .bnote a{color:#fff}
-.genfab{position:fixed;z-index:25;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom));padding:13px 22px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:15.5px;color:#fff;cursor:pointer;white-space:nowrap;
-  background:linear-gradient(180deg,#ff5a76,#ff1f44 50%,#c8002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px rgba(255,31,68,.55),0 0 0 3px rgba(255,255,255,.14);animation:picksin .3s ease-out}
-.genfab[hidden]{display:none}
 /* ---- how-it-works pop-up ---- */
 .hmodal{position:fixed;inset:0;z-index:160;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 40%,rgba(10,20,120,.7),rgba(2,5,40,.9));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:pwin .2s ease-out}
 .hcard{position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:440px;max-height:calc(100dvh - 24px);border-radius:30px;padding:18px 16px 14px;
@@ -188,7 +219,7 @@ html .balls i{width:clamp(38px,12vw,52px)}
 .hsmall{font-size:11.5px;line-height:1.45;opacity:.82;margin:4px 2px 0}
 .hsmall a{color:#fff}
 @media (max-width:359px){.hcard h2{font-size:21px}.hbtns .cta,.hfree{font-size:13.5px}.hcard .heye{font-size:9.5px}.hsteps span{font-size:12.5px}.hsteps b{font-size:14.5px}}
-@media (prefers-reduced-motion:reduce){.hcard,.hsteps li,.genfab{animation:none}}
+@media (prefers-reduced-motion:reduce){.hcard,.hsteps li{animation:none}}
 '''
 rep('</style>', css + '</style>\n<link rel="stylesheet" href="fonts/poppins.css">')
 # words: every piece of text the app writes is put through this, so the shared app.js needs no changes
@@ -211,8 +242,8 @@ words = r'''<script>
 '''
 fab = '''<script>
 window.FF_TICKET = 'Lucky Slip'; window.FF_ACCOUNT = true;
-/* the floating generate button shows once the main one has scrolled away, on the home tab only */
-(function(){ var f = document.querySelector('.genfab'), o = document.getElementById('open'), p = document.getElementById('play');
+/* the floating slip-price bar shows once the main one has scrolled away, on the home tab only */
+(function(){ var f = document.querySelector('.stakebar'), o = document.getElementById('open'), p = document.getElementById('play');
   var t = function(){ f.hidden = p.hidden || o.getBoundingClientRect().bottom > 60 || document.documentElement.classList.contains('modal-open'); };
   addEventListener('scroll', t, { passive: true }); document.addEventListener('click', function(){ setTimeout(t, 60); }); t(); })();
 </script>
