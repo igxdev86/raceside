@@ -16,7 +16,7 @@ rep('<a href="./">Try the dark design</a>', '')   # a customer site does not lin
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
 rep('<div class="hero">', '<div class="hero"><div class="hbg" aria-hidden="true">' + ICONS['football'] + ICONS['racing'] + ICONS['basketball'] + '</div><span class="heye">A new way to win for sports fans</span>')
-rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
+rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<button class="demobtn" data-demo><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i><span><b>Try a demo slip</b><small>Free · no sign-up · uses today\'s real events</small></span></button>\n    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
 COINS = '<svg class="stkart" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><ellipse cx="60" cy="88" rx="38" ry="12"/><path d="M22 88v-14M98 88v-14"/><ellipse cx="60" cy="74" rx="38" ry="12"/><path d="M22 74v-14M98 74v-14"/><ellipse cx="60" cy="60" rx="38" ry="12"/><path d="M22 60v-14M98 60v-14"/><ellipse cx="60" cy="46" rx="38" ry="12"/></g><path d="M60 39v14M54 43h9a3 3 0 0 1 0 6h-6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
 STEP = lambda d, lab: '<button class="stkbtn" data-step="%s" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>' % (d, lab, 'M5 12h14' if d == '-1' else 'M5 12h14M12 5v14')
 STAKE = ('<div class="stake">' + COINS + '<div class="stktop"><b>Slip price</b><span>5 selections · instant prize every entry</span></div>'
@@ -133,6 +133,21 @@ html #prices{display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,1fr)
 html .bsheet #prices .opt,html #prices .opt{min-width:0;padding:10px 0;font-size:14px;text-align:center}
 #events .opt .ic.sm,.opts .opt .ic.sm{margin-right:5px}
 .bsheet .opt .ic.sm{margin:0 auto 5px}
+.demobtn{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 2px;padding:11px 16px 11px 12px;border-radius:999px;cursor:pointer;text-align:left;font:inherit;color:#fff;border:1px solid rgba(255,255,255,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(0,12,90,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(0,6,60,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .1s}
+.demobtn:active{transform:scale(.98)}
+.demobtn i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 0 rgba(255,210,26,.6);animation:demopulse 2.2s ease-out infinite}
+.demobtn i svg{width:20px;height:20px;margin-left:2px}
+.demobtn span{min-width:0}
+.demobtn b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.demobtn small{display:block;font-size:12px;font-weight:600;opacity:.8;line-height:1.3;margin-top:1px}
+@keyframes demopulse{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 0 rgba(255,210,26,.65)}70%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 12px rgba(255,210,26,0)}}
+html.is-signed .demobtn{display:none}
+.thead .demotag{font-style:normal;display:inline-block;margin-right:7px;padding:3px 8px;border-radius:999px;font-weight:900;letter-spacing:.08em;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 50%,#f08a00)}
+.tdemo{margin:12px 2px 0;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.78);text-align:center}
+.tmodal.spinning .tdemo{opacity:0}
+.tmodal .tdemo{transition:opacity .35s ease}
+@media (prefers-reduced-motion:reduce){.demobtn i{animation:none}}
 .stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}

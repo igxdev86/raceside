@@ -409,14 +409,16 @@ function ticketModal(t, spin){
   for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(30 + Math.random() * 90) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
   var el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket');
   el.innerHTML = '<div class="tsheet"><button class="tx-close" data-x="close" aria-label="Close">×</button>'
-    + '<div class="thead"><small>' + esc(t.name) + ' · cost ' + cash(t.price) + '</small></div>'
-    + '<div class="tinst"><div class="pw">' + bits + '<div class="pwball">★</div></div><div class="ti"><small>Instant prize' + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>added to your balance</em></div></div>'
+    + '<div class="thead"><small>' + (t.demo ? '<i class="demotag">Demo</i> ' + cash(t.price) + ' · nothing to pay' : esc(t.name) + ' · cost ' + cash(t.price)) + '</small></div>'
+    + '<div class="tinst"><div class="pw">' + bits + '<div class="pwball">★</div></div><div class="ti"><small>' + (t.demo ? 'Demo instant prize' : 'Instant prize') + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>' + (t.demo ? 'what this entry would have won' : 'added to your balance') + '</em></div></div>'
     + '<div class="tpicks"><div class="tcould"><b>Could win ' + gbp(potential(t)) + '</b><span>if all five win · includes your ' + cash(t.price) + ' back</span></div>'
     + t.picks.map(function(p, i){
         if (!spin) return pickRow(p, t);
         var n = 8 + i * 3, f = ''; for (var k = 0; k < n + 1; k++) f += reelFiller();
         return '<div class="reel" data-reel="' + i + '" style="--n:' + n + ';--t:' + (REEL_FIRST + i * REEL_STEP) + 'ms;--w:' + REEL_WAIT + 'ms"><div class="strip">' + f + '</div></div>'; }).join('') + '</div>'
-    + '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>';
+    + (t.demo ? '<p class="tdemo">Demo only. These are real events starting soon and the real prize amounts for a ' + cash(t.price) + ' ' + TICKET.toLowerCase() + ', but nothing is bought, nothing is saved and nothing can be won.</p>' : '')
+    + (t.demo ? '<div class="tbtns"><button class="again" data-x="real">Play for real</button><button class="mine" data-x="demo">Demo again</button></div></div>'
+              : '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>');
   document.body.appendChild(el); document.documentElement.classList.add('modal-open');
   if (spin) {
     el.classList.add('spinning');
@@ -438,7 +440,24 @@ function ticketModal(t, spin){
     shut();
     if (x && x.dataset.x === 'mine') { S.tab = 'account'; S.open[t.id] = true; render(); window.scrollTo(0, 0); }
     if (x && x.dataset.x === 'again') { S.tab = 'play'; render(); builder(true); }
+    if (x && x.dataset.x === 'demo') demo();
+    if (x && x.dataset.x === 'real') { if (ACCT && !S.signed) location.href = window.FF_ACCOUNT_URL || 'account.html'; else { S.tab = 'play'; render(); builder(true); } }
   };
+}
+// Demo: shows exactly what buying would show, on real events starting soon, at the real prize amounts for the chosen price.
+// Nothing is bought, saved or paid. The demo instant prize is drawn with the same odds as a real entry.
+function demo(){
+  if (!S.events || !S.events.length) return false;
+  var keepM = S.mode, keepW = S.when, picks = null;
+  [[S.mode, S.when], ['all', S.when], ['all', '24h']].some(function(c){
+    S.mode = c[0]; S.when = c[1]; var day = dealDay(S.mode); picks = day ? deal(day, S.mode) : null; return !!picks && picks.length === 5; });
+  S.mode = keepM; S.when = keepW;
+  if (!picks || picks.length < 5) return false;
+  var rate = ACCT ? (S.srvRate || BASE_RATE) : BASE_RATE, m = S.price / ENTRY, inst = 0;
+  for (var i = 0; i < m; i++) { var r = Math.random() * SERIES_SIZE, k = 0; while (k < DECK.length - 1 && r >= DECK[k][1]) { r -= DECK[k][1]; k++; } inst += DECK[k][0]; }
+  picks.forEach(function(p){ p.val = valueOf(p.odds, rate); });
+  ticketModal({ id: 'demo', demo: true, name: 'Demo', mine: false, day: TODAY(), at: Date.now(), price: S.price, cash: 0, free: 0, mode: S.mode, rate: rate, picks: picks, inst: r2(inst), shown: true, won: 0, done: false }, true);
+  return true;
 }
 
 /* ---------- tabs ---------- */
@@ -625,7 +644,7 @@ function renderPrizes(){
 }
 function render(){ fixWhen();
   $('bal').textContent = gbp(S.bal);
-  if (ACCT) { var chip = document.querySelector('.balchip'); if (chip) chip.classList.toggle('out', !S.signed); }
+  if (ACCT) { var chip = document.querySelector('.balchip'); if (chip) chip.classList.toggle('out', !S.signed); document.documentElement.classList.toggle('is-signed', !!S.signed); }
   ['play', 'events', 'account', 'prizes'].forEach(function(t){ $(t).hidden = S.tab !== t; });
   [].forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
   if (S.tab === 'play') { renderPlay(); renderBook(); } else if (S.tab === 'events') renderEvents(); else if (S.tab === 'account') renderAccount(); else renderPrizes();
@@ -636,6 +655,7 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('button'); if (!t) return;
   var d = t.dataset;
   if (t.id === 'buy') buy();
+  else if ('demo' in d) { if (!demo()) { var ds = t.querySelector('small'); if (ds) ds.textContent = 'Events are still loading. Try again in a moment.'; } }
   else if (t.id === 'open' || 'open' in d) builder(true);
   else if (d.od) { var be = (S.events || []).filter(function(x){ return x.id === d.od; })[0]; howModal(be, be && be.sels.filter(function(x){ return String(x.id) === d.sel; })[0]); }
   else if (d.book) { S.book = d.book; S.bookOpen = {}; render(); var bk = $('book'); if (bk && !/bnav/.test(t.parentNode.className)) window.scrollTo(0, bk.getBoundingClientRect().top + window.pageYOffset - 84); var cur = bk && bk.querySelector('.bnav [aria-pressed=true]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' }); }
