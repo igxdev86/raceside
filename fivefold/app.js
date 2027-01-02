@@ -395,52 +395,79 @@ function celebrate(amount){
 // The pop-up a new ticket opens in: instant prize first (ball pops, confetti), then the five picks deal in underneath.
 // Slot-style reveal (pages that set FF_SPIN): each of the five selections spins through other selections and lands, one after another.
 // It is presentation only. The selections were already drawn and saved by the server before anything spins.
-var REEL_WAIT = 900, REEL_FIRST = 1200, REEL_STEP = 550;
-function reelFiller(){
-  var pool = (S.events || []).filter(function(e){ return !e.nodeal && e.sels && e.sels.length; });
-  if (!pool.length) return '';
-  var e = pool[Math.floor(Math.random() * pool.length)], s = e.sels[Math.floor(Math.random() * e.sels.length)], key = sportKey(e);
-  return '<div class="cell"><div class="pick fakep"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(s.label) + '</b><span>' + esc(e.title) + '</span></span></div></div>';
+// The pop-up is one solid sheet: the page behind is pinned, the header and buttons never move, and every row is in place
+// from the start so nothing shifts while it plays. "Demo again" re-deals inside the same sheet.
+var SLOT_WAIT = 650, SLOT_FIRST = 1000, SLOT_STEP = 380, ROW_GAP = 330, TM = { timers: [], y: 0, locked: false };
+function pagePin(on){
+  var b = document.body;
+  if (on && !TM.locked) { TM.y = window.pageYOffset || 0; TM.locked = true; b.style.position = 'fixed'; b.style.top = -TM.y + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%'; }
+  else if (!on && TM.locked) { TM.locked = false; b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = ''; window.scrollTo(0, TM.y); }
+  document.documentElement.classList.toggle('modal-open', !!on);
 }
+function slotKeys(){
+  var seen = {}, out = [];
+  (S.events || []).forEach(function(e){ if (e.nodeal) return; var k = sportKey(e); if (!seen[k]) { seen[k] = 1; out.push(k); } });
+  ['racing', 'football', 'basketball', 'americanfootball', 'other'].forEach(function(k){ if (!seen[k] && out.length < 5) { seen[k] = 1; out.push(k); } });
+  return out;
+}
+function slotIcon(key){ return '<i class="scell"><span class="ic gloss s-' + key + '" aria-hidden="true">' + icon(key, '★') + '</span></i>'; }
 function ticketModal(t, spin){
-  spin = !!spin && !!window.FF_SPIN && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && !!(S.events && S.events.length);
-  var old = document.querySelector('.tmodal:not(.bmodal)'); if (old) old.remove();
-  var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t);
+  spin = !!spin && !!window.FF_SPIN && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  TM.timers.forEach(clearTimeout); TM.timers = [];
+  var later = function(fn, ms){ TM.timers.push(setTimeout(fn, ms)); };
+  var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t), keys = slotKeys();
   for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(30 + Math.random() * 90) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
-  var el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket');
+  var el = document.querySelector('.tmodal:not(.bmodal)'), again = !!el;
+  if (!el) { el = document.createElement('div'); el.className = 'tmodal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your new ticket'); }
+  el.className = 'tmodal' + (again ? ' re' : '') + (spin ? ' spinning hasslots' : '');
+  var slots = !spin ? '' : '<div class="slots" aria-hidden="true">' + t.picks.map(function(p, i){
+      var n = 9 + i * 3, f = ''; for (var k = 0; k < n; k++) f += slotIcon(keys[Math.floor(Math.random() * keys.length)]);
+      return '<div class="slot" data-slot="' + i + '" style="--n:' + n + ';--t:' + (SLOT_FIRST + i * SLOT_STEP) + 'ms;--w:' + SLOT_WAIT + 'ms"><div class="sstrip">' + f + slotIcon(sportKey(p)) + '</div></div>'; }).join('') + '</div>';
   el.innerHTML = '<div class="tsheet"><button class="tx-close" data-x="close" aria-label="Close">×</button>'
     + '<div class="thead"><small>' + (t.demo ? '<i class="demotag">Demo</i> ' + cash(t.price) + ' · nothing to pay' : esc(t.name) + ' · cost ' + cash(t.price)) + '</small></div>'
+    + '<div class="tbody">'
     + '<div class="tinst"><div class="pw">' + bits + '<div class="pwball">★</div></div><div class="ti"><small>' + (t.demo ? 'Demo instant prize' : 'Instant prize') + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>' + (t.demo ? 'what this entry would have won' : 'added to your balance') + '</em></div></div>'
+    + slots
     + '<div class="tpicks"><div class="tcould"><b>Could win ' + gbp(potential(t)) + '</b><span>if all five win · includes your ' + cash(t.price) + ' back</span></div>'
-    + t.picks.map(function(p, i){
-        if (!spin) return pickRow(p, t);
-        var n = 8 + i * 3, f = ''; for (var k = 0; k < n + 1; k++) f += reelFiller();
-        return '<div class="reel" data-reel="' + i + '" style="--n:' + n + ';--t:' + (REEL_FIRST + i * REEL_STEP) + 'ms;--w:' + REEL_WAIT + 'ms"><div class="strip">' + f + '</div></div>'; }).join('') + '</div>'
-    + (t.demo ? '<p class="tdemo">Demo only. These are real events starting soon and the real prize amounts for a ' + cash(t.price) + ' ' + TICKET.toLowerCase() + ', but nothing is bought, nothing is saved and nothing can be won.</p>' : '')
+    + t.picks.map(function(p){ return pickRow(p, t); }).join('') + '</div>'
+    + (t.demo ? '<p class="tdemo">Demo only: real events and real prize amounts, but nothing is bought and nothing can be won.</p>' : '')
+    + '</div>'
     + (t.demo ? '<div class="tbtns"><button class="again" data-x="real">Play for real</button><button class="mine" data-x="demo">Demo again</button></div></div>'
               : '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>');
-  document.body.appendChild(el); document.documentElement.classList.add('modal-open');
+  if (!again) document.body.appendChild(el);
+  pagePin(true);
+  var rows = [].slice.call(el.querySelectorAll('.tpicks .pick')), body = el.querySelector('.tbody');
   if (spin) {
-    el.classList.add('spinning');
-    var left = t.picks.length, land = function(reel){
-      if (!reel.parentNode) return;
-      var i = +reel.getAttribute('data-reel'); reel.insertAdjacentHTML('afterend', pickRow(t.picks[i], t));
-      reel.nextElementSibling.classList.add('landed'); reel.remove();
-      if (--left === 0) el.classList.remove('spinning');
+    var ss = [].slice.call(el.querySelectorAll('.slot')), landed = 0, done = false;
+    rows.forEach(function(r){ r.classList.add('veil'); });
+    var reveal = function(){
+      if (done) return; done = true;
+      rows.forEach(function(r, i){ later(function(){
+        r.classList.remove('veil'); r.classList.add('landed'); if (ss[i]) ss[i].classList.add('hit');
+        if (i === rows.length - 1) later(function(){ el.classList.remove('spinning'); }, 260);
+      }, 250 + i * ROW_GAP); });
     };
-    [].forEach.call(el.querySelectorAll('.reel'), function(reel, i){
-      reel.querySelector('.strip').addEventListener('animationend', function(){ land(reel); });
-      setTimeout(function(){ land(reel); }, REEL_WAIT + REEL_FIRST + i * REEL_STEP + 500);   // safety net if the animation never reports back
+    var land = function(sl){
+      if (sl.classList.contains('on')) return;
+      sl.classList.add('on');
+      var ic = sl.querySelector('.scell:last-child .ic'), ac = ic ? getComputedStyle(ic).getPropertyValue('--st').trim() : '';
+      var i = +sl.getAttribute('data-slot'); if (ac) { sl.style.setProperty('--ac', ac); if (rows[i]) rows[i].style.setProperty('--ac', ac); }
+      if (++landed === ss.length) reveal();
+    };
+    ss.forEach(function(sl, i){
+      sl.querySelector('.sstrip').addEventListener('animationend', function(){ land(sl); });
+      later(function(){ land(sl); }, SLOT_WAIT + SLOT_FIRST + i * SLOT_STEP + 400);   // safety net if the animation never reports back
     });
   }
-  var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
+  if (body) body.scrollTop = 0;
+  var shut = function(){ TM.timers.forEach(clearTimeout); TM.timers = []; el.remove(); pagePin(false); };
   el.onclick = function(e){
     var x = e.target.closest('[data-x]');
     if (!x && e.target !== el) return;
+    if (x && x.dataset.x === 'demo') { if (!demo()) shut(); return; }          // re-deal inside the same sheet
     shut();
     if (x && x.dataset.x === 'mine') { S.tab = 'account'; S.open[t.id] = true; render(); window.scrollTo(0, 0); }
     if (x && x.dataset.x === 'again') { S.tab = 'play'; render(); builder(true); }
-    if (x && x.dataset.x === 'demo') demo();
     if (x && x.dataset.x === 'real') { if (ACCT && !S.signed) location.href = window.FF_ACCOUNT_URL || 'account.html'; else { S.tab = 'play'; render(); builder(true); } }
   };
 }

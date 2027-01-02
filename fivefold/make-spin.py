@@ -73,18 +73,32 @@ LIVE = r'''<script>
 </script>
 '''
 REEL_CSS = '''
-/* SPORT SPIN: the slot-style reveal of the five selections */
-.reel{--rh:64px;position:relative;height:var(--rh);overflow:hidden;border-radius:16px;margin:0 0 8px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(180deg,rgba(0,6,60,.55),rgba(20,40,170,.35) 50%,rgba(0,6,60,.55));box-shadow:inset 0 10px 14px -8px rgba(0,0,30,.8),inset 0 -10px 14px -8px rgba(0,0,30,.8)}
-.reel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(5,15,74,.85),transparent 28%,transparent 72%,rgba(5,15,74,.85))}
-.reel .strip{animation:reelspin var(--t) cubic-bezier(.13,.7,.16,1) var(--w) both;will-change:transform}
-.reel .cell{height:var(--rh);display:flex;align-items:center;overflow:hidden}
-.reel .cell .pick{flex:1;margin:0;border:0;background:none;box-shadow:none;animation:none!important;padding-top:0;padding-bottom:0;min-width:0}
-.reel .cell .pick .tx b,.reel .cell .pick .tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-@keyframes reelspin{from{transform:translateY(0)}to{transform:translateY(calc(-1 * var(--n) * var(--rh)))}}
-.tpicks .pick.landed{animation:reelland .42s cubic-bezier(.2,1.7,.4,1) 0s both!important}
-@keyframes reelland{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(255,210,26,0)}45%{transform:scale(1.025);box-shadow:0 0 0 3px rgba(255,210,26,.9),0 0 26px rgba(255,210,26,.7)}100%{transform:none;box-shadow:0 0 0 0 rgba(255,210,26,0)}}
-.tmodal .tcould,.tmodal .tbtns{transition:opacity .35s ease}
-.tmodal.spinning .tcould,.tmodal.spinning .tbtns{opacity:0;pointer-events:none}
+/* SPORT SPIN: five sport symbols spin and line up, then the five selections are revealed underneath. Nothing changes size while it plays. */
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0 2px;padding:7px;border-radius:18px;border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(180deg,rgba(0,6,60,.7),rgba(10,24,130,.45));box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -14px 24px -12px rgba(0,0,30,.9)}
+.slot{--sh:66px;--ac:rgba(255,255,255,.3);position:relative;height:var(--sh);overflow:hidden;border-radius:13px;border:2px solid rgba(255,255,255,.2);
+  background:linear-gradient(180deg,#050c4a,#14279c 50%,#050c4a);transition:border-color .2s,box-shadow .25s,background .25s}
+.slot::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(3,8,50,.9),transparent 30%,transparent 70%,rgba(3,8,50,.9));transition:opacity .25s}
+.slot .sstrip{animation:slotspin var(--t) cubic-bezier(.12,.72,.14,1) var(--w) both;will-change:transform}
+.slot .scell{display:grid;place-items:center;height:var(--sh);font-style:normal}
+html .slot .ic{--h:46px;--b:8px;width:37px}
+@keyframes slotspin{from{transform:translateY(0)}to{transform:translateY(calc(-1 * var(--n) * var(--sh)))}}
+.slot.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 18px -2px var(--ac);animation:slotpop .36s cubic-bezier(.2,1.8,.4,1)}
+.slot.on::after{opacity:0}
+.slot.hit{background:linear-gradient(180deg,rgba(255,255,255,.06),var(--ac) 260%)}
+@keyframes slotpop{0%{transform:scale(.92)}55%{transform:scale(1.07)}100%{transform:none}}
+.tmodal.hasslots .tpicks .pick{--ac:rgba(255,255,255,.3);position:relative;transition:border-color .25s,background .25s}
+.tmodal.hasslots .tpicks .pick.veil{border-style:dashed;border-color:rgba(255,255,255,.2);background:rgba(2,8,60,.35)}
+.tmodal.hasslots .tpicks .pick.veil>*{visibility:hidden}
+.tmodal.hasslots .tpicks .pick.landed{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac);animation:rowland .45s ease-out both}
+@keyframes rowland{0%{opacity:.2;box-shadow:inset 4px 0 0 var(--ac),0 0 0 0 var(--ac)}40%{opacity:1;box-shadow:inset 4px 0 0 var(--ac),0 0 22px -2px var(--ac)}100%{box-shadow:inset 4px 0 0 var(--ac),0 0 0 0 transparent}}
+.tmodal .tcould,.tmodal .tbtns button,.tmodal .tdemo{transition:opacity .35s ease}
+.tmodal.spinning .tcould,.tmodal.spinning .tbtns button,.tmodal.spinning .tdemo{opacity:0;pointer-events:none}
+.tmodal.hasslots .tsheet{height:92vh;height:min(92dvh,760px)}
+.tmodal.hasslots .tpicks .pick{padding:6px 11px;margin-top:5px}
+.tmodal.hasslots .tcould{padding:7px 14px;margin-top:8px}
+.tmodal.hasslots .tinst{margin-top:0}
+@media (max-width:359px){.slot{--sh:64px}html .slot .ic{--h:44px;--b:8px;width:35px}.slots{gap:5px;padding:7px}}
 '''
 
 for src, out in PAGES.items():
