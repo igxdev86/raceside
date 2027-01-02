@@ -123,13 +123,21 @@ async function me(u) {
     db('ls_withdrawals?user_id=eq.' + u.id + '&select=id,amount_p,status,created_at,acct_no&order=id.desc&limit=10'),
   ]);
   const live = (set || []).some((s) => s.key === 'payments_live' && s.value === 'on');
-  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, credits: u.credits || 0, details: u.full_name && u.dob ? { name: u.full_name } : null,
+  const offer = u.full_name && u.dob ? 0 : (await offerNow().catch(() => ({ n: 0 }))).n;      // still to come: the welcome offer, given when details are saved
+  return { email: u.email, admin: !!u.is_admin, wallet_p: wallet, credits: u.credits || 0, offer, details: u.full_name && u.dob ? { name: u.full_name } : null,
     withdrawals: (wd || []).map((w) => ({ id: w.id, amount_p: w.amount_p, status: w.status, at: w.created_at, last4: String(w.acct_no).slice(-4) })), withdraw_open: !!u.is_admin || !!u.tester || mailOn(), tester: !!u.tester, cards: cards || [], pay: { ready: cardsOn(), live: cardsOn() && ((live && mailOn()) || !!u.tester), test: TEST() } };   // never live for players while codes are shown on screen
 }
 
 
 /* ---------- slips ---------- */
 const rpc = (fn, body) => db('rpc/' + fn, { method: 'POST', body });
+// The welcome offer: free entries given once, when a new player saves their details. 0 when it is switched off or the limit has been reached.
+async function offerNow() {
+  const [set, given] = await Promise.all([db('ls_settings?key=in.(welcome_entries,welcome_max)&select=key,value'), db('ls_users?welcomed_at=not.is.null&select=id&limit=2000')]);
+  const v = {}; (set || []).forEach((r) => { v[r.key] = parseInt(r.value, 10) || 0; });
+  const n = v.welcome_entries || 0, max = v.welcome_max || 0, used = (given || []).length;
+  return { n: n >= 1 && n <= 5 && used < max ? n : 0, set: n, max, used };
+}
 async function slipsOf(userId) {
   const rows = (await db('ls_slips?user_id=eq.' + userId + '&select=id,created_at,day,series_n,price_p,cash_p,free,mode,rate,inst_p,won_p,bonus_p,done,ls_picks(idx,odds,val_p,res,note,paid_p,data)&order=id.desc&limit=200')) || [];
   return rows.map((s, i) => ({                       // the shape the page already draws
@@ -285,7 +293,7 @@ async function act(b, base) {
     }
     if (act === 'state') {   // what the game page needs: today's prize rate for everyone; balance and slips for a signed-in player
       const su = await userFrom(b.token), rate = +(await rpc('ls_rate_now', {}));
-      if (!su) return res.status(200).json({ ok: true, rate });
+      if (!su) return res.status(200).json({ ok: true, rate, offer: (await offerNow().catch(() => ({ n: 0 }))).n });
       let slips = await slipsOf(su.id);
       const now = Date.now(), dueNow = slips.some((t) => !t.done && t.picks.some((p) => !p.res && new Date(p.start).getTime() < now));
       if (dueNow) {          // results may be in: settle this player's selections, at most once every 45 seconds
@@ -314,7 +322,9 @@ async function act(b, base) {
       if (u.full_name && u.dob) return fail(res, 409, 'Your details are already saved. Contact us to change them.');
       await db('ls_users?id=eq.' + u.id, { method: 'PATCH', body: { full_name: name, dob, details_at: new Date().toISOString() } });
       u.full_name = name; u.dob = dob;
-      return res.status(200).json({ ok: true, me: await me(u) });
+      const gift = +(await rpc('ls_welcome', { p_user: u.id }).catch(() => 0)) || 0;      // the welcome offer, once per account
+      if (gift) u.credits = (u.credits || 0) + gift;
+      return res.status(200).json({ ok: true, me: await me(u), welcome: gift });
     }
     if (act === 'withdraw') {  // a request an admin pays by hand. The money leaves the balance now and comes back if the request is rejected.
       if (!u.full_name || !u.dob) return fail(res, 428, 'Add your details first.');
@@ -430,6 +440,8 @@ async function act(b, base) {
         await db('ls_users?id=eq.' + to.id, { method: 'PATCH', body: { credits: to.credits + n } });
         await db('ls_ledger', { method: 'POST', body: { user_id: to.id, delta_p: 0, reason: 'free_entry', ref: (n + ' by ' + u.email).slice(0, 60) } });
       }
+      if (b.set === 'welcome_entries' || b.set === 'welcome_max') { const lim = b.set === 'welcome_entries' ? 5 : 100000, val = Math.max(0, Math.min(lim, Math.round(Number(b.value)) || 0));
+        await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: b.set, value: String(val) } }); }
       if (b.set === 'payments_live') await db('ls_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'payments_live', value: b.value === 'on' ? 'on' : 'off' } });
       const [users, pays, ledger, set, wds, sup] = await Promise.all([
         db('ls_users?select=id,email,is_admin,tester,credits,full_name,dob,created_at,last_seen&order=created_at.desc&limit=200'),
@@ -440,9 +452,10 @@ async function act(b, base) {
         db('ls_support?select=id,email,name,message,status,emailed,created_at&order=id.desc&limit=60'),
       ]);
       let dom = null; try { dom = JSON.parse(CFG.email_domain || 'null'); } catch (e) {}
+      const welcome = await offerNow().catch(() => ({ n: 0, set: 0, max: 0, used: 0 }));
       const by = {}; (ledger || []).forEach((r) => { by[r.reason] = (by[r.reason] || 0) + r.delta_p; });
       const bal = {}; (ledger || []).forEach((r) => { bal[r.user_id] = (bal[r.user_id] || 0) + r.delta_p; });
-      return res.status(200).json({ ok: true, admin: {
+      return res.status(200).json({ ok: true, admin: { welcome,
         users: (users || []).map((x) => ({ tester: !!x.tester, name: x.full_name || null, dob: x.dob || null, email: x.email, admin: x.is_admin, joined: x.created_at, seen: x.last_seen, wallet_p: bal[x.id] || 0, credits: x.credits || 0 })),
         payments: (pays || []).map((x) => ({ ref: x.ref, amount_p: x.amount_p, status: x.status, at: x.created_at, note: x.note, email: x.ls_users && x.ls_users.email })),
         totals: { users: (users || []).length, paid_p: (pays || []).filter((x) => x.status === 'paid').reduce((a, x) => a + x.amount_p, 0), wallets_p: Object.values(bal).reduce((a, x) => a + x, 0),

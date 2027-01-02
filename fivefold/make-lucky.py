@@ -16,7 +16,7 @@ rep('<a href="./">Try the dark design</a>', '')   # a customer site does not lin
 import json
 ICONS = json.loads(re.search(r'window\.FF_ICONS=(\{.*?\});</script>', h, re.S).group(1))
 rep('<div class="hero">', '<div class="hero"><div class="hbg" aria-hidden="true">' + ICONS['football'] + ICONS['racing'] + ICONS['basketball'] + '</div><span class="heye">A new way to win for sports fans</span>')
-rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<button class="demobtn" data-demo><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i><span><b>Try a demo slip</b><small>Free · no sign-up · uses today\'s real events</small></span></button>\n    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
+rep('<a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>', '<a class="offerbar" href="account.html" hidden><i aria-hidden="true">★</i><span><b>£5 FREE</b><small><em data-offer-n>3</em> free entries when you join · new players</small></span><u>Claim</u></a>\n    <button class="demobtn" data-demo><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i><span><b>Try a demo slip</b><small>Free · no sign-up · uses today\'s real events</small></span></button>\n    <a class="freelink" href="free-entry.html">or enter free by post · no purchase necessary</a>\n    <div id="book"></div>')
 COINS = '<svg class="stkart" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><ellipse cx="60" cy="88" rx="38" ry="12"/><path d="M22 88v-14M98 88v-14"/><ellipse cx="60" cy="74" rx="38" ry="12"/><path d="M22 74v-14M98 74v-14"/><ellipse cx="60" cy="60" rx="38" ry="12"/><path d="M22 60v-14M98 60v-14"/><ellipse cx="60" cy="46" rx="38" ry="12"/></g><path d="M60 39v14M54 43h9a3 3 0 0 1 0 6h-6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
 STEP = lambda d, lab: '<button class="stkbtn" data-step="%s" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>' % (d, lab, 'M5 12h14' if d == '-1' else 'M5 12h14M12 5v14')
 STAKE = ('<div class="stake">' + COINS + '<div class="stktop"><b>Slip price</b><span>5 selections · instant prize every entry</span></div>'
@@ -133,6 +133,15 @@ html #prices{display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,1fr)
 html .bsheet #prices .opt,html #prices .opt{min-width:0;padding:10px 0;font-size:14px;text-align:center}
 #events .opt .ic.sm,.opts .opt .ic.sm{margin-right:5px}
 .bsheet .opt .ic.sm{margin:0 auto 5px}
+.offerbar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px 10px 12px;border-radius:20px;text-decoration:none;color:#3b2400;background:linear-gradient(180deg,#fff7b8,#ffd21a 48%,#f08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 12px 28px rgba(240,138,0,.38)}
+.offerbar[hidden]{display:none}
+.offerbar i{flex:none;font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(180deg,#ff5a6e,#e0142f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.offerbar span{flex:1;min-width:0}
+.offerbar b{display:block;font-family:'LogoFont',var(--round);font-style:italic;font-weight:900;font-size:24px;line-height:1;letter-spacing:-.01em}
+.offerbar small{display:block;font-size:12.5px;font-weight:700;line-height:1.3;margin-top:3px}
+.offerbar em{font-style:normal}
+.offerbar u{flex:none;text-decoration:none;font-weight:900;font-size:14px;color:#fff;background:#0a1f8f;border-radius:999px;padding:9px 14px}
+html.is-signed .offerbar{display:none}
 .demobtn{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 2px;padding:11px 16px 11px 12px;border-radius:999px;cursor:pointer;text-align:left;font:inherit;color:#fff;border:1px solid rgba(255,255,255,.4);
   background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(0,12,90,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(0,6,60,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .1s}
 .demobtn:active{transform:scale(.98)}
@@ -375,6 +384,10 @@ k = h.index('</body>'); h = h[:k] + wallet + h[k:]
 foot = '<b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.'
 assert h.count(foot) == 1
 h = h.replace(foot, '<b>18+.</b> Only spend what you can afford.')
+
+# the welcome offer sits high on the page, straight under the headline
+i = h.index('<a class="offerbar"'); j = h.index('</a>', i) + 4; ob = h[i:j]; h = h[:i] + h[j:]
+k = h.index('<div class="stake"'); h = h[:k] + ob + '\n    ' + h[k:]
 
 # the builder pop-up: fixed title, fixed button, only the options scroll
 i = h.index('<div class="tmodal bmodal" id="builder"'); j = h.index('<div class="sub" id="sub"></div>', i)

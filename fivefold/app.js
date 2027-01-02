@@ -279,6 +279,7 @@ var TOKEN = null; try { TOKEN = ACCT ? localStorage.getItem('ls_token') : null; 
 function srv(body){ if (TOKEN) body.token = TOKEN; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); }); }
 function sync(j){
   if (j.rate) S.srvRate = j.rate;
+  if ('offer' in j) { S.offer = j.offer || 0; var ob = document.querySelector('.offerbar'); if (ob) { ob.hidden = !S.offer || !!S.signed; var on = ob.querySelector('[data-offer-n]'); if (on) on.textContent = S.offer; } }
   if (j.me) { S.signed = true; S.bal = j.me.wallet_p / 100; S.credits = j.me.credits || 0; store.set('ls_bal', S.bal); }
   if (j.slips) S.tickets = j.slips;
   render();
