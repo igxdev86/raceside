@@ -43,7 +43,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;text-align:
 .btn{display:block;width:100%;min-height:52px;margin-top:14px;padding:12px 16px;border:0;cursor:pointer;font-weight:900;font-size:16px;text-transform:uppercase;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#ff4d6a,var(--red) 45%,var(--red2));box-shadow:0 10px 24px rgba(255,31,68,.4),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line);box-shadow:none;font-size:14px;min-height:46px}
 .btn[disabled]{opacity:.5;cursor:default}
-.link{background:none;border:0;padding:8px 0;margin-top:10px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--mute)}
+.link{display:block;background:none;border:0;padding:8px 0;margin-top:10px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--mute)}
 .codebox{background:linear-gradient(180deg,#ffe36b,var(--gold) 50%,var(--gold2));color:#1a1200;padding:14px 16px;margin:0 0 16px;text-align:center;box-shadow:0 12px 28px rgba(255,170,0,.35);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
 .codebox small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .codebox strong{display:block;font-size:34px;font-weight:900;letter-spacing:.22em;margin:4px 0 2px;padding-left:.22em}
@@ -140,14 +140,15 @@ footer p{margin:10px 0 0}
     if (S.step === 'link') return '<h1>Admin sign-in</h1><p class="lead">This one-time link makes your account the admin account.</p>' +
       '<form class="card" data-f="link"><label for="email">Your email address</label><input id="email" type="email" inputmode="email" autocomplete="email" required value="' + esc(S.email) + '">' +
       '<button class="btn"' + (S.busy ? ' disabled' : '') + '>Sign in as admin</button>' + msg() + '</form>';
-    if (S.step === 'email') return '<h1>Sign in</h1><p class="lead">No password. Enter your email and we give you a six-digit code.</p>' +
+    if (S.step === 'email') return '<h1>Sign in</h1><p class="lead">No password. Enter your email and we send you a six-digit code.</p>' +
       '<form class="card" data-f="email"><label for="email">Email address</label><input id="email" type="email" inputmode="email" autocomplete="email" required value="' + esc(S.email) + '">' +
       '<button class="btn"' + (S.busy ? ' disabled' : '') + '>Get my code</button>' + msg() +
       '<p class="note">New here? The same step creates your account. 18+ only.</p></form>';
-    return '<h1>Enter your code</h1><p class="lead">' + (S.sent === 'screen' ? 'Your code is shown below.' : 'We emailed a code to ' + esc(S.email) + '.') + '</p>' +
+    return '<h1>Enter your code</h1><p class="lead">' + (S.sent === 'screen' ? 'Your code is shown below.' : 'We emailed a six-digit code to <b>' + esc(S.email) + '</b>. It can take a minute. Check your spam folder if you cannot see it.') + '</p>' +
       (S.code ? '<div class="codebox" role="status"><small>Your sign-in code</small><strong>' + esc(S.code) + '</strong><span>Shown here for now. It will be emailed once email is set up. Works for 10 minutes.</span></div>' : '') +
       '<form class="card" data-f="code"><label for="code">Six-digit code</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required value="' + esc(S.code || '') + '">' +
       '<button class="btn"' + (S.busy ? ' disabled' : '') + '>Sign in</button>' + msg() +
+      (S.sent === 'screen' ? '' : '<button type="button" class="link" data-a="resend"' + (S.busy ? ' disabled' : '') + '>Send me a new code</button>') +
       '<button type="button" class="link" data-a="restart">Use a different email</button></form>';
   }
   function viewPay(m){
@@ -314,6 +315,8 @@ footer p{margin:10px 0 0}
   app.addEventListener('click', function(e){
     var t = e.target.closest('button'); if (!t) return; var d = t.dataset;
     if (d.a === 'restart') { S.step = 'email'; S.code = null; S.msg = null; draw(); }
+    if (d.a === 'resend') { if (S.busy) return; S.busy = true; S.msg = null; draw();
+      api({ action: 'otp_start', email: S.email }).then(function(j){ S.busy = false; S.msg = { text: j.ok ? 'A new code is on its way. Use the newest one.' : j.error, ok: !!j.ok }; draw(); }); }
     else if (d.a === 'out') { api({ action: 'logout' }); signOut(); draw(); }
     else if (d.amt) { S.amount = +d.amt; draw(); }
     else if (d.a === 'pay') startPay();

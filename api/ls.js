@@ -223,9 +223,16 @@ async function act(b, base) {
         email, code_hash: sha(email + ':' + code), expires_at: new Date(Date.now() + 10 * 60e3).toISOString(), tries: 0,
         sent: fresh ? 1 : o.sent + 1, window_start: fresh ? new Date().toISOString() : o.window_start } });
       if (mailOn()) {
-        const r = await sendMail({ from: mailFrom(), to: [email], subject: 'Your Lucky Slip sign-in code: ' + code,
-          text: 'Your Lucky Slip sign-in code is ' + code + '\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nLUCKY SLIP · 18+ only',
-          html: '<div style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#0b1240"><p style="font-size:20px;font-weight:800;font-style:italic;margin:0 0 18px">LUCKY<span style="color:#e89b00">SLIP</span></p><p style="margin:0 0 10px;font-size:15px">Your sign-in code is</p><p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:0 0 16px;padding:14px;background:#fff6cc;border-radius:12px;text-align:center">' + code + '</p><p style="font-size:14px;color:#444;margin:0 0 6px">It works for 10 minutes.</p><p style="font-size:13px;color:#777;margin:0">If you did not ask for it, you can ignore this email. 18+ only.</p></div>' });
+        const spin = /\/spin[-.]/.test(String(req.headers.referer || '')), bn = spin ? 'Sport Spin' : 'Lucky Slip', b1 = spin ? 'SPORT' : 'LUCKY', b2 = spin ? 'SPIN' : 'SLIP';
+        const r = await sendMail({ from: mailFrom().replace(/^[^<]*</, bn.toUpperCase() + ' <'), to: [email], subject: code + ' is your ' + bn + ' sign-in code',
+          text: 'Your ' + bn + ' sign-in code is ' + code + '\n\nIt works for 10 minutes and can be used once. If you did not ask for it, you can ignore this email: nobody can sign in without the code.\n\n' + bn.toUpperCase() + ' · 18+ only · luckyslip.co.uk',
+          html: '<div style="background:#eef1fb;padding:24px 12px"><div style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;color:#0b1240">'
+            + '<div style="background:#1226a8;padding:18px 24px"><span style="font-size:22px;font-weight:800;font-style:italic;color:#ffffff;letter-spacing:.01em">' + b1 + '<span style="color:#ffd21a">' + b2 + '</span></span></div>'
+            + '<div style="padding:24px"><p style="margin:0 0 12px;font-size:16px">Your sign-in code is</p>'
+            + '<p style="margin:0 0 16px;padding:14px 0;text-align:center;font-size:36px;font-weight:800;letter-spacing:8px;background:#fff6cc;border:1px solid #ffd21a;border-radius:12px;color:#0b1240">' + code + '</p>'
+            + '<p style="margin:0 0 10px;font-size:14px;line-height:1.5;color:#3a4270">It works for 10 minutes and can be used once.</p>'
+            + '<p style="margin:0;font-size:14px;line-height:1.5;color:#3a4270">If you did not ask for it, you can ignore this email. Nobody can sign in without the code.</p></div>'
+            + '<div style="padding:14px 24px;border-top:1px solid #e3e7f5;font-size:12px;color:#6a7197">' + bn + ' · 18+ only · Great Britain only</div></div></div>' });
         if (!r.ok) return fail(res, 502, 'We could not send the email. Try again in a moment.');
         return res.status(200).json({ ok: true, sent: 'email' });
       }

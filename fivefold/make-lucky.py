@@ -148,16 +148,58 @@ html.is-signed .demobtn{display:none}
 .tmodal.spinning .tdemo{opacity:0}
 .tmodal .tdemo{transition:opacity .35s ease}
 @media (prefers-reduced-motion:reduce){.demobtn i{animation:none}}
-.tmodal{touch-action:none;overscroll-behavior:none;height:100%;height:100dvh;animation-duration:.18s}
-.tmodal .tsheet{display:flex;flex-direction:column;overflow:hidden;max-height:92vh;max-height:min(92dvh,760px);padding:14px 0 0;touch-action:auto}
-.tmodal .thead{flex:none;padding:6px 56px 10px}
-.tmodal .thead small{white-space:nowrap}
+/* every pop-up is one solid sheet: page pinned behind it, fixed header and buttons, only the middle scrolls */
+.tmodal,.hmodal{touch-action:none;overscroll-behavior:none;height:100%;height:100dvh}
+.tmodal{animation-duration:.18s}
+.tmodal:not(.bmodal) .tsheet{display:flex;flex-direction:column;overflow:hidden;max-height:92vh;max-height:min(92dvh,760px);padding:14px 0 0;touch-action:auto}
+.tmodal:not(.bmodal) .thead{flex:none;padding:6px 56px 10px}
+.tmodal:not(.bmodal) .thead small{white-space:nowrap}
 .tmodal .tbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 16px 6px}
-.tmodal .tbtns{position:static;flex:none;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#0a1157;border-top:1px solid rgba(255,255,255,.14)}
+.tmodal:not(.bmodal) .tbtns{position:static;flex:none;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#0a1157;border-top:1px solid rgba(255,255,255,.14)}
 .tmodal.re,.tmodal.re .tsheet{animation:none}
+.tmodal:not(.bmodal) .tpicks,.tmodal:not(.bmodal) .tpicks .pick{animation:none}
 .tmodal .tdemo{margin:8px 2px 2px;font-size:12px}
-@media (max-width:359px){.tmodal .thead{padding:6px 50px 10px 14px;text-align:left}.tmodal .thead small{letter-spacing:.08em;font-size:11px}}
-.tmodal .tpicks,.tmodal .tpicks .pick{animation:none}
+@media (max-width:359px){.tmodal:not(.bmodal) .thead{padding:6px 50px 10px 14px;text-align:left}.tmodal:not(.bmodal) .thead small{letter-spacing:.08em;font-size:11px}}
+.bmodal .bsheet{display:flex;flex-direction:column;overflow:hidden;max-height:92vh;max-height:92dvh;padding:0;touch-action:auto}
+.bmodal .bsheet h2{flex:none;margin:0;padding:20px 64px 12px 18px;font-size:22px}
+.bmodal .bsheet .tx-close{top:12px;right:12px}
+.bmodal .bbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 18px 6px}
+.bmodal .bbody .lab{margin:0 2px 7px}
+.bmodal .bbody .opts{gap:7px;margin-bottom:14px}
+.bmodal .bbody .promo{margin:0 0 8px;padding:9px 12px;border-radius:16px}
+.bmodal .bbody .promo b{font-size:15.5px}
+.bmodal .bbody .eg{margin:0 0 4px;padding:2px 4px;border:0;background:none;box-shadow:none;font-size:13px;text-align:center}
+.bmodal .bfoot{flex:none;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#0a1157;border-top:1px solid rgba(255,255,255,.14)}
+.bmodal .bfoot .cta{width:100%;margin:0}
+.bmodal .bfoot .sub{margin:8px 0 0;min-height:0}
+.bmodal .bfoot .sub:empty{display:none}
+.hmodal .hcard{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+/* SPORT SPIN: five sport symbols spin and line up, then the five selections are revealed underneath. Nothing changes size while it plays. */
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0 2px;padding:7px;border-radius:18px;border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(180deg,rgba(0,6,60,.7),rgba(10,24,130,.45));box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -14px 24px -12px rgba(0,0,30,.9)}
+.slot{--sh:66px;--ac:rgba(255,255,255,.3);position:relative;height:var(--sh);overflow:hidden;border-radius:13px;border:2px solid rgba(255,255,255,.2);
+  background:linear-gradient(180deg,#050c4a,#14279c 50%,#050c4a);transition:border-color .2s,box-shadow .25s,background .25s}
+.slot::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(3,8,50,.9),transparent 30%,transparent 70%,rgba(3,8,50,.9));transition:opacity .25s}
+.slot .sstrip{animation:slotspin var(--t) cubic-bezier(.12,.72,.14,1) var(--w) both;will-change:transform}
+.slot .scell{display:grid;place-items:center;height:var(--sh);font-style:normal}
+html .slot .ic{--h:46px;--b:8px;width:37px}
+@keyframes slotspin{from{transform:translateY(0)}to{transform:translateY(calc(-1 * var(--n) * var(--sh)))}}
+.slot.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 18px -2px var(--ac);animation:slotpop .36s cubic-bezier(.2,1.8,.4,1)}
+.slot.on::after{opacity:0}
+.slot.hit{background:linear-gradient(180deg,rgba(255,255,255,.06),var(--ac) 260%)}
+@keyframes slotpop{0%{transform:scale(.92)}55%{transform:scale(1.07)}100%{transform:none}}
+.tmodal.hasslots .tpicks .pick{--ac:rgba(255,255,255,.3);position:relative;transition:border-color .25s,background .25s}
+.tmodal.hasslots .tpicks .pick.veil{border-style:dashed;border-color:rgba(255,255,255,.2);background:rgba(2,8,60,.35)}
+.tmodal.hasslots .tpicks .pick.veil>*{visibility:hidden}
+.tmodal.hasslots .tpicks .pick.landed{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac);animation:rowland .45s ease-out both}
+@keyframes rowland{0%{opacity:.2;box-shadow:inset 4px 0 0 var(--ac),0 0 0 0 var(--ac)}40%{opacity:1;box-shadow:inset 4px 0 0 var(--ac),0 0 22px -2px var(--ac)}100%{box-shadow:inset 4px 0 0 var(--ac),0 0 0 0 transparent}}
+.tmodal .tcould,.tmodal .tbtns button,.tmodal .tdemo{transition:opacity .35s ease}
+.tmodal.spinning .tcould,.tmodal.spinning .tbtns button,.tmodal.spinning .tdemo{opacity:0;pointer-events:none}
+.tmodal.hasslots .tsheet{height:92vh;height:min(92dvh,760px)}
+.tmodal.hasslots .tpicks .pick{padding:6px 11px;margin-top:5px}
+.tmodal.hasslots .tcould{padding:7px 14px;margin-top:8px}
+.tmodal.hasslots .tinst{margin-top:0}
+@media (max-width:359px){.slot{--sh:64px}html .slot .ic{--h:44px;--b:8px;width:35px}.slots{gap:5px;padding:7px}}
 .stake-ev{margin:4px 0 20px}
 .stkart{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;color:#fff;opacity:.09;rotate:-12deg;pointer-events:none}
 .stktop{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
@@ -289,7 +331,7 @@ words = r'''<script>
 </script>
 '''
 fab = '''<script>
-window.FF_TICKET = 'Lucky Slip'; window.FF_ACCOUNT = true; window.FF_SLIPICONS = true;
+window.FF_TICKET = 'Lucky Slip'; window.FF_SPIN = true; window.FF_ACCOUNT = true; window.FF_SLIPICONS = true;
 window.FF_PRICES = [2, 4, 10, 20, 50, 100, 200, 300, 400, 500];   /* slip prices on LUCKY SLIP; the server checks the same list */
 window.FF_STAKE = ''' + json.dumps(STAKE.replace('<div class="stake">', '<div class="stake stake-ev">')).replace('</', '<\\/') + ''';   /* the same slip price panel, drawn at the top of the Events tab */
 /* the floating slip-price bar shows once the main one has scrolled away, on the home tab only */
@@ -320,7 +362,7 @@ html .balchip.out #bal,html .balchip.out .bplus{display:none}
 acct = '<a class="acctbar" href="account.html"><span><b>My account</b><small>Sign in, add funds and saved cards</small></span><i aria-hidden="true">›</i></a>'
 assert h.count('<section id="account" hidden></section>') == 1
 h = h.replace('<section id="account" hidden></section>', acct + '<section id="account" hidden></section>')
-h = h.replace('</style>', '.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}\n</style>', 1)
+h = h.replace('</style>', '.acctbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 24px rgba(255,170,0,.3);text-decoration:none;color:#1a1200;background:linear-gradient(180deg,#ffe36b,#ffd21a 50%,#ff9d00);box-shadow:0 10px 24px rgba(255,170,0,.3)}.acctbar b{display:block;font-size:15px;font-weight:900;text-transform:uppercase}.acctbar small{display:block;font-size:12.5px;font-weight:600}.acctbar i{font-style:normal;font-size:26px;font-weight:900;line-height:1}.acctbar:has(+ #account[hidden]){display:none}\n</style>', 1)
 k = h.index('<script src="app.js'); h = h[:k] + words + fab + h[k:]
 # balance chip bounce
 wallet = """<script>
@@ -333,6 +375,14 @@ k = h.index('</body>'); h = h[:k] + wallet + h[k:]
 foot = '<b>18+ · Demo.</b> Tickets are bought with a play balance — no real money is taken or paid.'
 assert h.count(foot) == 1
 h = h.replace(foot, '<b>18+.</b> Only spend what you can afford.')
+
+# the builder pop-up: fixed title, fixed button, only the options scroll
+i = h.index('<div class="tmodal bmodal" id="builder"'); j = h.index('<div class="sub" id="sub"></div>', i)
+blk = h[i:j]
+assert blk.count('</h2>\n') == 1 and blk.count('    <button class="cta" id="buy">') == 1
+blk = blk.replace('</h2>\n', '</h2>\n    <div class="bbody">\n', 1).replace('    <button class="cta" id="buy">', '    </div>\n    <div class="bfoot">\n    <button class="cta" id="buy">', 1)
+h = h[:i] + blk + '<div class="sub" id="sub"></div>\n    </div>' + h[j + len('<div class="sub" id="sub"></div>'):]
+
 
 # the LUCKY SLIP legal pages (ls-rules.html, ls-terms.html, ls-privacy.html, ls-free-entry.html) are written by hand; point every link at them
 LEGAL = ['rules', 'terms', 'privacy', 'free-entry']

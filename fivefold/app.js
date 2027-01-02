@@ -616,8 +616,8 @@ function howModal(e, s){
     + '<div class="hbtns"><button class="cta" data-h="go">Generate my ' + esc(TICKET) + '</button><a class="hfree" href="free-entry.html">Enter free by post<small>No purchase necessary</small></a></div>'
     + '<p class="hsmall">18+. Great Britain only. Picks are drawn at random and cannot be chosen. Prices on this site are guide prices used to set prizes, not odds you can bet at. Prizes are fixed when your ' + esc(TICKET) + ' is issued. A free entry has the same chance of every prize as a paid one.' + (ACCT ? '' : ' This is a demo using play money.') + ' <a href="rules.html">Rules</a> · <a href="terms.html">Terms</a> · <a href="free-entry.html">Free entry</a> · <a href="privacy.html">Privacy</a></p>'
     + '</div>';
-  document.body.appendChild(el); document.documentElement.classList.add('modal-open');
-  var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
+  document.body.appendChild(el); pagePin(true);
+  var shut = function(){ el.remove(); pagePin(false); };
   el.onclick = function(ev){
     var x = ev.target.closest('[data-h]');
     if (!x && ev.target !== el) return;
@@ -701,7 +701,8 @@ document.addEventListener('click', function(e){
 // the ticket builder sheet: opened from "Buy a ticket", closed by its ×, the backdrop, a purchase or a tab change
 function builder(show){
   var el = $('builder'); if (!el) return;
-  el.hidden = !show; document.documentElement.classList.toggle('modal-open', !!show);
+  el.hidden = !show; if (show || !document.querySelector('.tmodal:not(.bmodal), .hmodal')) pagePin(!!show);
+  if (show) { var sh = el.querySelector('.tsheet'); if (sh) sh.scrollTop = 0; }
   if (show) { $('sub').className = 'sub'; renderPlay(); }
 }
 $('builder').addEventListener('click', function(e){ if (e.target === this) builder(false); });
