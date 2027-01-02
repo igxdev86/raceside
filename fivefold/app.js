@@ -225,7 +225,7 @@ function buy(){
   var day = dealDay(S.mode);
   if (!day) { sub.className = 'sub err'; sub.textContent = 'Not enough events start in the ' + windowName() + ' for that choice. Try a longer window.'; return; }
   if (ACCT) {                                                           // account pages: the server draws, prices and saves the slip
-    if (!S.signed) { location.href = 'account.html'; return; }
+    if (!S.signed) { location.href = window.FF_ACCOUNT_URL || 'account.html'; return; }
     if (S.busy) return;
     S.busy = true; $('buy').disabled = true; sub.textContent = 'Drawing your ' + TICKET.toLowerCase() + '…';
     srv({ action: 'slip_buy', price: S.price, mode: S.mode, when: S.when }).then(function(j){
@@ -233,7 +233,7 @@ function buy(){
       if (!j.ok) { renderPlay(); sub.className = 'sub err'; sub.textContent = j.error || 'Something went wrong. Nothing was charged.'; return; }
       sync(j);
       var t = S.tickets.filter(function(x){ return x.id === j.slip; })[0]; if (!t) return;
-      S.fresh = t.id; S.open = {}; render(); builder(false); ticketModal(t);
+      S.fresh = t.id; S.open = {}; render(); builder(false); ticketModal(t, true);
     }).catch(function(){ S.busy = false; renderPlay(); sub.className = 'sub err'; sub.textContent = 'No connection. Check your signal, then look in My account before trying again.'; });
     return;
   }
@@ -249,7 +249,7 @@ function buy(){
   S.credits -= free;
   S.bal = r2(S.bal - cost + t.inst);
   S.fresh = t.id; S.open = {};
-  save(); render(); builder(false); ticketModal(t);
+  save(); render(); builder(false); ticketModal(t, true);
 }
 
 /* ---------- settlement: each pick pays as soon as its result is in ---------- */
@@ -393,7 +393,17 @@ function celebrate(amount){
 }
 
 // The pop-up a new ticket opens in: instant prize first (ball pops, confetti), then the five picks deal in underneath.
-function ticketModal(t){
+// Slot-style reveal (pages that set FF_SPIN): each of the five selections spins through other selections and lands, one after another.
+// It is presentation only. The selections were already drawn and saved by the server before anything spins.
+var REEL_WAIT = 900, REEL_FIRST = 1200, REEL_STEP = 550;
+function reelFiller(){
+  var pool = (S.events || []).filter(function(e){ return !e.nodeal && e.sels && e.sels.length; });
+  if (!pool.length) return '';
+  var e = pool[Math.floor(Math.random() * pool.length)], s = e.sels[Math.floor(Math.random() * e.sels.length)], key = sportKey(e);
+  return '<div class="cell"><div class="pick fakep"><span class="ic gloss s-' + key + '">' + icon(key, e.icon || SPORTS[e.k].icon) + '</span><span class="tx"><b>' + esc(s.label) + '</b><span>' + esc(e.title) + '</span></span></div></div>';
+}
+function ticketModal(t, spin){
+  spin = !!spin && !!window.FF_SPIN && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && !!(S.events && S.events.length);
   var old = document.querySelector('.tmodal:not(.bmodal)'); if (old) old.remove();
   var cols = ['#ffd21a', '#ff1f44', '#39b8ff', '#ffffff', '#2ee6a8', '#ff4fa3'], bits = '', m = entries(t);
   for (var i = 0; i < 30; i++) bits += '<u style="--a:' + Math.round(360 / 30 * i + Math.random() * 10) + 'deg;--d:' + Math.round(30 + Math.random() * 90) + 'px;--c:' + cols[i % cols.length] + ';--t:' + (700 + Math.round(Math.random() * 600)) + 'ms"></u>';
@@ -402,9 +412,25 @@ function ticketModal(t){
     + '<div class="thead"><small>' + esc(t.name) + ' · cost ' + cash(t.price) + '</small></div>'
     + '<div class="tinst"><div class="pw">' + bits + '<div class="pwball">★</div></div><div class="ti"><small>Instant prize' + (m > 1 ? 's' : '') + '</small><b>' + gbp(t.inst) + '</b><em>added to your balance</em></div></div>'
     + '<div class="tpicks"><div class="tcould"><b>Could win ' + gbp(potential(t)) + '</b><span>if all five win · includes your ' + cash(t.price) + ' back</span></div>'
-    + t.picks.map(function(p){ return pickRow(p, t); }).join('') + '</div>'
+    + t.picks.map(function(p, i){
+        if (!spin) return pickRow(p, t);
+        var n = 8 + i * 3, f = ''; for (var k = 0; k < n + 1; k++) f += reelFiller();
+        return '<div class="reel" data-reel="' + i + '" style="--n:' + n + ';--t:' + (REEL_FIRST + i * REEL_STEP) + 'ms;--w:' + REEL_WAIT + 'ms"><div class="strip">' + f + '</div></div>'; }).join('') + '</div>'
     + '<div class="tbtns"><button class="again" data-x="again">Buy another</button><button class="mine" data-x="mine">My tickets</button></div></div>';
   document.body.appendChild(el); document.documentElement.classList.add('modal-open');
+  if (spin) {
+    el.classList.add('spinning');
+    var left = t.picks.length, land = function(reel){
+      if (!reel.parentNode) return;
+      var i = +reel.getAttribute('data-reel'); reel.insertAdjacentHTML('afterend', pickRow(t.picks[i], t));
+      reel.nextElementSibling.classList.add('landed'); reel.remove();
+      if (--left === 0) el.classList.remove('spinning');
+    };
+    [].forEach.call(el.querySelectorAll('.reel'), function(reel, i){
+      reel.querySelector('.strip').addEventListener('animationend', function(){ land(reel); });
+      setTimeout(function(){ land(reel); }, REEL_WAIT + REEL_FIRST + i * REEL_STEP + 500);   // safety net if the animation never reports back
+    });
+  }
   var shut = function(){ el.remove(); document.documentElement.classList.remove('modal-open'); };
   el.onclick = function(e){
     var x = e.target.closest('[data-x]');

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091678">
+<title>Help and support · SPORT SPIN</title>
+<link rel="stylesheet" href="fonts/poppins.css">
+<link rel="stylesheet" href="ls-brand.css">
+<link rel="stylesheet" href="ls-legal.css">
+<style>
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.field{margin:0 0 16px}
+input,textarea,button{font:inherit;color:inherit}
+input[type=email],input[type=text],textarea{width:100%;padding:14px;font-size:16px;line-height:1.4;color:#fff;background:rgba(0,0,40,.4);border:1px solid rgba(255,255,255,.3);border-radius:14px;outline:0;-webkit-appearance:none;appearance:none}
+input[type=email],input[type=text]{height:52px;padding:0 14px}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus{border-color:#ffd21a;box-shadow:0 0 0 3px rgba(255,210,26,.25)}
+.btn{display:block;width:100%;min-height:54px;margin-top:6px;padding:12px 16px;border:0;border-radius:999px;cursor:pointer;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#ff5a76,#ff1f44 50%,#c8002b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 24px rgba(255,31,68,.45)}
+.btn[disabled]{opacity:.55;cursor:default}
+.msg{margin:14px 0 0;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;background:rgba(255,31,68,.22);border:1px solid rgba(255,110,135,.7)}
+.sent{text-align:center;padding:26px 18px}
+.sent b{display:block;font-size:22px;font-weight:900;font-style:italic;margin:0 0 8px}
+.count{font-size:12px;color:rgba(255,255,255,.65);text-align:right;margin:6px 2px 0}
+.quick{display:grid;gap:10px;margin:0 0 6px;padding:0;list-style:none}
+.quick li{margin:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,10,80,.28);font-size:14.5px}
+.quick li::marker{content:""}
+.quick b{display:block;margin:0 0 2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!--brand-top-->
+  <div class="top">
+    <a class="logo" href="spin.html" aria-label="Sport Spin home"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="sl-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3eaff"/></linearGradient><linearGradient id="sl-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a76"/><stop offset="1" stop-color="#d8002f"/></linearGradient><radialGradient id="sl-g" cx="34%" cy="26%" r="78%"><stop offset="0" stop-color="#fffbd6"/><stop offset=".5" stop-color="#ffd21a"/><stop offset="1" stop-color="#f08a00"/></radialGradient></defs><g transform="rotate(-9 28 28)"><rect x="9" y="6" width="38" height="44" rx="8" fill="rgba(0,5,60,.35)" transform="translate(1.5 2)"/><rect x="9" y="6" width="38" height="44" rx="8" fill="url(#sl-p)"/><path d="M17 6h22a8 8 0 018 8v2H9v-2a8 8 0 018-8z" fill="url(#sl-r)"/><g fill="#fff"><circle cx="20" cy="11" r="1.3"/><circle cx="24" cy="11" r="1.3"/><circle cx="28" cy="11" r="1.3"/><circle cx="32" cy="11" r="1.3"/><circle cx="36" cy="11" r="1.3"/></g><g fill="none" stroke="#0a1f8f" stroke-width="3.1" stroke-linecap="round"><path d="M17.95 29.81A10.4 10.4 0 0 1 34.68 24.53"/><path d="M38.05 35.19A10.4 10.4 0 0 1 21.32 40.47"/></g><path d="M38.92 29.34L38.72 23.50L33.21 28.13ZM17.08 35.66L17.28 41.50L22.79 36.87Z" fill="#0a1f8f"/><circle cx="28" cy="32.5" r="5.4" fill="url(#sl-g)" stroke="#b86a00" stroke-width=".8"/><path d="M28 29.2l.95 2.1 2.3.25-1.7 1.55.47 2.25L28 34.2l-2.02 1.15.47-2.25-1.7-1.55 2.3-.25z" fill="#7a4300"/></g></svg><span class="word"><b class="w1"><i style="--i:0">S</i><i style="--i:1">P</i><i style="--i:2">O</i><i style="--i:3">R</i><i style="--i:4">T</i></b><b><i style="--i:5">S</i><i style="--i:6">P</i><i style="--i:7">I</i><i style="--i:8">N</i></b></span></a>
+    <a class="back" href="spin.html">← Back</a>
+  </div>
+  <!--/brand-top-->
+
+  <h1>Help</h1>
+  <p class="upd">Send us a message and we will reply by email.</p>
+
+  <ul class="quick">
+    <li><b>Where is my prize?</b>Selection prizes reach your balance a few minutes after the event finishes. Instant prizes are paid the moment your spin is issued.</li>
+    <li><b>How do I withdraw?</b>Open My account and use Withdraw. We pay by bank transfer, usually within 3 working days. Smallest amount £10.</li>
+    <li><b>My horse did not run.</b>A reserve from the same race takes its place. The <a href="spin-rules.html">rules</a> explain how.</li>
+  </ul>
+
+  <h2>Send a message</h2>
+  <form class="box" id="form" novalidate>
+    <div class="field"><label for="email">Your email address</label><input id="email" type="email" inputmode="email" autocomplete="email" required></div>
+    <div class="field"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="80"></div>
+    <div class="field" style="margin-bottom:10px"><label for="message">How can we help?</label><textarea id="message" required maxlength="3000"></textarea><div class="count" id="count">0 / 3,000</div></div>
+    <button class="btn" id="send">Send message</button>
+    <div class="msg" id="err" role="alert" hidden></div>
+  </form>
+  <div class="box sent" id="done" role="status" hidden><b>Message sent</b>We will reply to <span id="to"></span> as soon as we can.</div>
+
+  <p>You can also write to us: SPORT SPIN, IGX Ltd, PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ.</p>
+
+  <footer>
+    <nav><a href="spin.html">Play</a><a href="spin-account.html">My account</a><a href="spin-free-entry.html">Free entry</a><a href="spin-rules.html">Rules</a><a href="spin-terms.html">Terms</a><a href="spin-privacy.html">Privacy</a></nav>
+    18+ only. Promoter: IGX Ltd (company number 13057559), PO Box 3, Avon House, 19 Stanwell Road, Penarth CF64 2EZ.
+  </footer>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); }, tok = null, busy = false;
+  try { tok = localStorage.getItem('ls_token'); } catch (e) {}
+  var post = function(b){ if (tok) b.token = tok; return fetch('/api/ls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
+  if (tok) post({ action: 'me' }).then(function(j){ if (j.ok && !$('email').value) { $('email').value = j.me.email; if (j.me.details && !$('name').value) $('name').value = j.me.details.name; } }).catch(function(){});
+  $('message').addEventListener('input', function(){ $('count').textContent = $('message').value.length.toLocaleString('en-GB') + ' / 3,000'; });
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault(); if (busy) return;
+    busy = true; $('send').disabled = true; $('send').textContent = 'Sending…'; $('err').hidden = true;
+    var fail = function(t){ busy = false; $('send').disabled = false; $('send').textContent = 'Send message'; $('err').textContent = t; $('err').hidden = false; };
+    post({ action: 'support', email: $('email').value.trim(), name: $('name').value.trim(), message: $('message').value }).then(function(j){
+      if (!j.ok) return fail(j.error || 'Something went wrong. Try again.');
+      $('to').textContent = $('email').value.trim(); $('form').hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'center' });
+    }).catch(function(){ fail('No connection. Check your signal and try again.'); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var MAP = { 'lucky.html': 'spin.html', 'account.html': 'spin-account.html', 'support.html': 'spin-support.html', 'ls-rules.html': 'spin-rules.html', 'ls-terms.html': 'spin-terms.html', 'ls-privacy.html': 'spin-privacy.html', 'ls-free-entry.html': 'spin-free-entry.html',
+    'rules.html': 'spin-rules.html', 'terms.html': 'spin-terms.html', 'privacy.html': 'spin-privacy.html', 'free-entry.html': 'spin-free-entry.html' };
+  var keep = function(m, to){ return m === m.toUpperCase() ? to.toUpperCase() : m[0] === m[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to; };
+  var fix = function(s){
+    return s.replace(/LUCKY ?SLIP/g, function(m){ return m.indexOf(' ') < 0 ? 'SPORTSPIN' : 'SPORT SPIN'; }).replace(/Lucky Slip/gi, 'Sport Spin').replace(/5 PICKS/g, 'SPORT SPIN')
+      .replace(/\bBuy another\b/g, 'Spin again').replace(/\b(tickets|slips)\b/gi, function(m){ return keep(m, 'spins'); }).replace(/\b(ticket|slip)\b/gi, function(m){ return keep(m, 'spin'); })
+      .replace(/\bpicks\b/gi, function(m){ return keep(m, 'selections'); }).replace(/\bpick\b/gi, function(m){ return keep(m, 'selection'); });
+  };
+  var walk = function(n){
+    if (n.nodeType === 3) { var v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+    if (n.nodeName === 'A') { var hr = n.getAttribute('href') || '', f = hr.split(/[?#]/)[0]; if (MAP[f]) n.setAttribute('href', MAP[f] + hr.slice(f.length)); }
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  walk(document.body);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ if (m.type === 'characterData') walk(m.target); else [].forEach.call(m.addedNodes, walk); }); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+</body>
+</html>
